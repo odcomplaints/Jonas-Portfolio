@@ -1,0 +1,362 @@
+import { useState, useEffect } from 'react';
+import Hyperspeed, { hyperspeedPresets } from './components/Hyperspeed/Hyperspeed';
+import Typewriter from './components/Typewriter/Typewriter';
+import FlowingMenu from './components/FlowingMenu/FlowingMenu';
+import InfiniteMenu from './components/InfiniteMenu/InfiniteMenu';
+import MagicBento from './components/MagicBento/MagicBento';
+import Stepper, { Step } from './components/Stepper/Stepper';
+import './assets/fonts/fonts.css';
+import './assets/glitch.css';
+import './App.css'
+
+const fontList = [
+  "'Courier New', monospace", 
+  "'Inter', sans-serif",
+  "'Playfair Display', serif",
+  "'Space Mono', monospace",
+  "'Righteous', cursive",
+  "'Permanent Marker', cursive",
+  "'Abril Fatface', cursive",
+  "'Anton', sans-serif", 
+  "'Pacifico', cursive"
+];
+
+const greetings = [
+  "Hallo",      // German
+  "你好",        // Chinese
+  "Hello",      // English
+  "Ciao",       // Italian
+  "こんにちは",  // Japanese
+  "안녕하세요"   // Korean
+];
+
+function App() {
+  const [showDesigns, setShowDesigns] = useState(false);
+  const [currentFontIndex, setCurrentFontIndex] = useState(0);
+  const [currentGreetingIndex, setCurrentGreetingIndex] = useState(0);
+  const [isGlitching, setIsGlitching] = useState(false);
+  const [isWarping, setIsWarping] = useState(false);
+  const [theme, setTheme] = useState('dark');
+  const [showAbout, setShowAbout] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsGlitching(true);
+      setTimeout(() => {
+        setCurrentFontIndex((prev) => (prev + 1) % fontList.length);
+        setCurrentGreetingIndex((prev) => (prev + 1) % greetings.length);
+      }, 150); // Change font & text exactly in the middle of the glitch
+      setTimeout(() => {
+        setIsGlitching(false);
+      }, 300); // Stop glitch after 300ms
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (showDesigns) {
+    return (
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999 }}>
+        <InfiniteMenu 
+           items={[
+             {
+               image: 'https://picsum.photos/900/900?grayscale',
+               link: 'https://google.com/',
+               title: 'Project Alpha',
+               description: 'Design & Development'
+             },
+             {
+               image: 'https://picsum.photos/900/900?grayscale&blur=2',
+               link: 'https://google.com/',
+               title: 'Project Beta',
+               description: 'Creative Direction'
+             },
+             {
+               image: 'https://picsum.photos/900/900?grayscale&blur=4',
+               link: 'https://google.com/',
+               title: 'Project Gamma',
+               description: 'Web Experience'
+             },
+             {
+               image: 'https://picsum.photos/900/900?grayscale&blur=6',
+               link: 'https://google.com/',
+               title: 'Project Delta',
+               description: 'Brand Identity'
+             }
+           ]}
+        />
+        <button 
+          onClick={() => setShowDesigns(false)}
+          style={{ 
+            position: 'absolute', 
+            top: '40px', 
+            left: '40px', 
+            zIndex: 100, 
+            padding: '12px 30px', 
+            fontFamily: 'monospace',
+            fontSize: '1.1rem', 
+            cursor: 'pointer', 
+            background: 'rgba(30, 30, 30, 0.6)', 
+            color: 'white', 
+            border: '1px solid rgba(255, 255, 255, 0.3)', 
+            borderRadius: '12px',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+          onMouseEnter={(e) => {
+             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+             e.currentTarget.style.transform = 'translateY(-2px)';
+          }}
+          onMouseLeave={(e) => {
+             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+             e.currentTarget.style.transform = 'translateY(0)';
+          }}
+        >
+          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+        </button>
+      </div>
+    );
+  }
+
+  if (showAbout) {
+    return (
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
+        <button 
+          onClick={() => setShowAbout(false)}
+          style={{ 
+            position: 'fixed', 
+            top: '40px', 
+            left: '40px', 
+            zIndex: 100, 
+            padding: '12px 30px', 
+            fontFamily: 'monospace',
+            fontSize: '1.1rem', 
+            cursor: 'pointer', 
+            background: 'rgba(30, 30, 30, 0.6)', 
+            color: 'white', 
+            border: '1px solid rgba(255, 255, 255, 0.3)', 
+            borderRadius: '12px',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+          onMouseEnter={(e) => {
+             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+             e.currentTarget.style.transform = 'translateY(-2px)';
+          }}
+          onMouseLeave={(e) => {
+             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+             e.currentTarget.style.transform = 'translateY(0)';
+          }}
+        >
+          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+        </button>
+        <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
+          <h2 style={{ fontSize: '3rem', fontFamily: 'monospace', textAlign: 'center', marginBottom: '1rem', color: '#fff' }}>Über Mich</h2>
+          <MagicBento />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <main className="scroll-container">
+        <section 
+          className={`section ${isWarping ? 'is-warping' : ''}`}
+          id="home"
+          onMouseDown={() => setIsWarping(true)}
+          onMouseUp={() => setIsWarping(false)}
+          onMouseLeave={() => setIsWarping(false)}
+        >
+          <div className="section-background">
+            <Hyperspeed effectOptions={hyperspeedPresets.one} />
+          </div>
+          
+          <header className="home-header" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
+            <div className="header-left">© Jonas Portfolio</div>
+            <div className="header-right">
+              <button className="lang-btn">DE</button>
+              <button className="theme-btn" onClick={toggleTheme}>
+                {theme === 'dark' ? '☾' : '☀'}
+              </button>
+            </div>
+          </header>
+
+          <div className="content-box" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
+            <div className="text-container">
+              <h1 
+                className={`title-hallo ${isGlitching ? 'glitch-active' : ''}`}
+                style={{ fontFamily: fontList[currentFontIndex] }} // Removed transition for instant switch during glitch
+              >
+                <Typewriter text={greetings[currentGreetingIndex]} delay={currentGreetingIndex === 0 ? 200 : 0} />
+              </h1>
+              <h2 className="title-sub">
+                <Typewriter text="Ich bin Jonas" delay={100} startDelay={1500} />
+              </h2>
+              <p className="description-text">
+                <Typewriter 
+                  text="ein Interaction-Design Student mit einer Leidenschaft für intuitive und fesselnde digitale Erlebnisse." 
+                  delay={30} 
+                  startDelay={3000}
+                />
+              </p>
+            </div>
+            
+            <div className="warp-trigger">
+              <div className="mouse-icon"></div>
+              <span>HALTEN FÜR WARP</span>
+            </div>
+          </div>
+
+          <footer className="home-footer" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
+            <div className="footer-left">
+              <a href="#impressum">Impressum</a>
+              <a href="#datenschutz">Datenschutzerklärung</a>
+            </div>
+            <div className="footer-center">
+              <div className="scroll-indicator">↓</div>
+            </div>
+            <div className="footer-right">
+              <a href="#">LinkedIn</a>
+              <a href="#">GitHub</a>
+              <a href="#">Instagram</a>
+            </div>
+          </footer>
+        </section>
+        <section className="section" id="overview">
+          <div style={{ height: '60vh', width: '100%', position: 'relative' }}>
+            <FlowingMenu
+              bgColor="#000000"
+              marqueeBgColor="#000000"
+              marqueeTextColor="#ffffff"
+              items={[
+                { link: '#design-code', text: 'Design & Code', image: 'https://picsum.photos/600/400?random=1', onClick: () => setShowDesigns(true) },
+                { link: '#foto-video', text: 'Foto & Video', image: 'https://picsum.photos/600/400?random=2' },
+                { 
+                  link: '#about', 
+                  text: 'Über Mich', 
+                  image: 'https://picsum.photos/600/400?random=3',
+                  onClick: () => setShowAbout(true)
+                }
+              ]}
+            />
+          </div>
+        </section>
+
+        <section className="section" id="work">
+          <div className="content-box" style={{ background: 'transparent', backdropFilter: 'none', padding: 0, width: '100%', maxWidth: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            
+            <div style={{ maxWidth: '800px', textAlign: 'center', marginBottom: '3rem', padding: '0 2rem' }}>
+              <h2 style={{ fontSize: '3rem', marginBottom: '1.5rem', fontFamily: 'monospace' }}>Lass uns zusammenarbeiten</h2>
+              <p style={{ fontSize: '1.1rem', lineHeight: '1.6', color: '#ccc', fontFamily: 'monospace' }}>
+                Du suchst jemanden, der Design-Thinking mit technischer Umsetzung verbindet? Ich blühe in kollaborativen Umgebungen auf und liebe es, komplexe Herausforderungen in elegante Lösungen zu verwandeln. Wenn du denkst, dass ich gut in dein Team passe, lass uns connecten.
+              </p>
+            </div>
+
+            <div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '2rem', border: '1px solid #1f1f1f', width: '100%', maxWidth: '800px', boxShadow: '0 0 20px rgba(0,0,0,0.5)' }}>
+            <Stepper
+              initialStep={1}
+              onStepChange={(step) => {
+                console.log(step);
+              }}
+              onFinalStepCompleted={() => console.log("All steps completed!")}
+              backButtonText="Zurück"
+              nextButtonText="Weiter"
+              stepCircleContainerClassName="custom-stepper-container"
+              stepContainerClassName="custom-step-indicator"
+              contentClassName="custom-step-content"
+              footerClassName="custom-step-footer"
+            >
+              <Step>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Kontaktieren Sie mich</h3>
+                  <p style={{ color: '#aaa', fontFamily: 'monospace', marginBottom: '2rem' }}>Lassen Sie uns zusammenarbeiten!</p>
+                </div>
+              </Step>
+              <Step>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Ihr Name</h3>
+                  <input 
+                    type="text" 
+                    placeholder="Wie heißen Sie?" 
+                    style={{ 
+                      width: '100%', 
+                      padding: '1rem', 
+                      background: 'transparent', 
+                      border: '1px solid #333', 
+                      borderRadius: '8px', 
+                      color: 'white',
+                      fontSize: '1rem',
+                      fontFamily: 'monospace'
+                    }} 
+                  />
+                </div>
+              </Step>
+              <Step>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Email</h3>
+                  <input 
+                    type="email" 
+                    placeholder="Ihre Email-Adresse" 
+                    style={{ 
+                      width: '100%', 
+                      padding: '1rem', 
+                      background: 'transparent', 
+                      border: '1px solid #333', 
+                      borderRadius: '8px', 
+                      color: 'white',
+                      fontSize: '1rem',
+                      fontFamily: 'monospace'
+                    }} 
+                  />
+                </div>
+              </Step>
+              <Step>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Nachricht</h3>
+                  <textarea 
+                    placeholder="Wie kann ich Ihnen helfen?" 
+                    rows={4}
+                    style={{ 
+                      width: '100%', 
+                      padding: '1rem', 
+                      background: 'transparent', 
+                      border: '1px solid #333', 
+                      borderRadius: '8px', 
+                      color: 'white',
+                      fontSize: '1rem',
+                      fontFamily: 'monospace',
+                      resize: 'none'
+                    }} 
+                  />
+                </div>
+              </Step>
+            </Stepper>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  )
+}
+
+export default App
