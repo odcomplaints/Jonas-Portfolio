@@ -12,6 +12,8 @@ import Datenschutz from './components/Legal/Datenschutz';
 import project1Thumb from './content/projects/1/thumbnail.png';
 import project2Thumb from './content/projects/2/thumbnail.png';
 import project3Thumb from './content/projects/3/thumbnail.png';
+import project4Thumb from './content/projects/4/thumbnail.png';
+import project5Thumb from './content/projects/5/thumbnail.png';
 import comingSoonThumb from './assets/coming-soon.svg';
 import profileImg from './components/photography/profilbild.jpg';
 import photoVideoImg from './components/photography/IMG_9226.png';
@@ -59,6 +61,18 @@ const designItems = [
     link: 'https://google.com/',
     title: 'Project Gamma',
     description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.'
+  },
+  {
+    image: project4Thumb,
+    link: 'https://google.com/',
+    title: 'Project Delta',
+    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.'
+  },
+  {
+    image: project5Thumb,
+    link: 'https://google.com/',
+    title: 'Project Epsilon',
+    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.'
   },
   {
     image: comingSoonThumb,

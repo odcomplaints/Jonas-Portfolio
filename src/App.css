@@ -1,4 +1,7 @@
 :root {
+  --bmw-blue: #0066B1;
+  --bmw-lightblue: #6F91C9;
+  --bmw-red: #CC1E2C;
   --bg-color: #000000;
   --text-main: #ffffff;
   --text-sub: #eeeeee;
@@ -10,7 +13,7 @@
   --header-bg: transparent;
   --btn-border: #333333;
   --btn-color: #aaaaaa;
-  --btn-hover-border: #666666;
+  --btn-hover-border: var(--bmw-blue);
   --btn-hover-color: #ffffff;
   
   /* Hyperspeed Filter - default is none */
@@ -18,19 +21,19 @@
 }
 
 [data-theme="light"] {
-  --bg-color: #e0e0e0;
-  --text-main: #111111;
+  --bg-color: #ffffff;
+  --text-main: #000000;
   --text-sub: #333333;
   --text-dim: #555555;
   --border-color: #cccccc;
   --mouse-border: #555555;
   --mouse-bg: rgba(0, 0, 0, 0.05);
-  --section-bg: #f0f0f0;
+  --section-bg: #f8f8f8;
   --header-bg: rgba(255, 255, 255, 0.8);
   --btn-border: #999999;
   --btn-color: #555555;
-  --btn-hover-border: #333333;
-  --btn-hover-color: #000000;
+  --btn-hover-border: var(--bmw-blue);
+  --btn-hover-color: var(--bmw-blue);
   
   /* Invert space effect for light mode */
   --hyperspeed-filter: invert(1) hue-rotate(180deg) brightness(0.9);
