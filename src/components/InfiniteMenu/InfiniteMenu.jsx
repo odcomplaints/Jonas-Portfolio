@@ -610,6 +610,24 @@ class ArcballControl {
   }
 }
 
+class FibonacciSphereGeometry extends Geometry {
+  constructor(samples = 1, radius = 1) {
+    super();
+    const phi = Math.PI * (3.0 - Math.sqrt(5.0)); // Golden angle
+
+    for (let i = 0; i < samples; i++) {
+        const y = samples > 1 ? 1 - (i / (samples - 1)) * 2 : 0; 
+        const r_y = Math.sqrt(1 - y * y);
+        const theta = phi * i;
+
+        const x = Math.cos(theta) * r_y;
+        const z = Math.sin(theta) * r_y;
+
+        this.addVertex(x * radius, y * radius, z * radius);
+    }
+  }
+}
+
 class InfiniteGridMenu {
   TARGET_FRAME_DURATION = 1000 / 60;
   SPHERE_RADIUS = 2;
@@ -726,8 +744,7 @@ class InfiniteGridMenu {
       this.discBuffers.indices
     );
 
-    this.icoGeo = new IcosahedronGeometry();
-    this.icoGeo.subdivide(1).spherize(this.SPHERE_RADIUS);
+    this.icoGeo = new FibonacciSphereGeometry(Math.max(4, this.items.length), this.SPHERE_RADIUS);
     this.instancePositions = this.icoGeo.vertices.map(v => v.position);
     this.DISC_INSTANCE_COUNT = this.icoGeo.vertices.length;
     this.#initDiscInstances(this.DISC_INSTANCE_COUNT);
@@ -771,7 +788,27 @@ class InfiniteGridMenu {
       images.forEach((img, i) => {
         const x = (i % this.atlasSize) * cellSize;
         const y = Math.floor(i / this.atlasSize) * cellSize;
-        ctx.drawImage(img, x, y, cellSize, cellSize);
+        
+        // Implement object-fit: cover
+        const imgAspect = img.width / img.height;
+        
+        let sx, sy, sw, sh;
+        
+        if (imgAspect > 1) {
+            // Wider than square: crop horizontal
+            sh = img.height;
+            sw = sh;
+            sx = (img.width - sw) / 2;
+            sy = 0;
+        } else {
+            // Taller than square: crop vertical
+            sw = img.width;
+            sh = sw;
+            sx = 0;
+            sy = (img.height - sh) / 2;
+        }
+
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, cellSize, cellSize);
       });
 
       gl.bindTexture(gl.TEXTURE_2D, this.tex);

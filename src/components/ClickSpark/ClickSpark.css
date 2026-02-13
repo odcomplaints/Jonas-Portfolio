@@ -1,0 +1,27 @@
+.click-spark-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+}
+
+.spark-container {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.spark-group {
+  position: absolute;
+  pointer-events: none;
+}
+
+.spark-line {
+  position: absolute;
+  transform-origin: left center;
+}

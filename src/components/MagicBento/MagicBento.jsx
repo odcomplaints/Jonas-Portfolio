@@ -363,26 +363,32 @@ const MagicBento = ({
 
         {/* 2. Stack Grid (AI & Dev) */}
         <BentoCard>
-          <div className="card-header">
-             <h4 className="card-subtitle">AI Models & Stack</h4>
-          </div>
            <div className="tech-grid">
              <div className="tech-item">
-                <span>React</span>
-                <span>Framework</span>
+                <span>ChatGPT</span>
+                <span>KI-Assistent</span>
              </div>
              <div className="tech-item">
-                <span>Three.js</span>
-                <span>Visuals</span>
+                <span>Stable Diffusion</span>
+                <span>KI-Bilder</span>
              </div>
              <div className="tech-item">
-                <span>Next.js</span>
-                <span>Fullstack</span>
+                <span>ElevenLabs</span>
+                <span>KI-Stimme</span>
              </div>
              <div className="tech-item">
-                <span>Python</span>
-                <span>AI</span>
+                <span>SvelteKit</span>
+                <span>Web-Framework</span>
              </div>
+           </div>
+           
+           {/* Pagination Dots */}
+           <div className="pagination-dots">
+             <div className="dot"></div>
+             <div className="dot active"></div>
+             <div className="dot"></div>
+             <div className="dot"></div>
+             <div className="dot"></div>
            </div>
         </BentoCard>
 
@@ -466,12 +472,8 @@ const MagicBento = ({
 
          {/* 5. Hobbies / Recharge (Span 2 cols) */}
          <BentoCard className="col-span-2">
-            <h3 className="bento-title">How I Recharge My Creativity</h3>
+            <h3 className="bento-title">HOW I RECHARGE MY CREATIVITY</h3>
             <div className="hobbies-grid">
-               <div className="hobby-item">
-                 <span className="hobby-icon">🧗</span>
-                 <span>Bouldering</span>
-               </div>
                <div className="hobby-item">
                  <span className="hobby-icon">✈️</span>
                  <span>Traveling</span>
@@ -482,23 +484,27 @@ const MagicBento = ({
                </div>
                <div className="hobby-item">
                   <span className="hobby-icon">⚽</span>
-                  <span>Table Soccer</span>
-               </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">🏎️</span>
-                  <span>Go-Karting</span>
+                  <span>Soccer</span>
                </div>
                <div className="hobby-item">
                   <span className="hobby-icon">🍳</span>
                   <span>Cooking</span>
                </div>
                <div className="hobby-item">
+                  <span className="hobby-icon">💪</span>
+                  <span>Gym</span>
+               </div>
+               <div className="hobby-item">
                   <span className="hobby-icon">📖</span>
                   <span>Reading</span>
                </div>
                <div className="hobby-item">
-                  <span className="hobby-icon">💪</span>
-                  <span>Fitness</span>
+                  <span className="hobby-icon">💻</span>
+                  <span>Programming</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">🎮</span>
+                  <span>Gaming</span>
                </div>
             </div>
          </BentoCard>

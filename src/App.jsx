@@ -6,6 +6,7 @@ import InfiniteMenu from './components/InfiniteMenu/InfiniteMenu';
 import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
+import BMWModel from './components/Model3D/BMWModel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
 
@@ -43,6 +44,13 @@ const greetings = [
   "안녕하세요"   // Korean
 ];
 
+const comingSoonItem = {
+  image: comingSoonThumb,
+  link: '',
+  title: 'Demnächst',
+  description: 'Weitere Projekte sind auf dem Weg!'
+};
+
 const designItems = [
   {
     image: project1Thumb,
@@ -74,12 +82,7 @@ const designItems = [
     title: 'Project Epsilon',
     description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.'
   },
-  {
-    image: comingSoonThumb,
-    link: '',
-    title: 'Demnächst',
-    description: 'Weitere Projekte sind auf dem Weg!'
-  }
+  ...Array(9).fill(comingSoonItem)
 ];
 
 function App() {
@@ -261,6 +264,28 @@ function App() {
           <div className="section-background">
             <Hyperspeed effectOptions={hyperspeedPresets.one} />
           </div>
+
+          {/* Warp Text Overlay */}
+          <div 
+            style={{ 
+              position: 'absolute', 
+              top: '50%', 
+              left: '50%', 
+              transform: 'translate(-50%, -50%)', 
+              opacity: isWarping ? 1 : 0, 
+              transition: 'opacity 0.3s ease',
+              pointerEvents: 'none',
+              zIndex: 10,
+              textAlign: 'center',
+              width: '100%'
+            }}
+          >
+            {isWarping && (
+              <h2 style={{ fontSize: '3rem', fontFamily: 'monospace', color: 'white', textShadow: '0 0 10px rgba(255,255,255,0.8)' }}>
+                 <Typewriter text="Let's build something amazing together" delay={30} />
+              </h2>
+            )}
+          </div>
           
           <header className="home-header" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
             <div className="header-left">© Jonas Portfolio</div>
@@ -334,13 +359,18 @@ function App() {
         </section>
 
         <section className="section" id="work">
-          <div className="content-box" style={{ background: 'transparent', backdropFilter: 'none', padding: 0, width: '100%', maxWidth: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div className="content-box" style={{ position: 'relative', background: 'transparent', backdropFilter: 'none', padding: 0, width: '100%', maxWidth: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             
-            <div style={{ maxWidth: '800px', textAlign: 'center', marginBottom: '3rem', padding: '0 2rem' }}>
+            <div style={{ maxWidth: '800px', textAlign: 'center', marginBottom: '3rem', padding: '0 2rem', marginTop: '40vh' }}>
               <h2 style={{ fontSize: '3rem', marginBottom: '1.5rem', fontFamily: 'monospace' }}>Lass uns zusammenarbeiten</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.6', color: '#ccc', fontFamily: 'monospace' }}>
                 Du suchst jemanden, der Design-Thinking mit technischer Umsetzung verbindet? Ich blühe in kollaborativen Umgebungen auf und liebe es, komplexe Herausforderungen in elegante Lösungen zu verwandeln. Wenn du denkst, dass ich gut in dein Team passe, lass uns connecten.
               </p>
+            </div>
+
+            {/* 3D BMW Model - Background */}
+            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: -1, pointerEvents: 'none' }}>
+              <BMWModel height="100%" />
             </div>
 
             <div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '2rem', border: '1px solid #1f1f1f', width: '100%', maxWidth: '800px', boxShadow: '0 0 20px rgba(0,0,0,0.5)' }}>
