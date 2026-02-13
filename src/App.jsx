@@ -6,11 +6,15 @@ import InfiniteMenu from './components/InfiniteMenu/InfiniteMenu';
 import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
+import Impressum from './components/Legal/Impressum';
+import Datenschutz from './components/Legal/Datenschutz';
 
 import project1Thumb from './content/projects/1/thumbnail.png';
 import project2Thumb from './content/projects/2/thumbnail.png';
 import project3Thumb from './content/projects/3/thumbnail.png';
 import comingSoonThumb from './assets/coming-soon.svg';
+import profileImg from './components/photography/profilbild.jpg';
+import photoVideoImg from './components/photography/IMG_9226.png';
 
 import './assets/fonts/fonts.css';
 import './assets/glitch.css';
@@ -73,6 +77,8 @@ function App() {
   const [theme, setTheme] = useState('dark');
   const [showAbout, setShowAbout] = useState(false);
   const [showPhotoVideo, setShowPhotoVideo] = useState(false);
+  const [showImpressum, setShowImpressum] = useState(false);
+  const [showDatenschutz, setShowDatenschutz] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -280,8 +286,8 @@ function App() {
 
           <footer className="home-footer" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
             <div className="footer-left">
-              <a href="#impressum">Impressum</a>
-              <a href="#datenschutz">Datenschutzerklärung</a>
+              <span onClick={() => setShowImpressum(true)} style={{ cursor: 'pointer' }}>Impressum</span>
+              <span onClick={() => setShowDatenschutz(true)} style={{ cursor: 'pointer' }}>Datenschutzerklärung</span>
             </div>
             <div className="footer-center">
               <div className="scroll-indicator">↓</div>
@@ -300,12 +306,12 @@ function App() {
               marqueeBgColor="#000000"
               marqueeTextColor="#ffffff"
               items={[
-                { link: '#design-code', text: 'Design & Code', image: 'https://picsum.photos/600/400?random=1', onClick: () => setShowDesigns(true) },
-                { link: '#foto-video', text: 'Foto & Video', image: 'https://picsum.photos/600/400?random=2', onClick: () => setShowPhotoVideo(true) },
+                { link: '#design-code', text: 'Design & Code', image: project1Thumb, onClick: () => setShowDesigns(true) },
+                { link: '#foto-video', text: 'Foto & Video', image: photoVideoImg, onClick: () => setShowPhotoVideo(true) },
                 { 
                   link: '#about', 
                   text: 'Über Mich', 
-                  image: 'https://picsum.photos/600/400?random=3',
+                  image: profileImg,
                   onClick: () => setShowAbout(true)
                 }
               ]}
@@ -406,6 +412,9 @@ function App() {
           </div>
         </section>
       </main>
+      
+      {showImpressum && <Impressum onClose={() => setShowImpressum(false)} />}
+      {showDatenschutz && <Datenschutz onClose={() => setShowDatenschutz(false)} />}
     </>
   )
 }
