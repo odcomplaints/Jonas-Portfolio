@@ -4,7 +4,14 @@ import Typewriter from './components/Typewriter/Typewriter';
 import FlowingMenu from './components/FlowingMenu/FlowingMenu';
 import InfiniteMenu from './components/InfiniteMenu/InfiniteMenu';
 import MagicBento from './components/MagicBento/MagicBento';
+import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
+
+import project1Thumb from './content/projects/1/thumbnail.png';
+import project2Thumb from './content/projects/2/thumbnail.png';
+import project3Thumb from './content/projects/3/thumbnail.png';
+import comingSoonThumb from './assets/coming-soon.svg';
+
 import './assets/fonts/fonts.css';
 import './assets/glitch.css';
 import './App.css'
@@ -30,6 +37,33 @@ const greetings = [
   "안녕하세요"   // Korean
 ];
 
+const designItems = [
+  {
+    image: project1Thumb,
+    link: 'https://google.com/',
+    title: 'Project Alpha',
+    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.'
+  },
+  {
+    image: project2Thumb,
+    link: 'https://google.com/',
+    title: 'Project Beta',
+    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.'
+  },
+  {
+    image: project3Thumb,
+    link: 'https://google.com/',
+    title: 'Project Gamma',
+    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.'
+  },
+  {
+    image: comingSoonThumb,
+    link: '',
+    title: 'Demnächst',
+    description: 'Weitere Projekte sind auf dem Weg!'
+  }
+];
+
 function App() {
   const [showDesigns, setShowDesigns] = useState(false);
   const [currentFontIndex, setCurrentFontIndex] = useState(0);
@@ -38,6 +72,7 @@ function App() {
   const [isWarping, setIsWarping] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [showAbout, setShowAbout] = useState(false);
+  const [showPhotoVideo, setShowPhotoVideo] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -64,34 +99,7 @@ function App() {
   if (showDesigns) {
     return (
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999 }}>
-        <InfiniteMenu 
-           items={[
-             {
-               image: 'https://picsum.photos/900/900?grayscale',
-               link: 'https://google.com/',
-               title: 'Project Alpha',
-               description: 'Design & Development'
-             },
-             {
-               image: 'https://picsum.photos/900/900?grayscale&blur=2',
-               link: 'https://google.com/',
-               title: 'Project Beta',
-               description: 'Creative Direction'
-             },
-             {
-               image: 'https://picsum.photos/900/900?grayscale&blur=4',
-               link: 'https://google.com/',
-               title: 'Project Gamma',
-               description: 'Web Experience'
-             },
-             {
-               image: 'https://picsum.photos/900/900?grayscale&blur=6',
-               link: 'https://google.com/',
-               title: 'Project Delta',
-               description: 'Brand Identity'
-             }
-           ]}
-        />
+        <InfiniteMenu items={designItems} />
         <button 
           onClick={() => setShowDesigns(false)}
           style={{ 
@@ -127,6 +135,49 @@ function App() {
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
+      </div>
+    );
+  }
+
+  if (showPhotoVideo) {
+    return (
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
+        <button 
+          onClick={() => setShowPhotoVideo(false)}
+          style={{ 
+            position: 'fixed', 
+            top: '40px', 
+            left: '40px', 
+            zIndex: 100, 
+            padding: '12px 30px', 
+            fontFamily: 'monospace',
+            fontSize: '1.1rem', 
+            cursor: 'pointer', 
+            background: 'rgba(30, 30, 30, 0.6)', 
+            color: 'white', 
+            border: '1px solid rgba(255, 255, 255, 0.3)', 
+            borderRadius: '12px',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+          onMouseEnter={(e) => {
+             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+             e.currentTarget.style.transform = 'translateY(-2px)';
+          }}
+          onMouseLeave={(e) => {
+             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
+             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+             e.currentTarget.style.transform = 'translateY(0)';
+          }}
+        >
+          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+        </button>
+        <PhotoVideo />
       </div>
     );
   }
@@ -250,7 +301,7 @@ function App() {
               marqueeTextColor="#ffffff"
               items={[
                 { link: '#design-code', text: 'Design & Code', image: 'https://picsum.photos/600/400?random=1', onClick: () => setShowDesigns(true) },
-                { link: '#foto-video', text: 'Foto & Video', image: 'https://picsum.photos/600/400?random=2' },
+                { link: '#foto-video', text: 'Foto & Video', image: 'https://picsum.photos/600/400?random=2', onClick: () => setShowPhotoVideo(true) },
                 { 
                   link: '#about', 
                   text: 'Über Mich', 

@@ -1,0 +1,1 @@
+A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.

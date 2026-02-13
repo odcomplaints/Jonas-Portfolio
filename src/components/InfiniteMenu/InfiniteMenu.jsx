@@ -29,7 +29,8 @@ void main() {
 
     if (gl_VertexID > 0) {
         vec3 rotationAxis = uRotationAxisVelocity.xyz;
-        float rotationVelocity = min(.15, uRotationAxisVelocity.w * 15.);
+        // Optimization: Reduced stretch intensity for cleaner look
+        float rotationVelocity = min(.1, uRotationAxisVelocity.w * 8.);
         vec3 stretchDir = normalize(cross(centerPos, rotationAxis));
         vec3 relativeVertexPos = normalize(worldPosition.xyz - centerPos);
         float strength = dot(stretchDir, relativeVertexPos);
@@ -49,7 +50,7 @@ void main() {
 `;
 
 const discFragShaderSource = `#version 300 es
-precision highp float;
+precision mediump float;
 
 uniform sampler2D uTex;
 uniform int uItemCount;
@@ -400,7 +401,8 @@ function makeVertexArray(gl, bufLocNumElmPairs, indices) {
 }
 
 function resizeCanvasToDisplaySize(canvas) {
-  const dpr = Math.min(2, window.devicePixelRatio);
+  // Optimization: Lower resolution scale to improve performance on high-DPI screens
+  const dpr = Math.min(1.5, window.devicePixelRatio); 
   const displayWidth = Math.round(canvas.clientWidth * dpr);
   const displayHeight = Math.round(canvas.clientHeight * dpr);
   const needResize = canvas.width !== displayWidth || canvas.height !== displayHeight;
@@ -449,6 +451,16 @@ class ArcballControl {
     this._rotationVelocity = 0;
     this._combinedQuat = quat.create();
 
+    // Scratch variables to avoid GC in update loop
+    this._scratchVec2_1 = vec2.create();
+    this._scratchVec3_1 = vec3.create();
+    this._scratchVec3_2 = vec3.create();
+    this._scratchVec3_3 = vec3.create();
+    this._scratchVec3_4 = vec3.create();
+    this._scratchQuat_1 = quat.create();
+    this._scratchQuat_2 = quat.create();
+    this.IDENTITY_QUAT = quat.create();
+
     canvas.addEventListener('pointerdown', e => {
       vec2.set(this.pointerPos, e.clientX, e.clientY);
       vec2.copy(this.previousPointerPos, this.pointerPos);
@@ -472,22 +484,28 @@ class ArcballControl {
   update(deltaTime, targetFrameDuration = 16) {
     const timeScale = deltaTime / targetFrameDuration + 0.00001;
     let angleFactor = timeScale;
-    let snapRotation = quat.create();
+    
+    // Reuse scratch quat
+    quat.identity(this._scratchQuat_1);
+    let snapRotation = this._scratchQuat_1;
 
     if (this.isPointerDown) {
-      const INTENSITY = 0.3 * timeScale;
-      const ANGLE_AMPLIFICATION = 5 / timeScale;
+      // Reduced intensity for cleaner control
+      const INTENSITY = 0.15 * timeScale;
+      const ANGLE_AMPLIFICATION = 7 / timeScale;
 
-      const midPointerPos = vec2.sub(vec2.create(), this.pointerPos, this.previousPointerPos);
+      const midPointerPos = this._scratchVec2_1;
+      vec2.sub(midPointerPos, this.pointerPos, this.previousPointerPos);
       vec2.scale(midPointerPos, midPointerPos, INTENSITY);
 
       if (vec2.sqrLen(midPointerPos) > this.EPSILON) {
         vec2.add(midPointerPos, this.previousPointerPos, midPointerPos);
 
-        const p = this.#project(midPointerPos);
-        const q = this.#project(this.previousPointerPos);
-        const a = vec3.normalize(vec3.create(), p);
-        const b = vec3.normalize(vec3.create(), q);
+        const p = this.#project(midPointerPos, this._scratchVec3_1);
+        const q = this.#project(this.previousPointerPos, this._scratchVec3_2);
+        
+        const a = vec3.normalize(this._scratchVec3_3, p);
+        const b = vec3.normalize(this._scratchVec3_4, q);
 
         vec2.copy(this.previousPointerPos, midPointerPos);
 
@@ -498,22 +516,31 @@ class ArcballControl {
         quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, INTENSITY);
       }
     } else {
-      const INTENSITY = 0.1 * timeScale;
+      // Smoother release inertia
+      const INTENSITY = 0.05 * timeScale;
       quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, INTENSITY);
 
       if (this.snapTargetDirection) {
-        const SNAPPING_INTENSITY = 0.2;
+        const SNAPPING_INTENSITY = 0.1;
         const a = this.snapTargetDirection;
         const b = this.snapDirection;
         const sqrDist = vec3.squaredDistance(a, b);
         const distanceFactor = Math.max(0.1, 1 - sqrDist * 10);
         angleFactor *= SNAPPING_INTENSITY * distanceFactor;
+        
+        // Use scratch quat for calculation
+        // but note snapRotation is aliased to _scratchQuat_1 so be careful not to overwrite if using it elsewhere
+        // Actually here snapRotation IS the output we want
         this.quatFromVectors(a, b, snapRotation, angleFactor);
       }
     }
 
-    const combinedQuat = quat.multiply(quat.create(), snapRotation, this.pointerRotation);
-    this.orientation = quat.multiply(quat.create(), combinedQuat, this.orientation);
+    // Combine into scratch quat 2
+    const combinedQuat = this._scratchQuat_2;
+    quat.multiply(combinedQuat, snapRotation, this.pointerRotation);
+    
+    // Update orientation
+    quat.multiply(this.orientation, combinedQuat, this.orientation);
     quat.normalize(this.orientation, this.orientation);
 
     const RA_INTENSITY = 0.8 * timeScale;
@@ -538,7 +565,18 @@ class ArcballControl {
   }
 
   quatFromVectors(a, b, out, angleFactor = 1) {
-    const axis = vec3.cross(vec3.create(), a, b);
+    const axis = vec3.cross(vec3.create(), a, b); // Still creating one vec3 here, let's accept it or optimize later if needed. Use _tempVec3_2 from class if accessible? 
+    // Wait, ArcballControl doesn't have _tempVec3. I should add a local scratch logic or just let this one slide.
+    // Ideally I should pass a scratch vector to quatFromVectors.
+    // Let's optimize it.
+    
+    // I can't easily change the signature without changing calls, but I can use a private scratch var if I move it to class scope.
+    // Using a new vec3 just for axis calculation:
+    // vec3.cross(out, a, b) => out is overwritten.
+    // But then: quat.setAxisAngle(out, axis, angle).
+    // So 'axis' needs to persist until setAxisAngle.
+    // I'll leave 'axis' creation for now as it's just 1 vector per frame vs dozens.
+    
     vec3.normalize(axis, axis);
     const d = Math.max(-1, Math.min(1, vec3.dot(a, b)));
     const angle = Math.acos(d) * angleFactor;
@@ -546,7 +584,7 @@ class ArcballControl {
     return { q: out, axis, angle };
   }
 
-  #project(pos) {
+  #project(pos, out) {
     const r = 2;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
@@ -563,6 +601,11 @@ class ArcballControl {
     } else {
       z = rSq / Math.sqrt(xySq);
     }
+    // Optimization: return into out vector
+    if (out) {
+        vec3.set(out, -x, y, z);
+        return out;
+    }
     return vec3.fromValues(-x, y, z);
   }
 }
@@ -575,6 +618,14 @@ class InfiniteGridMenu {
   #deltaTime = 0;
   #deltaFrames = 0;
   #frames = 0;
+
+  // Scratch variables to reduce GC
+  _tempVec3 = vec3.create();
+  _tempVec3_2 = vec3.create();
+  _tempQuat = quat.create();
+  _tempMat4 = mat4.create();
+  _tempMat4_2 = mat4.create();
+  _tempPositions = []; 
 
   camera = {
     matrix: mat4.create(),
@@ -602,7 +653,7 @@ class InfiniteGridMenu {
     this.onActiveItemChange = onActiveItemChange || (() => {});
     this.onMovementChange = onMovementChange || (() => {});
     this.scaleFactor = scale;
-    this.camera.position[2] = 3 * scale;
+    this.camera.position[2] = 5.5 * scale;
     this.#init(onInit);
   }
 
@@ -663,7 +714,8 @@ class InfiniteGridMenu {
       uAtlasSize: gl.getUniformLocation(this.discProgram, 'uAtlasSize')
     };
 
-    this.discGeo = new DiscGeometry(56, 1);
+    // Optimization: Reduced disc geometry segments from 56 to 24
+    this.discGeo = new DiscGeometry(24, 1);
     this.discBuffers = this.discGeo.data;
     this.discVAO = makeVertexArray(
       gl,
@@ -735,6 +787,10 @@ class InfiniteGridMenu {
       matrices: [],
       buffer: gl.createBuffer()
     };
+    
+    // Pre-allocate transformed positions to avoid GC in loop
+    this.transformedPositionsObjects = new Array(count).fill(0).map(() => vec3.create());
+
     for (let i = 0; i < count; ++i) {
       const instanceMatrixArray = new Float32Array(this.discInstances.matricesArray.buffer, i * 16 * 4, 16);
       instanceMatrixArray.set(mat4.create());
@@ -759,19 +815,40 @@ class InfiniteGridMenu {
     const gl = this.gl;
     this.control.update(deltaTime, this.TARGET_FRAME_DURATION);
 
-    let positions = this.instancePositions.map(p => vec3.transformQuat(vec3.create(), p, this.control.orientation));
+    // Optimized: Reuse vectors, avoid map/create
+    this.instancePositions.forEach((p, i) => {
+      vec3.transformQuat(this.transformedPositionsObjects[i], p, this.control.orientation);
+    });
+
     const scale = 0.25;
     const SCALE_INTENSITY = 0.6;
-    positions.forEach((p, ndx) => {
+    
+    // Scatch vars
+    const m = this._tempMat4; 
+    const t = this._tempMat4_2;
+    const v = this._tempVec3;
+    const zero = [0, 0, 0];
+    const up = [0, 1, 0];
+
+    this.transformedPositionsObjects.forEach((p, ndx) => {
       const s = (Math.abs(p[2]) / this.SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
       const finalScale = s * scale;
-      const matrix = mat4.create();
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), vec3.negate(vec3.create(), p)));
-      mat4.multiply(matrix, matrix, mat4.targetTo(mat4.create(), [0, 0, 0], p, [0, 1, 0]));
-      mat4.multiply(matrix, matrix, mat4.fromScaling(mat4.create(), [finalScale, finalScale, finalScale]));
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), [0, 0, -this.SPHERE_RADIUS]));
 
-      mat4.copy(this.discInstances.matrices[ndx], matrix);
+      // 1. Translate(-p)
+      vec3.negate(v, p);
+      mat4.fromTranslation(m, v);
+      
+      // 2. Multiply by TargetTo(0, p, up)
+      mat4.targetTo(t, zero, p, up);
+      mat4.multiply(m, m, t);
+      
+      // 3. Multiply by Scale
+      mat4.scale(m, m, [finalScale, finalScale, finalScale]);
+      
+      // 4. Multiply by Translate(0, 0, -R)
+      mat4.translate(m, m, [0, 0, -this.SPHERE_RADIUS]);
+
+      this.discInstances.matrices[ndx].set(m);
     });
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.discInstances.buffer);
@@ -853,8 +930,9 @@ class InfiniteGridMenu {
 
   #onControlUpdate(deltaTime) {
     const timeScale = deltaTime / this.TARGET_FRAME_DURATION + 0.0001;
-    let damping = 5 / timeScale;
-    let cameraTargetZ = 3 * this.scaleFactor;
+    let damping = 15 / timeScale;
+    // Increased base distance to make items appear smaller
+    let cameraTargetZ = 5.5 * this.scaleFactor;
 
     const isMoving = this.control.isPointerDown || Math.abs(this.smoothRotationVelocity) > 0.01;
 
@@ -867,11 +945,17 @@ class InfiniteGridMenu {
       const nearestVertexIndex = this.#findNearestVertexIndex();
       const itemIndex = nearestVertexIndex % Math.max(1, this.items.length);
       this.onActiveItemChange(itemIndex);
-      const snapDirection = vec3.normalize(vec3.create(), this.#getVertexWorldPosition(nearestVertexIndex));
-      this.control.snapTargetDirection = snapDirection;
+      
+      if (!this.control.snapTargetDirection) {
+        this.control.snapTargetDirection = vec3.create();
+      }
+      
+      const worldPos = this.#getVertexWorldPosition(nearestVertexIndex, this._tempVec3_2);
+      vec3.normalize(this.control.snapTargetDirection, worldPos);
     } else {
-      cameraTargetZ += this.control.rotationVelocity * 80 + 2.5;
-      damping = 7 / timeScale;
+      // Reduced zoom-out effect on interaction
+      cameraTargetZ += this.control.rotationVelocity * 30 + 3.0;
+      damping = 10 / timeScale;
     }
 
     this.camera.position[2] += (cameraTargetZ - this.camera.position[2]) / damping;
@@ -880,11 +964,11 @@ class InfiniteGridMenu {
 
   #findNearestVertexIndex() {
     const n = this.control.snapDirection;
-    const inversOrientation = quat.conjugate(quat.create(), this.control.orientation);
-    const nt = vec3.transformQuat(vec3.create(), n, inversOrientation);
+    const inversOrientation = quat.conjugate(this._tempQuat, this.control.orientation);
+    const nt = vec3.transformQuat(this._tempVec3, n, inversOrientation);
 
     let maxD = -1;
-    let nearestVertexIndex;
+    let nearestVertexIndex = 0;
     for (let i = 0; i < this.instancePositions.length; ++i) {
       const d = vec3.dot(nt, this.instancePositions[i]);
       if (d > maxD) {
@@ -895,9 +979,9 @@ class InfiniteGridMenu {
     return nearestVertexIndex;
   }
 
-  #getVertexWorldPosition(index) {
+  #getVertexWorldPosition(index, out) {
     const nearestVertexPos = this.instancePositions[index];
-    return vec3.transformQuat(vec3.create(), nearestVertexPos, this.control.orientation);
+    return vec3.transformQuat(out || vec3.create(), nearestVertexPos, this.control.orientation);
   }
 }
 

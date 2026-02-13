@@ -1,61 +1,22 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
 import './MagicBento.css';
+import profileImg from '../photography/profilbild.jpg';
 
-const DEFAULT_PARTICLE_COUNT = 12;
+const DEFAULT_PARTICLE_COUNT = 8;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
-const DEFAULT_GLOW_COLOR = '132, 0, 255';
-const MOBILE_BREAKPOINT = 768;
-
-const cardData = [
-  {
-    color: '#060010',
-    title: 'Analytics',
-    description: 'Track user behavior',
-    label: 'Insights'
-  },
-  {
-    color: '#060010',
-    title: 'Dashboard',
-    description: 'Centralized data view',
-    label: 'Overview'
-  },
-  {
-    color: '#060010',
-    title: 'Collaboration',
-    description: 'Work together seamlessly',
-    label: 'Teamwork'
-  },
-  {
-    color: '#060010',
-    title: 'Automation',
-    description: 'Streamline workflows',
-    label: 'Efficiency'
-  },
-  {
-    color: '#060010',
-    title: 'Integration',
-    description: 'Connect favorite tools',
-    label: 'Connectivity'
-  },
-  {
-    color: '#060010',
-    title: 'Security',
-    description: 'Enterprise-grade protection',
-    label: 'Protection'
-  }
-];
+const DEFAULT_GLOW_COLOR = '255, 255, 255';
 
 const createParticleElement = (x, y, color = DEFAULT_GLOW_COLOR) => {
   const el = document.createElement('div');
   el.className = 'particle';
   el.style.cssText = `
     position: absolute;
-    width: 4px;
-    height: 4px;
+    width: 3px;
+    height: 3px;
     border-radius: 50%;
     background: rgba(${color}, 1);
-    box-shadow: 0 0 6px rgba(${color}, 0.6);
+    box-shadow: 0 0 4px rgba(${color}, 0.6);
     pointer-events: none;
     z-index: 100;
     left: ${x}px;
@@ -80,7 +41,7 @@ const updateCardGlowProperties = (card, mouseX, mouseY, glow, radius) => {
   card.style.setProperty('--glow-radius', `${radius}px`);
 };
 
-const ParticleCard = ({
+const BentoCard = ({
   children,
   className = '',
   disableAnimations = false,
@@ -88,8 +49,8 @@ const ParticleCard = ({
   particleCount = DEFAULT_PARTICLE_COUNT,
   glowColor = DEFAULT_GLOW_COLOR,
   enableTilt = true,
-  clickEffect = false,
-  enableMagnetism = false
+  enableMagnetism = true,
+  enableParticles = false
 }) => {
   const cardRef = useRef(null);
   const particlesRef = useRef([]);
@@ -100,14 +61,14 @@ const ParticleCard = ({
   const magnetismAnimationRef = useRef(null);
 
   const initializeParticles = useCallback(() => {
-    if (particlesInitialized.current || !cardRef.current) return;
+    if (particlesInitialized.current || !cardRef.current || !enableParticles) return;
 
     const { width, height } = cardRef.current.getBoundingClientRect();
     memoizedParticles.current = Array.from({ length: particleCount }, () =>
       createParticleElement(Math.random() * width, Math.random() * height, glowColor)
     );
     particlesInitialized.current = true;
-  }, [particleCount, glowColor]);
+  }, [particleCount, glowColor, enableParticles]);
 
   const clearAllParticles = useCallback(() => {
     timeoutsRef.current.forEach(clearTimeout);
@@ -129,7 +90,7 @@ const ParticleCard = ({
   }, []);
 
   const animateParticles = useCallback(() => {
-    if (!cardRef.current || !isHoveredRef.current) return;
+    if (!cardRef.current || !isHoveredRef.current || !enableParticles) return;
 
     if (!particlesInitialized.current) {
       initializeParticles();
@@ -166,7 +127,7 @@ const ParticleCard = ({
 
       timeoutsRef.current.push(timeoutId);
     });
-  }, [initializeParticles]);
+  }, [initializeParticles, enableParticles]);
 
   useEffect(() => {
     if (disableAnimations || !cardRef.current) return;
@@ -175,12 +136,12 @@ const ParticleCard = ({
 
     const handleMouseEnter = () => {
       isHoveredRef.current = true;
-      animateParticles();
+      if (enableParticles) animateParticles();
 
       if (enableTilt) {
         gsap.to(element, {
-          rotateX: 5,
-          rotateY: 5,
+          rotateX: 2,
+          rotateY: 2,
           duration: 0.3,
           ease: 'power2.out',
           transformPerspective: 1000
@@ -190,7 +151,7 @@ const ParticleCard = ({
 
     const handleMouseLeave = () => {
       isHoveredRef.current = false;
-      clearAllParticles();
+      if (enableParticles) clearAllParticles();
 
       if (enableTilt) {
         gsap.to(element, {
@@ -221,8 +182,8 @@ const ParticleCard = ({
       const centerY = rect.height / 2;
 
       if (enableTilt) {
-        const rotateX = ((y - centerY) / centerY) * -10;
-        const rotateY = ((x - centerX) / centerX) * 10;
+        const rotateX = ((y - centerY) / centerY) * -4;
+        const rotateY = ((x - centerX) / centerX) * 4;
 
         gsap.to(element, {
           rotateX,
@@ -234,8 +195,8 @@ const ParticleCard = ({
       }
 
       if (enableMagnetism) {
-        const magnetX = (x - centerX) * 0.05;
-        const magnetY = (y - centerY) * 0.05;
+        const magnetX = (x - centerX) * 0.02;
+        const magnetY = (y - centerY) * 0.02;
 
         magnetismAnimationRef.current = gsap.to(element, {
           x: magnetX,
@@ -246,71 +207,24 @@ const ParticleCard = ({
       }
     };
 
-    const handleClick = e => {
-      if (!clickEffect) return;
-
-      const rect = element.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const maxDistance = Math.max(
-        Math.hypot(x, y),
-        Math.hypot(x - rect.width, y),
-        Math.hypot(x, y - rect.height),
-        Math.hypot(x - rect.width, y - rect.height)
-      );
-
-      const ripple = document.createElement('div');
-      ripple.style.cssText = `
-        position: absolute;
-        width: ${maxDistance * 2}px;
-        height: ${maxDistance * 2}px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(${glowColor}, 0.4) 0%, rgba(${glowColor}, 0.2) 30%, transparent 70%);
-        left: ${x - maxDistance}px;
-        top: ${y - maxDistance}px;
-        pointer-events: none;
-        z-index: 1000;
-      `;
-
-      element.appendChild(ripple);
-
-      gsap.fromTo(
-        ripple,
-        {
-          scale: 0,
-          opacity: 1
-        },
-        {
-          scale: 1,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-          onComplete: () => ripple.remove()
-        }
-      );
-    };
-
     element.addEventListener('mouseenter', handleMouseEnter);
     element.addEventListener('mouseleave', handleMouseLeave);
     element.addEventListener('mousemove', handleMouseMove);
-    element.addEventListener('click', handleClick);
 
     return () => {
       isHoveredRef.current = false;
       element.removeEventListener('mouseenter', handleMouseEnter);
       element.removeEventListener('mouseleave', handleMouseLeave);
       element.removeEventListener('mousemove', handleMouseMove);
-      element.removeEventListener('click', handleClick);
-      clearAllParticles();
+      if (enableParticles) clearAllParticles();
     };
-  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
+  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, enableParticles]);
 
   return (
     <div
       ref={cardRef}
-      className={`${className} particle-container`}
-      style={{ ...style, position: 'relative', overflow: 'hidden' }}
+      className={`magic-bento-card magic-bento-card--border-glow ${className}`}
+      style={{ ...style, '--glow-color': glowColor }}
     >
       {children}
     </div>
@@ -366,14 +280,8 @@ const GlobalSpotlight = ({
       const cards = gridRef.current.querySelectorAll('.magic-bento-card');
 
       if (!mouseInside) {
-        gsap.to(spotlightRef.current, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.out'
-        });
-        cards.forEach(card => {
-          card.style.setProperty('--glow-intensity', '0');
-        });
+        gsap.to(spotlightRef.current, { opacity: 0, duration: 0.3 });
+        cards.forEach(card => card.style.setProperty('--glow-intensity', '0'));
         return;
       }
 
@@ -381,14 +289,11 @@ const GlobalSpotlight = ({
       let minDistance = Infinity;
 
       cards.forEach(card => {
-        const cardElement = card;
-        const cardRect = cardElement.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
         const centerX = cardRect.left + cardRect.width / 2;
         const centerY = cardRect.top + cardRect.height / 2;
-        const distance =
-          Math.hypot(e.clientX - centerX, e.clientY - centerY) - Math.max(cardRect.width, cardRect.height) / 2;
+        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY) - Math.max(cardRect.width, cardRect.height) / 2;
         const effectiveDistance = Math.max(0, distance);
-
         minDistance = Math.min(minDistance, effectiveDistance);
 
         let glowIntensity = 0;
@@ -398,264 +303,212 @@ const GlobalSpotlight = ({
           glowIntensity = (fadeDistance - effectiveDistance) / (fadeDistance - proximity);
         }
 
-        updateCardGlowProperties(cardElement, e.clientX, e.clientY, glowIntensity, spotlightRadius);
+        updateCardGlowProperties(card, e.clientX, e.clientY, glowIntensity, spotlightRadius);
       });
 
       gsap.to(spotlightRef.current, {
         left: e.clientX,
         top: e.clientY,
-        duration: 0.1,
-        ease: 'power2.out'
+        opacity: minDistance <= fadeDistance ? 0.8 : 0,
+        duration: 0.1
       });
-
-      const targetOpacity =
-        minDistance <= proximity
-          ? 0.8
-          : minDistance <= fadeDistance
-            ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.8
-            : 0;
-
-      gsap.to(spotlightRef.current, {
-        opacity: targetOpacity,
-        duration: targetOpacity > 0 ? 0.2 : 0.5,
-        ease: 'power2.out'
-      });
-    };
-
-    const handleMouseLeave = () => {
-      isInsideSection.current = false;
-      gridRef.current?.querySelectorAll('.magic-bento-card').forEach(card => {
-        card.style.setProperty('--glow-intensity', '0');
-      });
-      if (spotlightRef.current) {
-        gsap.to(spotlightRef.current, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.out'
-        });
-      }
     };
 
     document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      spotlightRef.current?.parentNode?.removeChild(spotlightRef.current);
+      spotlightRef.current?.remove();
     };
   }, [gridRef, disableAnimations, enabled, spotlightRadius, glowColor]);
 
   return null;
 };
 
-const BentoCardGrid = ({ children, gridRef }) => (
-  <div className="card-grid bento-section" ref={gridRef}>
-    {children}
-  </div>
-);
-
-const useMobileDetection = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= MOBILE_BREAKPOINT);
-
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  return isMobile;
-};
-
 const MagicBento = ({
-  textAutoHide = true,
-  enableStars = true,
-  enableSpotlight = true,
-  enableBorderGlow = true,
   disableAnimations = false,
   spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS,
-  particleCount = DEFAULT_PARTICLE_COUNT,
-  enableTilt = false,
   glowColor = DEFAULT_GLOW_COLOR,
-  clickEffect = true,
-  enableMagnetism = true
 }) => {
   const gridRef = useRef(null);
-  const isMobile = useMobileDetection();
-  const shouldDisableAnimations = disableAnimations || isMobile;
+
+  // Images replicating the look from fxma.design
+  // Using high quality placeholders that match the vibe
+  const profileImage = profileImg; 
+  const carRender = "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"; 
 
   return (
     <>
-      {enableSpotlight && (
-        <GlobalSpotlight
-          gridRef={gridRef}
-          disableAnimations={shouldDisableAnimations}
-          enabled={enableSpotlight}
-          spotlightRadius={spotlightRadius}
-          glowColor={glowColor}
-        />
-      )}
+      <GlobalSpotlight 
+        gridRef={gridRef} 
+        disableAnimations={disableAnimations} 
+        spotlightRadius={spotlightRadius} 
+        glowColor={glowColor} 
+      />
 
-      <BentoCardGrid gridRef={gridRef}>
-        {cardData.map((card, index) => {
-          const baseClassName = `magic-bento-card ${textAutoHide ? 'magic-bento-card--text-autohide' : ''} ${enableBorderGlow ? 'magic-bento-card--border-glow' : ''}`;
-          const cardProps = {
-            className: baseClassName,
-            style: {
-              backgroundColor: card.color,
-              '--glow-color': glowColor
-            }
-          };
+      <div className="card-grid bento-section" ref={gridRef}>
+        
+        {/* ROW 1 */}
+        {/* Order on page: Stack, Profile, Timeline */}
+        {/* Based on fxma.design visible layout: usually 3 cols */}
+        {/* Col 1: Profile (Top), Stack (Bottom?) */}
+        {/* Col 2: Timeline (Occupies Right side?) */}
+        
+        {/* Let's stick to the 3-col grid I designed which works well */}
 
-          if (enableStars) {
-            return (
-              <ParticleCard
-                key={index}
-                {...cardProps}
-                disableAnimations={shouldDisableAnimations}
-                particleCount={particleCount}
-                glowColor={glowColor}
-                enableTilt={enableTilt}
-                clickEffect={clickEffect}
-                enableMagnetism={enableMagnetism}
-              >
-                <div className="magic-bento-card__header">
-                  <div className="magic-bento-card__label">{card.label}</div>
-                </div>
-                <div className="magic-bento-card__content">
-                  <h2 className="magic-bento-card__title">{card.title}</h2>
-                  <p className="magic-bento-card__description">{card.description}</p>
-                </div>
-              </ParticleCard>
-            );
-          }
+        {/* 1. Profile Pic */}
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }}>
+          <img src={profileImage} alt="Profile" className="profile-image" />
+        </BentoCard>
 
-          return (
-            <div
-              key={index}
-              {...cardProps}
-              ref={el => {
-                if (!el) return;
+        {/* 2. Stack Grid (AI & Dev) */}
+        <BentoCard>
+          <div className="card-header">
+             <h4 className="card-subtitle">AI Models & Stack</h4>
+          </div>
+           <div className="tech-grid">
+             <div className="tech-item">
+                <span>React</span>
+                <span>Framework</span>
+             </div>
+             <div className="tech-item">
+                <span>Three.js</span>
+                <span>Visuals</span>
+             </div>
+             <div className="tech-item">
+                <span>Next.js</span>
+                <span>Fullstack</span>
+             </div>
+             <div className="tech-item">
+                <span>Python</span>
+                <span>AI</span>
+             </div>
+           </div>
+        </BentoCard>
 
-                const handleMouseMove = e => {
-                  if (shouldDisableAnimations) return;
-
-                  const rect = el.getBoundingClientRect();
-                  const x = e.clientX - rect.left;
-                  const y = e.clientY - rect.top;
-                  const centerX = rect.width / 2;
-                  const centerY = rect.height / 2;
-
-                  if (enableTilt) {
-                    const rotateX = ((y - centerY) / centerY) * -10;
-                    const rotateY = ((x - centerX) / centerX) * 10;
-                    gsap.to(el, {
-                      rotateX,
-                      rotateY,
-                      duration: 0.1,
-                      ease: 'power2.out',
-                      transformPerspective: 1000
-                    });
-                  }
-
-                  if (enableMagnetism) {
-                    const magnetX = (x - centerX) * 0.05;
-                    const magnetY = (y - centerY) * 0.05;
-                    gsap.to(el, {
-                      x: magnetX,
-                      y: magnetY,
-                      duration: 0.3,
-                      ease: 'power2.out'
-                    });
-                  }
-                };
-
-                const handleMouseLeave = () => {
-                  if (shouldDisableAnimations) return;
-
-                  if (enableTilt) {
-                    gsap.to(el, {
-                      rotateX: 0,
-                      rotateY: 0,
-                      duration: 0.3,
-                      ease: 'power2.out'
-                    });
-                  }
-
-                  if (enableMagnetism) {
-                    gsap.to(el, {
-                      x: 0,
-                      y: 0,
-                      duration: 0.3,
-                      ease: 'power2.out'
-                    });
-                  }
-                };
-
-                const handleClick = e => {
-                  if (!clickEffect || shouldDisableAnimations) return;
-
-                  const rect = el.getBoundingClientRect();
-                  const x = e.clientX - rect.left;
-                  const y = e.clientY - rect.top;
-
-                  const maxDistance = Math.max(
-                    Math.hypot(x, y),
-                    Math.hypot(x - rect.width, y),
-                    Math.hypot(x, y - rect.height),
-                    Math.hypot(x - rect.width, y - rect.height)
-                  );
-
-                  const ripple = document.createElement('div');
-                  ripple.style.cssText = `
-                    position: absolute;
-                    width: ${maxDistance * 2}px;
-                    height: ${maxDistance * 2}px;
-                    border-radius: 50%;
-                    background: radial-gradient(circle, rgba(${glowColor}, 0.4) 0%, rgba(${glowColor}, 0.2) 30%, transparent 70%);
-                    left: ${x - maxDistance}px;
-                    top: ${y - maxDistance}px;
-                    pointer-events: none;
-                    z-index: 1000;
-                  `;
-
-                  el.appendChild(ripple);
-
-                  gsap.fromTo(
-                    ripple,
-                    {
-                      scale: 0,
-                      opacity: 1
-                    },
-                    {
-                      scale: 1,
-                      opacity: 0,
-                      duration: 0.8,
-                      ease: 'power2.out',
-                      onComplete: () => ripple.remove()
-                    }
-                  );
-                };
-
-                el.addEventListener('mousemove', handleMouseMove);
-                el.addEventListener('mouseleave', handleMouseLeave);
-                el.addEventListener('click', handleClick);
-              }}
-            >
-              <div className="magic-bento-card__header">
-                <div className="magic-bento-card__label">{card.label}</div>
-              </div>
-              <div className="magic-bento-card__content">
-                <h2 className="magic-bento-card__title">{card.title}</h2>
-                <p className="magic-bento-card__description">{card.description}</p>
-              </div>
+        {/* 3. Timeline (Tall - spans 2 rows vertically) */}
+        <BentoCard className="row-span-2 scroll-card">
+          <h3 className="bento-title">My Journey</h3>
+          <div className="timeline">
+            
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">08.2025-12.2025</div>
+              <div className="timeline-title">Intern at BMW</div>
+              <div className="timeline-subtitle">UI-UX Prototyping</div>
+              <div className="timeline-desc">Building UI prototypes, user research & exploring future concepts</div>
             </div>
-          );
-        })}
-      </BentoCardGrid>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">02.2025-07.2025</div>
+              <div className="timeline-title">Assistant AI+D Lab</div>
+              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Research work in AI-driven interactive technologies</div>
+            </div>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">2024-2025</div>
+              <div className="timeline-title">Student Parliament</div>
+              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Representing student interests</div>
+            </div>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">2023-Present</div>
+              <div className="timeline-title">Interaction Design</div>
+              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Focus on user experience and interactive systems</div>
+            </div>
+            
+             <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">2021-2025</div>
+              <div className="timeline-title">Commercial Photographer</div>
+              <div className="timeline-subtitle">Freelance</div>
+              <div className="timeline-desc">Creative photo projects for various clients</div>
+            </div>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">2017-2023</div>
+              <div className="timeline-title">Media Informatics</div>
+              <div className="timeline-subtitle">Universität Ulm</div>
+              <div className="timeline-desc">Foundations in computer science and media design</div>
+            </div>
+
+          </div>
+        </BentoCard>
+
+        {/* ROW 2 */}
+
+        {/* 4. About Text (Span 2 cols) */}
+        <BentoCard className="col-span-2" enableParticles={true}>
+          <h3 className="bento-title">About Me</h3>
+          <p className="about-text">
+            I'm a designer working at the intersection of design and technology. My passion lies in the interplay between UI/UX and programming various systems — from web design to data visualizations to user research interactions. Innovation and keeping up with new technologies are essential to me for developing contemporary interaction concepts.
+          </p>
+          
+          <div style={{ marginTop: '2.5rem' }}>
+            <h4 className="card-subtitle">Where I'm Home</h4>
+            <div className="tools-row">
+              <div className="tool-badge"><span className="icon">🎨</span> Figma</div>
+              <div className="tool-badge"><span className="icon">⚡</span> ProtoPie</div>
+              <div className="tool-badge"><span className="icon">💻</span> VS Code</div>
+              <div className="tool-badge"><span className="icon">📋</span> Miro</div>
+            </div>
+          </div>
+        </BentoCard>
+
+        {/* ROW 3 */}
+
+         {/* 5. Hobbies / Recharge (Span 2 cols) */}
+         <BentoCard className="col-span-2">
+            <h3 className="bento-title">How I Recharge My Creativity</h3>
+            <div className="hobbies-grid">
+               <div className="hobby-item">
+                 <span className="hobby-icon">🧗</span>
+                 <span>Bouldering</span>
+               </div>
+               <div className="hobby-item">
+                 <span className="hobby-icon">✈️</span>
+                 <span>Traveling</span>
+               </div>
+               <div className="hobby-item">
+                 <span className="hobby-icon">📸</span>
+                 <span>Photography</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">⚽</span>
+                  <span>Table Soccer</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">🏎️</span>
+                  <span>Go-Karting</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">🍳</span>
+                  <span>Cooking</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">📖</span>
+                  <span>Reading</span>
+               </div>
+               <div className="hobby-item">
+                  <span className="hobby-icon">💪</span>
+                  <span>Fitness</span>
+               </div>
+            </div>
+         </BentoCard>
+
+        {/* 6. Car Image */}
+        <BentoCard style={{ padding: 0 }}>
+           <img src={carRender} alt="Car Render" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        </BentoCard>
+
+      </div>
     </>
   );
 };
