@@ -991,7 +991,7 @@ class InfiniteGridMenu {
       vec3.normalize(this.control.snapTargetDirection, worldPos);
     } else {
       // Reduced zoom-out effect on interaction
-      cameraTargetZ += this.control.rotationVelocity * 30 + 3.0;
+      cameraTargetZ += this.control.rotationVelocity * 30 + 6.0;
       damping = 10 / timeScale;
     }
 
@@ -1031,7 +1031,7 @@ const defaultItems = [
   }
 ];
 
-export default function InfiniteMenu({ items = [], scale = 1.0 }) {
+export default function InfiniteMenu({ items = [], onItemClick, scale = 1.0 }) {
   const canvasRef = useRef(null);
   const [activeItem, setActiveItem] = useState(null);
   const [isMoving, setIsMoving] = useState(false);
@@ -1071,8 +1071,15 @@ export default function InfiniteMenu({ items = [], scale = 1.0 }) {
   }, [items, scale]);
 
   const handleButtonClick = () => {
-    if (!activeItem?.link) return;
-    if (activeItem.link.startsWith('http')) {
+    if (!activeItem) return;
+    
+    // If an external onItemClick handler is provided, use it
+    if (onItemClick) {
+      onItemClick(activeItem);
+      return;
+    }
+
+    if (activeItem.link && activeItem.link.startsWith('http')) {
       window.open(activeItem.link, '_blank');
     } else {
       console.log('Internal route:', activeItem.link);
@@ -1092,6 +1099,16 @@ export default function InfiniteMenu({ items = [], scale = 1.0 }) {
           <div onClick={handleButtonClick} className={`action-button ${isMoving ? 'inactive' : 'active'}`}>
             <p className="action-button-icon">&#x2197;</p>
           </div>
+
+          {activeItem.tags && activeItem.tags.length > 0 && (
+             <div className={`face-tags ${isMoving ? 'inactive' : 'active'}`}>
+               {activeItem.tags.map((tag, i) => (
+                 <div key={i} className="face-tag">
+                   {tag}
+                 </div>
+               ))}
+             </div>
+           )}
         </>
       )}
     </div>

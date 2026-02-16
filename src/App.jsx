@@ -9,12 +9,16 @@ import Stepper, { Step } from './components/Stepper/Stepper';
 import BMWModel from './components/Model3D/BMWModel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
+import ProjectDetail from './components/ProjectDetail/ProjectDetail';
 
 import project1Thumb from './content/projects/1/thumbnail.png';
 import project2Thumb from './content/projects/2/thumbnail.png';
 import project3Thumb from './content/projects/3/thumbnail.png';
 import project4Thumb from './content/projects/4/thumbnail.png';
 import project5Thumb from './content/projects/5/thumbnail.png';
+import project6Thumb from './content/projects/6/thumbnail.png';
+import project7Thumb from './content/projects/7/thumbnail.png';
+import project8Thumb from './content/projects/8/thumbnail.png';
 import comingSoonThumb from './assets/coming-soon.svg';
 import profileImg from './components/photography/profilbild.jpg';
 import photoVideoImg from './components/photography/IMG_9226.png';
@@ -56,33 +60,59 @@ const designItems = [
     image: project1Thumb,
     link: 'https://google.com/',
     title: 'Project Alpha',
-    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.'
+    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.',
+    tags: ['Productivity', 'Minimalism', 'Web App']
   },
   {
     image: project2Thumb,
     link: 'https://google.com/',
     title: 'Project Beta',
-    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.'
+    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.',
+    tags: ['Portfolio', 'Art', 'Typography']
   },
   {
     image: project3Thumb,
     link: 'https://google.com/',
     title: 'Project Gamma',
-    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.'
+    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.',
+    tags: ['Data Viz', 'Dashboard', 'Interactive']
   },
   {
     image: project4Thumb,
     link: 'https://google.com/',
     title: 'Project Delta',
-    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.'
+    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.',
+    tags: ['React', 'Management', 'Efficiency']
   },
   {
     image: project5Thumb,
     link: 'https://google.com/',
     title: 'Project Epsilon',
-    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.'
+    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.',
+    tags: ['Artist', 'Design', 'Whitespace']
   },
-  ...Array(9).fill(comingSoonItem)
+  {
+    image: project6Thumb,
+    link: 'https://google.com/',
+    title: 'Project Zeta',
+    description: 'An innovative mobile application for fitness tracking. Integrating social features and gamification.',
+    tags: ['Mobile', 'Fitness', 'Social']
+  },
+  {
+    image: project7Thumb,
+    link: 'https://google.com/',
+    title: 'Project Eta',
+    description: 'A comprehensive e-commerce platform for sustainable products. Focusing on user experience and eco-friendly design.',
+    tags: ['E-commerce', 'Sustainability', 'UX']
+  },
+  {
+    image: project8Thumb,
+    link: 'https://google.com/',
+    title: 'Project Neuseeland Handelsströme',
+    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.',
+    tags: ['D3.js', 'React', 'Data Vis']
+  },
+  ...Array(6).fill(comingSoonItem)
 ];
 
 function App() {
@@ -96,6 +126,7 @@ function App() {
   const [showPhotoVideo, setShowPhotoVideo] = useState(false);
   const [showImpressum, setShowImpressum] = useState(false);
   const [showDatenschutz, setShowDatenschutz] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -120,11 +151,25 @@ function App() {
   }, []);
 
   if (showDesigns) {
+    if (selectedProject) {
+      return (
+        <ProjectDetail 
+          project={selectedProject} 
+          onBack={() => setSelectedProject(null)} 
+        />
+      );
+    }
     return (
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999 }}>
-        <InfiniteMenu items={designItems} />
+        <InfiniteMenu 
+          items={designItems} 
+          onItemClick={(item) => setSelectedProject(item)}
+        />
         <button 
-          onClick={() => setShowDesigns(false)}
+          onClick={() => {
+            setShowDesigns(false);
+            setSelectedProject(null);
+          }}
           style={{ 
             position: 'absolute', 
             top: '40px', 
