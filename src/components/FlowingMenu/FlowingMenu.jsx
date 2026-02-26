@@ -30,12 +30,14 @@ function FlowingMenu({
   );
 }
 
-function MenuItem({ link, text, image, speed, textColor, marqueeBgColor, marqueeTextColor, borderColor, onClick }) {
+function MenuItem({ link, text, image, images = [], speed, textColor, marqueeBgColor, marqueeTextColor, borderColor, onClick }) {
   const itemRef = useRef(null);
   const marqueeRef = useRef(null);
   const marqueeInnerRef = useRef(null);
   const animationRef = useRef(null);
   const [repetitions, setRepetitions] = useState(4);
+
+  const imgList = images.length > 0 ? images : [image]; // Use images array if provided, otherwise fallback to single image
 
   const animationDefaults = { duration: 0.6, ease: 'expo' };
 
@@ -69,13 +71,13 @@ function MenuItem({ link, text, image, speed, textColor, marqueeBgColor, marquee
       const viewportWidth = window.innerWidth;
       
       const needed = Math.ceil(viewportWidth / contentWidth) + 2;
-      setRepetitions(Math.max(4, needed));
+      setRepetitions(Math.max(4, needed)); // Ensure at least 4 repetitions for image variety
     };
 
     calculateRepetitions();
     window.addEventListener('resize', calculateRepetitions);
     return () => window.removeEventListener('resize', calculateRepetitions);
-  }, [text, image]);
+  }, [text, imgList]); // Updated dependency to imgList
 
   useEffect(() => {
     const setupMarquee = () => {
@@ -107,7 +109,7 @@ function MenuItem({ link, text, image, speed, textColor, marqueeBgColor, marquee
         animationRef.current.kill();
       }
     };
-  }, [text, image, repetitions, speed]);
+  }, [text, imgList, repetitions, speed]); // Updated dependency to imgList
 
   const handleMouseEnter = (ev) => {
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
@@ -149,12 +151,15 @@ function MenuItem({ link, text, image, speed, textColor, marqueeBgColor, marquee
       <div className="marquee" ref={marqueeRef} style={{ backgroundColor: marqueeBgColor }}>
         <div className="marquee__inner-wrap">
           <div className="marquee__inner" ref={marqueeInnerRef} aria-hidden="true">
-            {[...Array(repetitions)].map((_, idx) => (
-              <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
-                <span>{text}</span>
-                <div className="marquee__img" style={{ backgroundImage: `url(${image})` }} />
-              </div>
-            ))}
+            {[...Array(repetitions)].map((_, idx) => {
+              const currentImg = imgList[idx % imgList.length];
+              return (
+                <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
+                  <span>{text}</span>
+                  <div className="marquee__img" style={{ backgroundImage: `url(${currentImg})` }} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

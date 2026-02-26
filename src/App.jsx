@@ -2,26 +2,33 @@ import { useState, useEffect } from 'react';
 import Hyperspeed, { hyperspeedPresets } from './components/Hyperspeed/Hyperspeed';
 import Typewriter from './components/Typewriter/Typewriter';
 import FlowingMenu from './components/FlowingMenu/FlowingMenu';
-import InfiniteMenu from './components/InfiniteMenu/InfiniteMenu';
 import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
 import BMWModel from './components/Model3D/BMWModel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
-import ProjectDetail from './components/ProjectDetail/ProjectDetail';
+import Project9 from './components/InfinitMenu/projects/4/Project9';
+import InfiniteMenu from './components/InfinitMenu/src/InfiniteMenu';
 
-import project1Thumb from './content/projects/1/thumbnail.png';
-import project2Thumb from './content/projects/2/thumbnail.png';
-import project3Thumb from './content/projects/3/thumbnail.png';
-import project4Thumb from './content/projects/4/thumbnail.png';
-import project5Thumb from './content/projects/5/thumbnail.png';
-import project6Thumb from './content/projects/6/thumbnail.png';
-import project7Thumb from './content/projects/7/thumbnail.png';
-import project8Thumb from './content/projects/8/thumbnail.png';
+import project1Thumb from './components/InfinitMenu/projects/1/thumbnail.png';
+import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
+import project3Thumb from './components/InfinitMenu/projects/3/thumbnail.png';
+import project4Thumb from './components/InfinitMenu/projects/4/thumbnail.png';
+import project5Thumb from './components/InfinitMenu/projects/5/thumbnail.png';
+import project6Thumb from './components/InfinitMenu/projects/6/thumbnail.png';
+
+// Fallback for missing thumbnails
+const project7Thumb = project1Thumb;
+const project8Thumb = project2Thumb;
+const project9Thumb = project4Thumb; 
+
 import comingSoonThumb from './assets/coming-soon.svg';
 import profileImg from './components/photography/profilbild.jpg';
 import photoVideoImg from './components/photography/IMG_9226.png';
+import photoVideoImg2 from './components/photography/IMG_0789.png';
+import photoVideoImg3 from './components/photography/IMG_1887.png';
+import photoVideoImg4 from './components/photography/IMG_6562.png';
 
 import './assets/fonts/fonts.css';
 import './assets/glitch.css';
@@ -48,14 +55,21 @@ const greetings = [
   "안녕하세요"   // Korean
 ];
 
+// SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
+const emptyImage = `data:image/svg+xml;base64,${btoa(`
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="256" cy="256" r="200" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="4" stroke-dasharray="20,20" />
+</svg>
+`)}`;
+
 const comingSoonItem = {
-  image: comingSoonThumb,
+  image: emptyImage,
   link: '',
   title: 'Demnächst',
   description: 'Weitere Projekte sind auf dem Weg!'
 };
 
-const designItems = [
+const designItemsRaw = [
   {
     image: project1Thumb,
     link: 'https://google.com/',
@@ -65,6 +79,7 @@ const designItems = [
   },
   {
     image: project2Thumb,
+    // id: 'germany-algo', // Moved to Project 9
     link: 'https://google.com/',
     title: 'Project Beta',
     description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.',
@@ -79,10 +94,12 @@ const designItems = [
   },
   {
     image: project4Thumb,
-    link: 'https://google.com/',
-    title: 'Project Delta',
-    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.',
-    tags: ['React', 'Management', 'Efficiency']
+    id: 'germany-algo',
+    component: Project9,
+    link: '#',
+    title: 'Germany Algorithm',
+    description: 'Interactive visualization of Germany using Poisson Disc Sampling and D3.',
+    tags: ['D3.js', 'Three.js', 'Visualization']
   },
   {
     image: project5Thumb,
@@ -98,22 +115,9 @@ const designItems = [
     description: 'An innovative mobile application for fitness tracking. Integrating social features and gamification.',
     tags: ['Mobile', 'Fitness', 'Social']
   },
-  {
-    image: project7Thumb,
-    link: 'https://google.com/',
-    title: 'Project Eta',
-    description: 'A comprehensive e-commerce platform for sustainable products. Focusing on user experience and eco-friendly design.',
-    tags: ['E-commerce', 'Sustainability', 'UX']
-  },
-  {
-    image: project8Thumb,
-    link: 'https://google.com/',
-    title: 'Project Neuseeland Handelsströme',
-    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.',
-    tags: ['D3.js', 'React', 'Data Vis']
-  },
-  ...Array(6).fill(comingSoonItem)
 ];
+
+const designItems = [...designItemsRaw, ...Array(36).fill(comingSoonItem)];
 
 function App() {
   const [showDesigns, setShowDesigns] = useState(false);
@@ -161,10 +165,6 @@ function App() {
     }
     return (
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999 }}>
-        <InfiniteMenu 
-          items={designItems} 
-          onItemClick={(item) => setSelectedProject(item)}
-        />
         <button 
           onClick={() => {
             setShowDesigns(false);
@@ -203,6 +203,9 @@ function App() {
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
+        <div style={{ height: '100vh', width: '100vw' }}>
+          <InfiniteMenu items={designItems} />
+        </div>
       </div>
     );
   }
@@ -390,12 +393,25 @@ function App() {
               marqueeBgColor="#000000"
               marqueeTextColor="#ffffff"
               items={[
-                { link: '#design-code', text: 'Design & Code', image: project1Thumb, onClick: () => setShowDesigns(true) },
-                { link: '#foto-video', text: 'Foto & Video', image: photoVideoImg, onClick: () => setShowPhotoVideo(true) },
+                { 
+                  link: '#design-code', 
+                  text: 'Design & Code', 
+                  image: project1Thumb, 
+                  images: [project1Thumb, project2Thumb, project3Thumb, project4Thumb],
+                  onClick: () => setShowDesigns(true) 
+                },
+                { 
+                  link: '#foto-video', 
+                  text: 'Foto & Video', 
+                  image: photoVideoImg, 
+                  images: [photoVideoImg, photoVideoImg2, photoVideoImg3, photoVideoImg4],
+                  onClick: () => setShowPhotoVideo(true) 
+                },
                 { 
                   link: '#about', 
                   text: 'Über Mich', 
-                  image: profileImg,
+                  image: profileImg, 
+                  images: [profileImg, profileImg, profileImg, profileImg], // Using same image for now as requested "4 different" might not be possible for profile, but structure is there. user can change later.
                   onClick: () => setShowAbout(true)
                 }
               ]}

@@ -1,5 +1,6 @@
 import React from 'react';
 import './ProjectDetail.css';
+import Project9 from '../../content/projects/9/Project9';
 
 const ProjectDetail = ({ project, onBack }) => {
   if (!project) return null;
@@ -22,7 +23,13 @@ const ProjectDetail = ({ project, onBack }) => {
 
         <div className="project-body">
           <div className="project-image-container">
-            <img src={project.image} alt={project.title} className="project-image" />
+            {project.id === 'germany-algo' ? (
+              <div style={{ width: '100%', height: '600px', backgroundColor: '#000', borderRadius: '12px', overflow: 'hidden' }}>
+                <Project9 />
+              </div>
+            ) : (
+              <img src={project.image} alt={project.title} className="project-image" />
+            )}
           </div>
           
           <div className="project-description">

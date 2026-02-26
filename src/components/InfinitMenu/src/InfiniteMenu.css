@@ -1,0 +1,131 @@
+#infinite-grid-menu-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.infinite-menu-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: white;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.info-panel {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    pointer-events: none;
+    max-width: 400px;
+    padding: 2rem;
+    box-sizing: border-box;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.info-panel.inactive {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.95);
+}
+
+.info-panel.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+}
+
+.left-panel {
+    left: 5%;
+    text-align: left;
+}
+
+.project-title {
+    font-size: 3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin: 0 0 1rem 0;
+    line-height: 0.9;
+    letter-spacing: 0.05em;
+}
+
+.project-description {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+    opacity: 0.8;
+    max-width: 350px;
+}
+
+.project-link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    background: white;
+    color: black;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.2s, background-color 0.2s;
+    pointer-events: auto;
+}
+
+.project-link-button:hover {
+    transform: scale(1.05);
+    background-color: #f0f0f0;
+}
+
+.right-panel {
+    right: 5%;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.tags-container {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-bottom: 2rem;
+}
+
+.tag-pill {
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(5px);
+}
+
+.credits-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.7rem;
+    opacity: 0.7;
+    margin-top: auto;
+}
+
+.credits-label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+    letter-spacing: 0.1em;
+}
+
+.credits-text {
+    display: block;
+    text-transform: uppercase;
+}
