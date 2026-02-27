@@ -1,9 +1,12 @@
 import React from 'react';
 import './ProjectDetail.css';
-import Project9 from '../../content/projects/9/Project9';
 
 const ProjectDetail = ({ project, onBack }) => {
-  if (!project) return null;
+  if (!project) {
+    return <div style={{ color: 'red', padding: '20px' }}>Error: No project selected</div>;
+  }
+
+  const ProjectComponent = project.component;
 
   return (
     <div className="project-detail-container">
@@ -13,7 +16,10 @@ const ProjectDetail = ({ project, onBack }) => {
       
       <div className="project-content">
         <div className="project-header">
-          <h1 className="project-title">{project.title}</h1>
+          <div className="title-wrapper">
+             <h1 className="project-title">{project.title}</h1>
+             <div className="project-year">2026</div> {/* Can be dynamic */}
+          </div>
           <div className="project-tags">
             {project.tags && project.tags.map((tag, index) => (
               <span key={index} className="tag">{tag}</span>
@@ -23,22 +29,31 @@ const ProjectDetail = ({ project, onBack }) => {
 
         <div className="project-body">
           <div className="project-image-container">
-            {project.id === 'germany-algo' ? (
-              <div style={{ width: '100%', height: '600px', backgroundColor: '#000', borderRadius: '12px', overflow: 'hidden' }}>
-                <Project9 />
-              </div>
+            {project.component ? (
+               <div className="interactive-component-wrapper">
+                  <ProjectComponent />
+               </div>
             ) : (
               <img src={project.image} alt={project.title} className="project-image" />
             )}
           </div>
           
-          <div className="project-description">
-            <h2>Über das Projekt</h2>
-            <p>{project.description}</p>
+          <div className="project-info">
+            <div className="info-block">
+              <h2>Über das Projekt</h2>
+              <p>{project.description}</p>
+            </div>
+
+            {project.details && (
+              <div className="info-block">
+                <h3>Details</h3>
+                <p className="detail-text">{project.details}</p>
+              </div>
+            )}
             
             {project.link && (
-              <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-link">
-                Zur Website besuchen ↗
+              <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-link-button">
+                Zur Website <span className="arrow">↗</span>
               </a>
             )}
           </div>

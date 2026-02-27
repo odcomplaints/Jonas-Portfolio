@@ -273,48 +273,44 @@ body {
 }
 
 .mouse-icon {
-  width: 32px;
-  height: 52px;
-  border: 2px solid #888;
-  border-radius: 16px;
+  width: 24px;
+  height: 40px;
+  border: 1.5px solid #aaa;
+  border-radius: 12px;
   position: relative;
-  background: rgba(255, 255, 255, 0.05); /* Subtle glass body */
-  overflow: hidden;
+  /* background: rgba(255, 255, 255, 0.05);  Subtle glass body */
+  /* overflow: hidden; */ /* Removing overflow hidden to allow shadow if needed, but wheel internal so ok */
 }
 
-/* Separator Line (makes it look like a mouse) */
+/* Scroll Wheel */
 .mouse-icon::before {
   content: '';
   position: absolute;
-  top: 0;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 1px;
-  height: 40%;
-  background: #888;
-  z-index: 2;
-}
-
-/* Left Click Active State */
-.mouse-icon::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 40%;
+  width: 2px;
+  height: 6px;
   background: #fff;
-  opacity: 0;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.8); /* Glow effect */
-  animation: clickHoldSim 3s infinite;
-  z-index: 1;
+  border-radius: 2px;
+  animation: scrollWheel 1.5s infinite;
 }
 
-@keyframes clickHoldSim {
-  0%, 10% { opacity: 0; }
-  15% { opacity: 1; }  /* Click! */
-  85% { opacity: 0.8; box-shadow: 0 0 20px rgba(255, 255, 255, 1); } /* Hold with intensified glow */
-  100% { opacity: 0; } /* Release */
+/* Remove old left click animation */
+.mouse-icon::after {
+  display: none;
+}
+
+@keyframes scrollWheel {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 h1 {

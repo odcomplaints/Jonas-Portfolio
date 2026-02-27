@@ -3,10 +3,9 @@ import './Legal.css';
 
 const Impressum = ({ onClose }) => {
   return (
-    <div className="legal-overlay" onClick={onClose}>
-      <div className="legal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="legal-close" onClick={onClose}>&times;</button>
-        
+    <div className="legal-overlay">
+      <button className="legal-close" onClick={onClose}>&times;</button>
+      <div className="legal-content">
         <h1>Impressum</h1>
 
         <p>Angaben gem&auml;&szlig; &sect; 5 TMG</p>

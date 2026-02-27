@@ -349,36 +349,29 @@ const MagicBento = ({
       <div className="card-grid bento-section" ref={gridRef}>
         
         {/* ROW 1 */}
-        {/* Order on page: Stack, Profile, Timeline */}
-        {/* Based on fxma.design visible layout: usually 3 cols */}
-        {/* Col 1: Profile (Top), Stack (Bottom?) */}
-        {/* Col 2: Timeline (Occupies Right side?) */}
-        
-        {/* Let's stick to the 3-col grid I designed which works well */}
-
-        {/* 1. Profile Pic */}
-        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }}>
+        {/* Profile Pic */}
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1">
           <img src={profileImage} alt="Profile" className="profile-image" />
         </BentoCard>
 
-        {/* 2. Stack Grid (AI & Dev) */}
-        <BentoCard>
+        {/* Stack Grid (AI & Dev) */}
+        <BentoCard className="col-span-1">
            <div className="tech-grid">
              <div className="tech-item">
-                <span>ChatGPT</span>
-                <span>KI-Assistent</span>
-             </div>
-             <div className="tech-item">
-                <span>Stable Diffusion</span>
+                <span>DALL-E 3</span>
                 <span>KI-Bilder</span>
              </div>
              <div className="tech-item">
-                <span>ElevenLabs</span>
-                <span>KI-Stimme</span>
+                <span>GPT Image</span>
+                <span>KI-Slider</span>
              </div>
              <div className="tech-item">
-                <span>SvelteKit</span>
-                <span>Web-Framework</span>
+                <span>Flux 2</span>
+                <span>KI-Bilder</span>
+             </div>
+             <div className="tech-item">
+                <span>Claude 4.5</span>
+                <span>KI-Assistant</span>
              </div>
            </div>
            
@@ -392,73 +385,57 @@ const MagicBento = ({
            </div>
         </BentoCard>
 
-        {/* 3. Timeline (Tall - spans 2 rows vertically) */}
-        <BentoCard className="row-span-2 scroll-card">
-          <h3 className="bento-title">My Journey</h3>
+        {/* Timeline (Wide - spans 2 cols on right) */}
+        <BentoCard className="col-span-2 scroll-card">
+          <h3 className="bento-title">Mein Werdegang</h3>
           <div className="timeline">
             
             <div className="timeline-item">
               <div className="timeline-dot"></div>
               <div className="timeline-year">08.2025-12.2025</div>
-              <div className="timeline-title">Intern at BMW</div>
-              <div className="timeline-subtitle">UI-UX Prototyping</div>
-              <div className="timeline-desc">Building UI prototypes, user research & exploring future concepts</div>
+              <div className="timeline-title">Praktikant bei BMW für UI-UX Prototyping</div>
+              <div className="timeline-subtitle">BMW, Designabteilung, München</div>
+              <div className="timeline-desc">UI-Prototypen, User Research & Erforschung zukünftiger Konzepte</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
               <div className="timeline-year">02.2025-07.2025</div>
-              <div className="timeline-title">Assistant AI+D Lab</div>
-              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Research work in AI-driven interactive technologies</div>
+              <div className="timeline-title">Assistent</div>
+              <div className="timeline-subtitle">AI+D Lab, KITeGG, HfG Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Forschungsarbeit in KI-gesteuerten interaktiven Technologien</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
               <div className="timeline-year">2024-2025</div>
-              <div className="timeline-title">Student Parliament</div>
+              <div className="timeline-title">Studierendenparlament</div>
               <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Representing student interests</div>
+              <div className="timeline-desc">Vertretung studentischer Interessen</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <div className="timeline-year">2023-Present</div>
-              <div className="timeline-title">Interaction Design</div>
+              <div className="timeline-year">2023-heute</div>
+              <div className="timeline-title">Interaktionsgestaltung</div>
               <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Focus on user experience and interactive systems</div>
+              <div className="timeline-desc">Fokus auf User Experience und interaktive Systeme</div>
             </div>
             
-             <div className="timeline-item">
-              <div className="timeline-dot"></div>
-              <div className="timeline-year">2021-2025</div>
-              <div className="timeline-title">Commercial Photographer</div>
-              <div className="timeline-subtitle">Freelance</div>
-              <div className="timeline-desc">Creative photo projects for various clients</div>
-            </div>
-
-            <div className="timeline-item">
-              <div className="timeline-dot"></div>
-              <div className="timeline-year">2017-2023</div>
-              <div className="timeline-title">Media Informatics</div>
-              <div className="timeline-subtitle">Universität Ulm</div>
-              <div className="timeline-desc">Foundations in computer science and media design</div>
-            </div>
-
           </div>
         </BentoCard>
 
         {/* ROW 2 */}
 
-        {/* 4. About Text (Span 2 cols) */}
+        {/* About Text (Span 2 cols on left) */}
         <BentoCard className="col-span-2" enableParticles={true}>
-          <h3 className="bento-title">About Me</h3>
+          <h3 className="bento-title">Über Mich</h3>
           <p className="about-text">
-            I'm a designer working at the intersection of design and technology. My passion lies in the interplay between UI/UX and programming various systems — from web design to data visualizations to user research interactions. Innovation and keeping up with new technologies are essential to me for developing contemporary interaction concepts.
+            Ich bin ein Designer, der an der Schnittstelle von Design und Technologie arbeitet. Meine Leidenschaft liegt im Zusammenspiel von UI/UX und der Programmierung verschiedener Systeme — von Webdesign über Datenvisualisierungen bis hin zu User-Research-Interaktionen. Innovation und das Schritt halten mit neuen Technologien sind für mich essentiell, um zeitgemäße Interaktionskonzepte zu entwickeln.
           </p>
           
-          <div style={{ marginTop: '2.5rem' }}>
-            <h4 className="card-subtitle">Where I'm Home</h4>
+          <div style={{ marginTop: '1.5rem' }}>
+            <h4 className="card-subtitle">Wo ich zuhause bin</h4>
             <div className="tools-row">
               <div className="tool-badge"><span className="icon">🎨</span> Figma</div>
               <div className="tool-badge"><span className="icon">⚡</span> ProtoPie</div>
@@ -468,49 +445,30 @@ const MagicBento = ({
           </div>
         </BentoCard>
 
-        {/* ROW 3 */}
-
-         {/* 5. Hobbies / Recharge (Span 2 cols) */}
-         <BentoCard className="col-span-2">
-            <h3 className="bento-title">HOW I RECHARGE MY CREATIVITY</h3>
-            <div className="hobbies-grid">
-               <div className="hobby-item">
-                 <span className="hobby-icon">✈️</span>
-                 <span>Traveling</span>
+        {/* Tools (Small - Col 3) */}
+         <BentoCard className="col-span-1">
+            <div className="tech-grid" style={{ gridTemplateColumns: '1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: '0.5rem', height: '100%', marginBottom: 0 }}>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+                 <span style={{ fontSize: '0.8rem' }}>Figma</span>
+                 <span style={{ fontSize: '0.6rem' }}>Design</span>
                </div>
-               <div className="hobby-item">
-                 <span className="hobby-icon">📸</span>
-                 <span>Photography</span>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+                 <span style={{ fontSize: '0.8rem' }}>Miro</span>
+                 <span style={{ fontSize: '0.6rem' }}>Design</span>
                </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">⚽</span>
-                  <span>Soccer</span>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+                 <span style={{ fontSize: '0.8rem' }}>FigJam</span>
+                 <span style={{ fontSize: '0.6rem' }}>Design</span>
                </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">🍳</span>
-                  <span>Cooking</span>
-               </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">💪</span>
-                  <span>Gym</span>
-               </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">📖</span>
-                  <span>Reading</span>
-               </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">💻</span>
-                  <span>Programming</span>
-               </div>
-               <div className="hobby-item">
-                  <span className="hobby-icon">🎮</span>
-                  <span>Gaming</span>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+                 <span style={{ fontSize: '0.8rem' }}>VS Code</span>
+                 <span style={{ fontSize: '0.6rem' }}>Dev</span>
                </div>
             </div>
          </BentoCard>
 
-        {/* 6. Car Image */}
-        <BentoCard style={{ padding: 0 }}>
+        {/* Car Image (Small - Col 4) */}
+        <BentoCard style={{ padding: 0 }} className="col-span-1">
            <img src={carRender} alt="Car Render" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </BentoCard>
 

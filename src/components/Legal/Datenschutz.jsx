@@ -3,10 +3,9 @@ import './Legal.css';
 
 const Datenschutz = ({ onClose }) => {
   return (
-    <div className="legal-overlay" onClick={onClose}>
-      <div className="legal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="legal-close" onClick={onClose}>&times;</button>
-        
+    <div className="legal-overlay">
+      <button className="legal-close" onClick={onClose}>&times;</button>
+      <div className="legal-content">
         <h1>Datenschutzerkl&auml;rung</h1>
 
         <h2>1. Datenschutz auf einen Blick</h2>

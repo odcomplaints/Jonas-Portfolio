@@ -4,33 +4,30 @@
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: minmax(240px, auto); /* Minimum height for rows */
-  gap: 1.5rem;
+  grid-template-columns: repeat(4, 1fr); /* 4 Columns */
+  grid-auto-rows: minmax(200px, auto);
+  gap: 1rem;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 1rem;
   box-sizing: border-box;
 }
 
-.col-span-2 {
-  grid-column: span 2;
-}
+.col-span-1 { grid-column: span 1; }
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+.col-span-4 { grid-column: span 4; }
 
-.row-span-2 {
-  grid-row: span 2;
-}
+.row-span-1 { grid-row: span 1; }
+.row-span-2 { grid-row: span 2; }
 
 @media (max-width: 1024px) {
   .card-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr); /* 2 cols on tablet */
   }
-  .col-span-2 {
-    grid-column: span 2;
-  }
-  .row-span-2 {
-    grid-row: span 1;
+  .col-span-1, .col-span-2, .col-span-3, .col-span-4 {
+    grid-column: span 2; /* All span full width or half */
   }
 }
 
@@ -38,7 +35,7 @@
   .card-grid {
     grid-template-columns: 1fr;
   }
-  .col-span-2 {
+  .col-span-1, .col-span-2, .col-span-3, .col-span-4 {
     grid-column: span 1;
   }
 }
@@ -46,8 +43,8 @@
 .magic-bento-card {
   position: relative;
   background-color: #060010;
-  border-radius: 1.5rem; /* More rounded */
-  padding: 1.5rem;
+  border-radius: 1rem; /* Reduced radius */
+  padding: 1.25rem; /* Reduced padding */
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -157,8 +154,8 @@
 
 .tech-item {
   background: rgba(255, 255, 255, 0.03); 
-  border-radius: 1rem; /* More rounded */
-  padding: 1.25rem 1rem;
+  border-radius: 0.75rem; 
+  padding: 1rem 0.75rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -226,10 +223,11 @@
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.25rem;
   position: relative;
   padding-left: 1.5rem;
   padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
   overflow-y: auto; /* Allow scrolling if it gets too long inside fixed height */
   padding-right: 0.5rem;
   

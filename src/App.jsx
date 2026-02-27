@@ -10,6 +10,8 @@ import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
 import Project9 from './components/InfinitMenu/projects/4/Project9';
 import InfiniteMenu from './components/InfinitMenu/src/InfiniteMenu';
+import ProjectDetail from './components/ProjectDetail/ProjectDetail';
+import DebugColors from './components/DebugColors/DebugColors';
 
 import project1Thumb from './components/InfinitMenu/projects/1/thumbnail.png';
 import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
@@ -55,6 +57,8 @@ const greetings = [
   "안녕하세요"   // Korean
 ];
 
+import { projects } from './content/projects';
+
 // SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
 const emptyImage = `data:image/svg+xml;base64,${btoa(`
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
@@ -69,53 +73,7 @@ const comingSoonItem = {
   description: 'Weitere Projekte sind auf dem Weg!'
 };
 
-const designItemsRaw = [
-  {
-    image: project1Thumb,
-    link: 'https://google.com/',
-    title: 'Project Alpha',
-    description: 'A revolutionary web application for managing tasks. This project focuses on minimalism and efficiency.',
-    tags: ['Productivity', 'Minimalism', 'Web App']
-  },
-  {
-    image: project2Thumb,
-    // id: 'germany-algo', // Moved to Project 9
-    link: 'https://google.com/',
-    title: 'Project Beta',
-    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.',
-    tags: ['Portfolio', 'Art', 'Typography']
-  },
-  {
-    image: project3Thumb,
-    link: 'https://google.com/',
-    title: 'Project Gamma',
-    description: 'An interactive data visualization dashboard. Making complex data accessible and beautiful.',
-    tags: ['Data Viz', 'Dashboard', 'Interactive']
-  },
-  {
-    image: project4Thumb,
-    id: 'germany-algo',
-    component: Project9,
-    link: '#',
-    title: 'Germany Algorithm',
-    description: 'Interactive visualization of Germany using Poisson Disc Sampling and D3.',
-    tags: ['D3.js', 'Three.js', 'Visualization']
-  },
-  {
-    image: project5Thumb,
-    link: 'https://google.com/',
-    title: 'Project Epsilon',
-    description: 'A sleek portfolio design for a modern artist. Emphasizing typography and whitespace.',
-    tags: ['Artist', 'Design', 'Whitespace']
-  },
-  {
-    image: project6Thumb,
-    link: 'https://google.com/',
-    title: 'Project Zeta',
-    description: 'An innovative mobile application for fitness tracking. Integrating social features and gamification.',
-    tags: ['Mobile', 'Fitness', 'Social']
-  },
-];
+const designItemsRaw = projects;
 
 const designItems = [...designItemsRaw, ...Array(36).fill(comingSoonItem)];
 
@@ -131,6 +89,8 @@ function App() {
   const [showImpressum, setShowImpressum] = useState(false);
   const [showDatenschutz, setShowDatenschutz] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  
+  const [hyperspeedOptions, setHyperspeedOptions] = useState(hyperspeedPresets.one);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -204,7 +164,13 @@ function App() {
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
         <div style={{ height: '100vh', width: '100vw' }}>
-          <InfiniteMenu items={designItems} />
+          <InfiniteMenu 
+            items={designItems} 
+            onItemClick={(item) => {
+              if (item.title === 'Demnächst') return;
+              setSelectedProject(item);
+            }}
+          />
         </div>
       </div>
     );
@@ -310,12 +276,14 @@ function App() {
           onMouseLeave={() => setIsWarping(false)}
         >
           <div className="section-background">
-            <Hyperspeed effectOptions={hyperspeedPresets.one} />
+            <Hyperspeed effectOptions={hyperspeedOptions} />
           </div>
+
+          <DebugColors options={hyperspeedOptions} setOptions={setHyperspeedOptions} />
 
           {/* Warp Text Overlay */}
           <div 
-            style={{ 
+             style={{ 
               position: 'absolute', 
               top: '50%', 
               left: '50%', 
