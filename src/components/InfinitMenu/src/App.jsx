@@ -6,6 +6,7 @@ import project3Thumbnail from '../projects/3/thumbnail.png';
 import project4Thumbnail from '../projects/4/thumbnail.png';
 import project5Thumbnail from '../projects/5/thumbnail.png';
 import project6Thumbnail from '../projects/6/thumbnail.png';
+import project7Thumbnail from '../projects/7/thumbnail.png';
 
 // SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
 const emptyImage = `data:image/svg+xml;base64,${btoa(`
@@ -62,10 +63,18 @@ const projects = [
     description: 'Private Messenger Server',
     tags: ['Backend', 'Security', 'Socket.io'],
     credits: 'Backend Devs'
+  },
+  {
+    image: project7Thumbnail,
+    link: '#',
+    title: 'Project: My Own Shop',
+    description: 'Projekt 134340',
+    tags: ['D3.js', 'React', 'Data Vis'],
+    credits: 'Jonas'
   }
 ];
 
-// Fülle die restlichen Slots auf 42 auf (6 Projekte + 36 leere Slots = 42)
+// Fülle die restlichen Slots auf 42 auf
 const emptyItem = {
   image: emptyImage,
   link: '#',
@@ -75,7 +84,7 @@ const emptyItem = {
   credits: ''
 };
 
-const items = [...projects, ...Array(36).fill(emptyItem)];
+const items = [...projects, ...Array(42 - projects.length).fill(emptyItem)];
 
 function App() {
   return (

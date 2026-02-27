@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { mat4, quat, vec2, vec3 } from 'gl-matrix';
+import { mat4, quat, vec2, vec3, vec4 } from 'gl-matrix';
 import './InfiniteMenu.css';
 
 const discVertShaderSource = `#version 300 es
@@ -631,6 +631,8 @@ class InfiniteGridMenu {
     this.#animate(this.#deltaTime);
     this.#render();
 
+    if (this.onPostRender) this.onPostRender();
+
     requestAnimationFrame(t => this.run(t));
   }
 
@@ -687,20 +689,20 @@ class InfiniteGridMenu {
     // --- Slot Mapping ---
     this.slotMapping = new Int32Array(this.DISC_INSTANCE_COUNT);
     
-    // Initialize all slots to use the "empty" items (assuming items 6-41 are empty)
-    // We start mapping empty slots from index 6 onwards
-    let emptyIndex = 6;
+    // Initialize all slots to use the "empty" items (assuming items 7-41 are empty)
+    // We start mapping empty slots from index 7 onwards (since we now have 7 projects: 0-6)
+    let emptyIndex = 7;
     for (let i = 0; i < this.DISC_INSTANCE_COUNT; i++) {
         this.slotMapping[i] = emptyIndex;
         emptyIndex++;
-        if (emptyIndex >= this.items.length) emptyIndex = 6; // Wrap around if needed, though with 42 items it matches 1:1
+        if (emptyIndex >= this.items.length) emptyIndex = 7; // Wrap around if needed
     }
 
-    // User specified slots for the 6 projects
-    const activeSlots = [28, 39, 6, 31, 19, 7];
+    // User specified slots for the 7 projects
+    const activeSlots = [28, 39, 6, 31, 19, 7, 29]; // Project 7 corresponds to index 6 -> mapped to slot 29
     activeSlots.forEach((slot, projectIndex) => {
         if (slot < this.DISC_INSTANCE_COUNT) {
-            this.slotMapping[slot] = projectIndex; // Map to project 0-5
+            this.slotMapping[slot] = projectIndex; // Map to project 0-6
         }
     });
 
@@ -874,6 +876,48 @@ class InfiniteGridMenu {
     );
   }
 
+  getSlotPositions() {
+    const positions = [];
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    
+    // We need view * projection
+    // this.camera.matrices.view is already updated
+    // this.camera.matrices.projection is already updated
+    const viewProjection = mat4.create();
+    mat4.multiply(viewProjection, this.camera.matrices.projection, this.camera.matrices.view);
+
+    this.instancePositions.forEach((modelPos, index) => {
+      // 1. World Position: Apply rotation
+      // The instancePositions are on the unit sphere (radius 1).
+      // They are scaled by SPHERE_RADIUS (2) inside the shader or geometry?
+      // In constructor: this.icoGeo.subdivide(1).spherize(this.SPHERE_RADIUS);
+      // So modelPos has length SPHERE_RADIUS.
+      
+      const worldPos = vec3.create();
+      vec3.transformQuat(worldPos, modelPos, this.control.orientation);
+
+      // 2. Clip Space Position
+      const v4 = vec4.fromValues(worldPos[0], worldPos[1], worldPos[2], 1.0);
+      vec4.transformMat4(v4, v4, viewProjection);
+      
+      // 3. Normalized Device Coordinates (NDC) & Check visibility
+      if (v4[3] > 0) {
+        const ndcX = v4[0] / v4[3];
+        const ndcY = v4[1] / v4[3];
+        
+        // 4. Screen Space
+        if (ndcX >= -1 && ndcX <= 1 && ndcY >= -1 && ndcY <= 1) {
+             const x = (ndcX + 1) * 0.5 * width;
+             const y = (1 - ndcY) * 0.5 * height;
+             positions.push({ index, x, y });
+        }
+      }
+    });
+
+    return positions;
+  }
+
   #updateCameraMatrix() {
     mat4.targetTo(this.camera.matrix, this.camera.position, [0, 0, 0], this.camera.up);
     mat4.invert(this.camera.matrices.view, this.camera.matrix);
@@ -963,6 +1007,18 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
   const canvasRef = useRef(null);
   const [activeItem, setActiveItem] = useState(null);
   const [isMoving, setIsMoving] = useState(false);
+  const [debugMode, setDebugMode] = useState(false);
+  const debugOverlayRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'n' || e.key === 'N') {
+        setDebugMode(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -984,7 +1040,32 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
         items.length ? items : defaultItems,
         handleActiveItem,
         setIsMoving,
-        sk => sk.run(),
+        sk => {
+            sk.onPostRender = () => {
+                const overlay = debugOverlayRef.current;
+                if (!overlay) return;
+                
+                // Only update if visible (we use opacity/display in CSS based on state, or just check state ref if available)
+                // But since run loop has no access to React state directly easily without closure...
+                // We can check if the overlay is in the DOM and visible.
+                
+                if (overlay.style.display === 'none') return;
+                
+                const positions = sk.getSlotPositions();
+                
+                // Clear or update children
+                // Re-creating DOM elements every frame is heavy.
+                // Better approach: pool elements or update existing.
+                // Simple approach for debug: innerHTML string construction.
+                
+                let html = '';
+                positions.forEach(pos => {
+                    html += `<div style="position: absolute; left: ${pos.x}px; top: ${pos.y}px; transform: translate(-50%, -50%); color: lime; font-weight: bold; font-family: monospace; pointer-events: none; text-shadow: 1px 1px 0 #000;">${pos.index}</div>`;
+                });
+                overlay.innerHTML = html;
+            };
+            sk.run();
+        },
         scale
       );
     }
@@ -1000,6 +1081,7 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      if (sketch) sketch.onPostRender = null; // Clean up
     };
   }, [items, scale]);
 
@@ -1019,6 +1101,20 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
   return (
     <div className="infinite-menu-container">
       <canvas id="infinite-grid-menu-canvas" ref={canvasRef} />
+      
+      <div 
+        ref={debugOverlayRef} 
+        style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            display: debugMode ? 'block' : 'none',
+            zIndex: 9999
+        }}
+      />
 
       {activeItem && activeItem.title && (
         <>

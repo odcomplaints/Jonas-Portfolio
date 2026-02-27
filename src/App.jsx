@@ -75,7 +75,7 @@ const comingSoonItem = {
 
 const designItemsRaw = projects;
 
-const designItems = [...designItemsRaw, ...Array(36).fill(comingSoonItem)];
+const designItems = [...designItemsRaw, ...Array(42 - designItemsRaw.length).fill(comingSoonItem)];
 
 function App() {
   const [showDesigns, setShowDesigns] = useState(false);
