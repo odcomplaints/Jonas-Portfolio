@@ -75,14 +75,34 @@ void main() {
 
     ivec2 texSize = textureSize(uTex, 0);
     float imageAspect = float(texSize.x) / float(texSize.y);
-    float containerAspect = 1.0;
     
-    float scale = max(imageAspect / containerAspect, 
-                     containerAspect / imageAspect);
+    // For atlas, we assume square slots usually, but if the whole atlas has an aspect ratio 
+    // that differs from 1.0, we might need to account for it ONLY if the images are distorted.
+    // However, the safest "uncropped" approach is usually raw mapping if the atlas generation was correct.
+    // If the user wants "contain", we can apply a simple scaling that fits the image.
     
-    vec2 st = vec2(vUvs.x, 1.0 - vUvs.y);
-    st = (st - 0.5) * scale + 0.5;
-    st = clamp(st, 0.0, 1.0);
+    // Assuming the texture aspect ratio reflects the content aspect ratio:
+    float scale = min(imageAspect, 1.0 / imageAspect);
+    
+    // Standard "Contain" logic:
+    vec2 uv = vec2(vUvs.x, 1.0 - vUvs.y);
+    vec2 st = uv;
+    
+    if (imageAspect > 1.0) {
+        // Wider image: Fit width, pad height
+        st.y = (uv.y - 0.5) * imageAspect + 0.5;
+    } else {
+        // Taller image: Fit height, pad width
+        st.x = (uv.x - 0.5) / imageAspect + 0.5;
+    }
+    
+    // Bounds check to create transparency (black bars)
+    if (st.x < 0.0 || st.x > 1.0 || st.y < 0.0 || st.y > 1.0) {
+        outColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+    
+    // Map to atlas slot
     st = st * cellSize + cellOffset;
     
     vec4 texColor = texture(uTex, st);

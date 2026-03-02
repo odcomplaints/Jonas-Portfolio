@@ -1,139 +1,225 @@
 import React, { Suspense, useRef, useEffect, useState, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
+import { useControls, Leva } from 'leva';
 import * as THREE from 'three';
 
-function Model({ isVisible }) {
-  const { scene } = useGLTF('/src/assets/3D/2021_bmw_m4_competition.glb');
+function Lighting() {
+  const { 
+    ambientIntensity, 
+    spotIntensity, 
+    spotPosition, 
+    point1Intensity, 
+    point1Position,
+    point2Intensity,
+    point2Position,
+    envPreset
+  } = useControls('Lighting', {
+    ambientIntensity: { value: 0.0, min: 0, max: 5, step: 0.1 },
+    spotIntensity: { value: 0.0, min: 0, max: 10, step: 0.1 },
+    spotPosition: { value: [10, 10, 10] },
+    point1Intensity: { value: 1.5, min: 0, max: 5, step: 0.1 },
+    point1Position: { value: [-10, 5, -10] },
+    point2Intensity: { value: 1.5, min: 0, max: 5, step: 0.1 },
+    point2Position: { value: [5, 5, 5] },
+    envPreset: { value: 'studio', options: ['studio', 'city', 'park', 'lobby', 'apartment', 'night'] }
+  });
+
+  return (
+    <>
+      <ambientLight intensity={ambientIntensity} />
+      <spotLight 
+        position={spotPosition} 
+        angle={0.3} 
+        penumbra={1} 
+        intensity={spotIntensity} 
+        castShadow 
+      />
+      <pointLight position={point1Position} intensity={point1Intensity} />
+      <pointLight position={point2Position} intensity={point2Intensity} />
+      <Environment preset={envPreset} />
+    </>
+  );
+}
+
+function Model({ isVisible, initialY, initialZ, targetRotationY, onRotationChange, enableCustomColor = true }) {
+  const { scene } = useGLTF('/src/assets/3D/bmw_m4_widebody__www.vecarz.com.glb');
   const [modelReady, setModelReady] = useState(false);
-  const transformProgress = useRef(0);
+  const groupRef = useRef();
   
-  // Create clipping planes
-  const clipPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), []);
-  const inverseClipPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
+  // Rotation tracking
+  const lastRotationUpdate = useRef(0);
   
-  // Clone scenes for wireframe and solid versions
   const solidScene = useMemo(() => scene.clone(), [scene]);
-  const wireScene = useMemo(() => scene.clone(), [scene]);
 
   const [doorParts, setDoorParts] = useState({ 
     solidLeft: null, solidRight: null,
-    wireLeft: null, wireRight: null 
   });
   const openDoorProgress = useRef(0);
+  
+  // Debug Controls for Model
+  const { 
+    position, 
+    rotation, 
+    scale, 
+    doorOpenSpeed,
+    wireframeMode
+  } = useControls('Model Transform', {
+    position: { value: [-0.2, 0.8, 0], step: 0.1 },
+    rotation: { value: [0, 1.47, 0], step: 0.01 },
+    scale: { value: 0.2, min: 0.1, max: 2, step: 0.05 },
+    doorOpenSpeed: { value: 0.6, min: 0.1, max: 2 },
+    wireframeMode: false
+  });
+  
+  const { lackierung, envMapIntensity, globalBrightness } = useControls('Car Appearance', {
+      lackierung: { value: '#000000', label: 'Lackierung' },
+      envMapIntensity: { value: 3.0, min: 0, max: 20, step: 0.1, label: 'Reflexionen' },
+      globalBrightness: { value: 0.1, min: 0, max: 5, step: 0.1, label: 'Helligkeit' }
+  });
 
+  // Ref to track current Y rotation for smooth animation
+  const currentRotationY = useRef(rotation[1]);
+
+  // Apply material changes efficiently with useEffect
   useEffect(() => {
-    // Setup Solid Scene
-    solidScene.traverse((child) => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-        
-        // Clone material to avoid shared state issues and add clipping
-        if (child.material) {
-           // Handle multi-materials or single material
-           const materials = Array.isArray(child.material) ? child.material : [child.material];
-           materials.forEach(mat => {
-             mat.clippingPlanes = [clipPlane];
-             mat.clipShadows = true;
-           });
+    if (modelReady && solidScene) {
+      solidScene.traverse((child) => {
+        if (child.isMesh && child.material) {
+           child.material.wireframe = wireframeMode;
+           
+           // Apply Environment Map Intensity
+           if (child.material.isMeshStandardMaterial || child.material.isMeshPhysicalMaterial) {
+             child.material.envMapIntensity = envMapIntensity;
+             child.material.needsUpdate = true;
+           }
+
+           // Check for car paint material and apply color
+           // Logic: Exclude common non-body parts to target body paint
+           const matName = child.material.name.toLowerCase();
+           const isNonBody = 
+               matName.includes('glass') || 
+               matName.includes('window') || 
+               matName.includes('rubber') || 
+               matName.includes('tire') || 
+               matName.includes('wheel') || 
+               matName.includes('rim') || 
+               matName.includes('disc') || 
+               matName.includes('caliper') || 
+               matName.includes('chrome') || 
+               (matName.includes('metal') && !matName.includes('paint')) || 
+               matName.includes('light') || 
+               matName.includes('lamp') || 
+               matName.includes('emissive') || 
+               matName.includes('grill') || 
+               matName.includes('interior') || 
+               matName.includes('seat') || 
+               matName.includes('dash') || 
+               matName.includes('logo') || 
+               matName.includes('badge') || 
+               matName.includes('plastic');
+
+           if (!isNonBody) {
+              if (child.material.userData.originalColor === undefined) {
+                 child.material.userData.originalColor = child.material.color.clone();
+              }
+              
+              if (enableCustomColor) {
+                child.material.color.set(lackierung);
+              } else {
+                child.material.color.copy(child.material.userData.originalColor);
+              }
+           }
         }
-      }
-    });
+      });
+    }
+  }, [modelReady, solidScene, lackierung, envMapIntensity, wireframeMode, enableCustomColor]);
 
-    // Setup Wireframe Scene
-    const wireMaterial = new THREE.MeshBasicMaterial({ 
-      color: 0xffffff, // White
-      wireframe: true,
-      transparent: true,
-      opacity: 0.15, // Slightly more transparent for white to look elegant
-      clippingPlanes: [inverseClipPlane]
-    });
-
-    wireScene.traverse((child) => {
-      if (child.isMesh) {
-        child.material = wireMaterial;
-      }
-    });
-    
+  // Setup doors and model ready state
+  useEffect(() => {
     // Find unique door objects in both scenes
     const getDoors = (s) => ({
         left: s.getObjectByName('door_front_left_0') || s.getObjectByName('Door_FL') || s.getObjectByName('door_left'),
         right: s.getObjectByName('door_front_right_0') || s.getObjectByName('Door_FR') || s.getObjectByName('door_right')
     });
 
-    setDoorParts({
-        ...getDoors(solidScene),
-        solidLeft: getDoors(solidScene).left, solidRight: getDoors(solidScene).right,
-        wireLeft: getDoors(wireScene).left, wireRight: getDoors(wireScene).right,
-    });
-    
-    setModelReady(true);
-  }, [solidScene, wireScene, clipPlane, inverseClipPlane]);
+    if (solidScene) {
+      setDoorParts({
+          ...getDoors(solidScene),
+          solidLeft: getDoors(solidScene).left, solidRight: getDoors(solidScene).right,
+      });
+      setModelReady(true);
+    }
+  }, [solidScene]);
 
 
   useFrame((state, delta) => {
-    if (!modelReady) return;
+    // Apply Global Brightness (Exposure)
+    if (state.gl) {
+        state.gl.toneMappingExposure = globalBrightness;
+    }
 
+    if (!modelReady) return;
+    
+    // Smoothly animate rotation Y
+    // If targetRotationY is provided (from props via Stepper), use it. 
+    // Otherwise fall back to controls (though controls won't auto-update from props without more code)
+    // Priority: Prop > Control. 
+    const targetY = targetRotationY !== undefined ? targetRotationY : rotation[1];
+    
+    // Smooth damping (adjust factor 2.0 for speed)
+    currentRotationY.current = THREE.MathUtils.damp(currentRotationY.current, targetY, 2, delta);
+    
+    // Apple rotation to group
+    if (groupRef.current) {
+        groupRef.current.rotation.x = rotation[0];
+        groupRef.current.rotation.y = currentRotationY.current; // Apply animated Y
+        groupRef.current.rotation.z = rotation[2];
+    }
+
+    // Track camera rotation changes
+    lastRotationUpdate.current += delta;
+    if (lastRotationUpdate.current > 0.1 && onRotationChange) {
+      lastRotationUpdate.current = 0;
+      const camera = state.camera;
+      const position = camera.position;
+      const azimuth = Math.atan2(position.x, position.z);
+      onRotationChange({ azimuth }); 
+    }
+    
     // Reset if not visible
     if (!isVisible) {
-      transformProgress.current = 0;
       openDoorProgress.current = 0;
-      
-      const startScanHeight = 0.5;
-      clipPlane.constant = startScanHeight;
-      inverseClipPlane.constant = -startScanHeight;
-      
       const resetDoor = (d) => { if (d) d.rotation.y = 0; };
-      [doorParts.solidLeft, doorParts.wireLeft].forEach(resetDoor);
-      [doorParts.solidRight, doorParts.wireRight].forEach(resetDoor);
+      [doorParts.solidLeft].forEach(resetDoor);
+      [doorParts.solidRight].forEach(resetDoor);
       return;
     }
 
-    // 1. Transformation Animation (Wireframe -> Solid)
-    if (transformProgress.current < 1) {
-      transformProgress.current += delta / 2.5; // 2.5 seconds duration
-      if (transformProgress.current > 1) transformProgress.current = 1;
-    }
-
-    // Map progress (0-1) to height (Y axis)
-    // Adjusted for Scale 0.8 and Position Y=0.8
-    // Increased range to ensure roof is fully covered
-    const startHeight = 0.5;
-    const endHeight = 3.5;
-    const scanHeight = startHeight + (transformProgress.current * (endHeight - startHeight));
-    
-    // Solid (clipPlane 0,-1,0): Visible where y < constant => y < scanHeight
-    // Wireframe (inverseClipPlane 0,1,0): Visible where y > -constant => y > scanHeight
-    clipPlane.constant = scanHeight;
-    inverseClipPlane.constant = -scanHeight;
-
-
-    // 2. Door Animation
+    // Door Animation
     if (isVisible && openDoorProgress.current < 1) {
-       openDoorProgress.current = Math.min(openDoorProgress.current + delta * 0.5, 1);
+       openDoorProgress.current = Math.min(openDoorProgress.current + delta * doorOpenSpeed, 1);
        
        const maxRotation = Math.PI * 0.35;
        const currentRotation = maxRotation * openDoorProgress.current;
 
-       [doorParts.solidLeft, doorParts.wireLeft].forEach(door => {
+       [doorParts.solidLeft].forEach(door => {
            if(door) door.rotation.y = currentRotation;
        });
-       [doorParts.solidRight, doorParts.wireRight].forEach(door => {
+       [doorParts.solidRight].forEach(door => {
            if(door) door.rotation.y = -currentRotation;
        });
     }
   });
 
   return (
-    <group position={[0, 0.8, 0]} rotation={[0, Math.PI * 0.15, 0]} scale={0.8}>
-       <primitive object={wireScene} />
+    <group ref={groupRef} position={position} scale={scale}> {/* Rotation handled in useFrame */}
        <primitive object={solidScene} />
     </group>
   );
 }
 
-export default function BMWModel({ height = '500px' }) {
+export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, targetRotationY, enableCustomColor = true, onRotationChange }) {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef();
 
@@ -142,7 +228,7 @@ export default function BMWModel({ height = '500px' }) {
       ([entry]) => {
         setIsVisible(entry.isIntersecting);
       },
-      { threshold: 0, rootMargin: '0px' } // Trigger immediately when even 1 pixel is visible
+      { threshold: 0, rootMargin: '0px' } 
     );
 
     if (containerRef.current) {
@@ -153,7 +239,10 @@ export default function BMWModel({ height = '500px' }) {
   }, []);
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height, borderRadius: '1rem', overflow: 'hidden' }}>
+    <div ref={containerRef} style={{ width: '100%', height, borderRadius: '1rem', overflow: 'hidden', position: 'relative' }}>
+        {/* Leva panel - fixed position to ensure it's accessible everywhere */}
+        <Leva /> 
+
       <Canvas
         shadows
         gl={{ antialias: true, alpha: true, localClippingEnabled: true }}
@@ -161,32 +250,27 @@ export default function BMWModel({ height = '500px' }) {
       >
         <PerspectiveCamera makeDefault position={[6, 2, 6]} fov={45} />
         
-        {/* Lighting */}
-        <ambientLight intensity={0.6} />
-        <spotLight 
-          position={[8, 8, 8]} 
-          angle={0.2} 
-          penumbra={1} 
-          intensity={1.2} 
-          castShadow 
-        />
-        <pointLight position={[-8, 3, -5]} intensity={0.6} />
-        <pointLight position={[0, 5, 0]} intensity={0.4} />
-        
-        {/* Environment for reflections */}
-        <Environment preset="sunset" />
+        <Lighting />
         
         {/* 3D Model */}
         <Suspense fallback={null}>
-          <Model isVisible={isVisible} />
+          <Model 
+            isVisible={isVisible} 
+            initialY={debugY} 
+            initialZ={debugZ} 
+            targetRotationY={targetRotationY}
+            enableCustomColor={enableCustomColor}
+            onRotationChange={onRotationChange}
+          />
         </Suspense>
         
         {/* Controls */}
         <OrbitControls 
-          enableZoom={false}
-          enablePan={false}
-          minDistance={3}
-          maxDistance={10}
+          enableZoom={true} // Enabled zoom for debugging
+          enablePan={true}  // Enabled pan for debugging
+          enableRotate={true}
+          minDistance={1}   // Allow closer zoom
+          maxDistance={20}
           autoRotate={false}
         />
       </Canvas>

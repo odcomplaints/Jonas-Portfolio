@@ -438,9 +438,15 @@ const MagicBento = ({
             <h4 className="card-subtitle">Wo ich zuhause bin</h4>
             <div className="tools-row">
               <div className="tool-badge"><span className="icon">🎨</span> Figma</div>
-              <div className="tool-badge"><span className="icon">⚡</span> ProtoPie</div>
+              <div className="tool-badge"><span className="icon">🐧</span> Linux </div>
               <div className="tool-badge"><span className="icon">💻</span> VS Code</div>
-              <div className="tool-badge"><span className="icon">📋</span> Miro</div>
+              <div className="tool-badge"><span className="icon">🧩</span> Miro</div>
+               <div className="tool-badge"><span className="icon">📦</span> VirtualBox</div>
+               <div className="tool-badge"><span className="icon">🧊</span> Blender</div>
+               <div className="tool-badge"><span className="icon">🐳</span> Docker</div>
+               <div className="tool-badge"><span className="icon">✒️</span> Adobe</div>
+
+              
             </div>
           </div>
         </BentoCard>
