@@ -1142,9 +1142,11 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
             <h2 className="project-title">{activeItem.title}</h2>
             <p className="project-description">{activeItem.description}</p>
             {activeItem.title !== 'Demnächst' && (
-              <div onClick={handleButtonClick} className="project-link-button">
-                <span>PROJEKT ANSEHEN</span>
-                <span className="arrow-icon">&#x2197;</span>
+              <div className="button-fade-wrapper">
+                <div onClick={handleButtonClick} className="project-link-button">
+                  <span>PROJEKT ANSEHEN</span>
+                  <span className="arrow-icon">&#x2197;</span>
+                </div>
               </div>
             )}
           </div>

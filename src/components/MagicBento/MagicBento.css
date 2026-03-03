@@ -396,3 +396,41 @@
   pointer-events: none;
   z-index: 200;
 }
+
+@media (max-width: 768px) {
+  .bento-title {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .about-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .timeline-title {
+    font-size: 0.85rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.7rem;
+  }
+
+  .tech-item span:first-child {
+    font-size: 0.9rem;
+  }
+
+  .tool-badge {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  
+  .hobby-item span:last-child {
+    font-size: 0.7rem;
+  }
+  
+  .project-item span {
+      font-size: 0.8rem;
+  }
+}
+

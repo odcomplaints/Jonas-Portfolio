@@ -96,3 +96,13 @@
   background-size: cover;
   background-position: 50% 50%;
 }
+
+@media (max-width: 768px) {
+  .menu__item-link {
+    font-size: 1.5rem;
+  }
+  .marquee span {
+    font-size: 1.5rem;
+  }
+}
+

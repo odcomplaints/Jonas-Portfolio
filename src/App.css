@@ -78,6 +78,48 @@ body {
   transition: filter 0.5s ease;
 }
 
+/* Stepper Typography */
+.stepper-heading {
+  font-size: 1.5rem;
+  font-family: monospace;
+  margin-bottom: 1rem;
+  color: #fff;
+}
+
+.stepper-text {
+  font-size: 1rem;
+  font-family: monospace;
+  color: #aaa;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.stepper-input {
+  width: 100%;
+  padding: 1rem;
+  background: transparent;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  font-family: monospace;
+  resize: none;
+}
+
+.stepper-input:focus {
+  outline: none;
+  border-color: #666;
+}
+
+@media (max-width: 768px) {
+  .stepper-heading { font-size: 1.25rem !important; }
+  .stepper-text { font-size: 0.9rem !important; margin-bottom: 1.5rem; }
+  .stepper-input {
+    font-size: 0.9rem !important; /* Slightly smaller input text */
+    padding: 0.8rem !important;
+  }
+}
+
 .content-box {
   background: rgba(0, 0, 0, 0.5);
   padding: 2rem;
@@ -141,6 +183,49 @@ body {
   color: var(--text-sub);
   text-align: left;
   transition: color 0.5s ease;
+}
+
+/* Responsive Typography for Sections */
+.section-heading {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+  font-family: monospace;
+  text-align: center;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.section-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #ccc;
+  font-family: monospace;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .section-heading {
+    font-size: 2rem !important; /* Force override if inline exists anywhere else */
+    margin-bottom: 1rem;
+  }
+  .section-text {
+    font-size: 0.95rem !important;
+    line-height: 1.5;
+  }
+  
+  /* Adjust Home Title on Mobile specifically */
+  .title-hallo { font-size: 2.5rem !important; }
+  .title-sub { font-size: 1.8rem !important; }
+  .description-text { font-size: 0.9rem !important; }
+}
+
+@media (max-width: 480px) {
+  .section-heading {
+    font-size: 1.75rem !important;
+  }
+  .wrapper-text {
+     font-size: 0.85rem !important;
+  }
 }
 
 .warp-trigger {
@@ -406,5 +491,215 @@ div[class*='leva-'] {
 input[type='number'], input[type='text'], input[type='range'] {
   pointer-events: auto !important;
   user-select: auto !important;
+}
+
+
+.collaborate-header {
+  max-width: 800px;
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 0 2rem;
+  margin-top: 40vh;
+  position: relative;
+  z-index: 10;
+}
+
+.stepper-wrapper {
+  background: #0a0a0a;
+  padding: 2rem;
+  border-radius: 2rem;
+  border: 1px solid #1f1f1f;
+  width: 100%;
+  max-width: 800px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  position: relative;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .collaborate-header {
+    margin-top: 25vh; /* Less space on mobile */
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+  }
+  
+  .stepper-wrapper {
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    width: 90%;
+  }
+}
+
+
+.warp-text-overlay h2 {
+  font-size: 3rem;
+  font-family: monospace;
+  color: white;
+  text-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+
+.back-button-floating {
+  position: absolute; /* or fixed depending on context */
+  top: 40px;
+  left: 40px;
+  z-index: 100;
+  padding: 12px 30px;
+  font-family: monospace;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: rgba(30, 30, 30, 0.6);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-button-floating:hover {
+  background: rgba(50, 50, 50, 0.8);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .warp-text-overlay h2 {
+    font-size: 1.5rem;
+  }
+  
+  .back-button-floating {
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .home-header, .home-footer {
+    padding: 1rem 1.5rem;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .collaborate-header {
+    margin-top: 15vh !important; 
+    margin-bottom: 1.5rem !important;
+    padding: 0 1rem !important;
+  }
+  
+  .collaborate-header .section-heading {
+    font-size: 1.5rem !important; 
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .collaborate-header .section-text {
+    font-size: 0.85rem !important; 
+    line-height: 1.4 !important;
+  }
+
+  .stepper-wrapper {
+    padding: 1rem !important; 
+    width: 95% !important; 
+    border-radius: 1rem !important; 
+  }
+
+  .stepper-heading {
+    font-size: 1.1rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .stepper-text {
+    font-size: 0.85rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .stepper-input {
+    font-size: 0.85rem !important;
+    padding: 0.6rem !important;
+  }
+  
+  .step-indicator-row {
+    padding: 0.5rem 0 1.5rem 0 !important;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .footer-container {
+    margin-top: 1rem !important;
+  }
+  
+  textarea.stepper-input {
+    height: 80px !important;
+  }
+}
+
+
+@media (max-width: 768px) {
+  /* Aggressive Mobile Optimization for Stepper */
+  
+  .collaborate-header {
+    margin-top: 10vh !important; /* Move it up even more */
+    margin-bottom: 1rem !important;
+  }
+  
+  .collaborate-header .section-heading {
+    font-size: 1.25rem !important; 
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .collaborate-header .section-text {
+    font-size: 0.8rem !important; 
+    line-height: 1.3 !important;
+  }
+
+  .stepper-wrapper {
+    padding: 0.75rem !important; 
+    width: 90% !important; 
+    max-width: 350px !important; /* Limit width explicitly */
+    border-radius: 0.75rem !important; 
+  }
+
+  /* Stepper internal elements */
+  .stepper-heading {
+    font-size: 1rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  
+  .stepper-text {
+    font-size: 0.75rem !important;
+    margin-bottom: 0.75rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .stepper-input {
+    font-size: 0.8rem !important;
+    padding: 0.5rem !important;
+    border-radius: 0.4rem !important;
+  }
+  
+  textarea.stepper-input {
+    height: 60px !important; /* Even smaller textarea */
+  }
+  
+  .step-indicator-row {
+     padding: 0.25rem 0 0.75rem 0 !important;
+  }
+  
+  /* Next/Back Button Sizes */
+  .next-button, .back-button {
+      padding: 0.4rem 0.8rem !important;
+      font-size: 0.8rem !important;
+  }
+  
+  .footer-container {
+    margin-top: 0.5rem !important;
+  }
 }
 

@@ -233,3 +233,34 @@
     font-size: 2.5rem;
   }
 }
+
+@media (max-width: 768px) {
+  .project-detail-container {
+    padding: 20px;
+  }
+  
+  .project-title {
+    font-size: 2.25rem;
+    letter-spacing: 1px;
+  }
+  
+  .project-year {
+    font-size: 1rem;
+  }
+
+  .info-block h2, .info-block h3 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+  }
+
+  .info-block p, .detail-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  
+  .project-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+  }
+}
+

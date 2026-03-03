@@ -180,36 +180,8 @@ function App() {
             setShowDesigns(false);
             setSelectedProject(null);
           }}
-          style={{ 
-            position: 'absolute', 
-            top: '40px', 
-            left: '40px', 
-            zIndex: 100, 
-            padding: '12px 30px', 
-            fontFamily: 'monospace',
-            fontSize: '1.1rem', 
-            cursor: 'pointer', 
-            background: 'rgba(30, 30, 30, 0.6)', 
-            color: 'white', 
-            border: '1px solid rgba(255, 255, 255, 0.3)', 
-            borderRadius: '12px',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
-            transition: 'all 0.3s ease',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseEnter={(e) => {
-             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
-             e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-             e.currentTarget.style.transform = 'translateY(0)';
-          }}
+          className="back-button-floating"
+          style={{ position: 'absolute' }} // Keep absolute for designs view
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
@@ -231,36 +203,8 @@ function App() {
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
         <button 
           onClick={() => setShowPhotoVideo(false)}
-          style={{ 
-            position: 'fixed', 
-            top: '40px', 
-            left: '40px', 
-            zIndex: 100, 
-            padding: '12px 30px', 
-            fontFamily: 'monospace',
-            fontSize: '1.1rem', 
-            cursor: 'pointer', 
-            background: 'rgba(30, 30, 30, 0.6)', 
-            color: 'white', 
-            border: '1px solid rgba(255, 255, 255, 0.3)', 
-            borderRadius: '12px',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
-            transition: 'all 0.3s ease',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseEnter={(e) => {
-             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
-             e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-             e.currentTarget.style.transform = 'translateY(0)';
-          }}
+          className="back-button-floating"
+          style={{ position: 'fixed' }} // Fix for scrollable content
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
@@ -274,41 +218,13 @@ function App() {
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
         <button 
           onClick={() => setShowAbout(false)}
-          style={{ 
-            position: 'fixed', 
-            top: '40px', 
-            left: '40px', 
-            zIndex: 100, 
-            padding: '12px 30px', 
-            fontFamily: 'monospace',
-            fontSize: '1.1rem', 
-            cursor: 'pointer', 
-            background: 'rgba(30, 30, 30, 0.6)', 
-            color: 'white', 
-            border: '1px solid rgba(255, 255, 255, 0.3)', 
-            borderRadius: '12px',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
-            transition: 'all 0.3s ease',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseEnter={(e) => {
-             e.currentTarget.style.background = 'rgba(50, 50, 50, 0.8)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
-             e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-             e.currentTarget.style.background = 'rgba(30, 30, 30, 0.6)';
-             e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-             e.currentTarget.style.transform = 'translateY(0)';
-          }}
+          className="back-button-floating"
+          style={{ position: 'fixed' }} // Fix for scrollable content
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
         <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
-          <h2 style={{ fontSize: '3rem', fontFamily: 'monospace', textAlign: 'center', marginBottom: '1rem', color: '#fff' }}>Über Mich</h2>
+          <h2 className="section-heading">Über Mich</h2>
           <MagicBento />
         </div>
       </div>
@@ -346,7 +262,7 @@ function App() {
           <DebugColors options={hyperspeedOptions} setOptions={setHyperspeedOptions} />
 
           {/* Warp Text Overlay */}
-          <div 
+          <div className="warp-text-overlay"
              style={{ 
               position: 'absolute', 
               top: '50%', 
@@ -361,7 +277,7 @@ function App() {
             }}
           >
             {isWarping && (
-              <h2 style={{ fontSize: '3rem', fontFamily: 'monospace', color: 'white', textShadow: '0 0 10px rgba(255,255,255,0.8)' }}>
+              <h2>
                  <Typewriter text="Let's build something amazing together" delay={30} />
               </h2>
             )}
@@ -502,14 +418,14 @@ function App() {
           }}>
             
 
-            <div style={{ maxWidth: '800px', textAlign: 'center', marginBottom: '3rem', padding: '0 2rem', marginTop: '40vh', position: 'relative', zIndex: 10 }}>
-              <h2 style={{ fontSize: '3rem', marginBottom: '1.5rem', fontFamily: 'monospace' }}>Lass uns zusammenarbeiten</h2>
-              <p style={{ fontSize: '1.1rem', lineHeight: '1.6', color: '#ccc', fontFamily: 'monospace' }}>
+            <div className="collaborate-header">
+              <h2 className="section-heading">Lass uns zusammenarbeiten</h2>
+              <p className="section-text">
                 Du suchst jemanden, der Design-Thinking mit technischer Umsetzung verbindet? Ich blühe in kollaborativen Umgebungen auf und liebe es, komplexe Herausforderungen in elegante Lösungen zu verwandeln. Wenn du denkst, dass ich gut in dein Team passe, lass uns connecten.
               </p>
             </div>
 
-            <div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '2rem', border: '1px solid #1f1f1f', width: '100%', maxWidth: '800px', boxShadow: '0 0 20px rgba(0,0,0,0.5)', position: 'relative', zIndex: 10 }}>
+            <div className="stepper-wrapper">
             <Stepper
               initialStep={1}
               onStepChange={(step) => {
@@ -581,65 +497,37 @@ function App() {
             >
               <Step>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
-                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Kontaktieren Sie mich</h3>
-                  <p style={{ color: '#aaa', fontFamily: 'monospace', marginBottom: '2rem' }}>Lassen Sie uns zusammenarbeiten!</p>
+                  <h3 className="stepper-heading">Kontaktieren Sie mich</h3>
+                  <p className="stepper-text">Lassen Sie uns zusammenarbeiten!</p>
                 </div>
               </Step>
               <Step>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
-                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Ihr Name</h3>
+                  <h3 className="stepper-heading">Ihr Name</h3>
                   <input 
                     type="text" 
                     placeholder="Wie heißen Sie?" 
-                    style={{ 
-                      width: '100%', 
-                      padding: '1rem', 
-                      background: 'transparent', 
-                      border: '1px solid #333', 
-                      borderRadius: '8px', 
-                      color: 'white',
-                      fontSize: '1rem',
-                      fontFamily: 'monospace'
-                    }} 
+                    className="stepper-input" 
                   />
                 </div>
               </Step>
               <Step>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
-                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Email</h3>
+                  <h3 className="stepper-heading">Email</h3>
                   <input 
                     type="email" 
                     placeholder="Ihre Email-Adresse" 
-                    style={{ 
-                      width: '100%', 
-                      padding: '1rem', 
-                      background: 'transparent', 
-                      border: '1px solid #333', 
-                      borderRadius: '8px', 
-                      color: 'white',
-                      fontSize: '1rem',
-                      fontFamily: 'monospace'
-                    }} 
+                    className="stepper-input" 
                   />
                 </div>
               </Step>
               <Step>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
-                  <h3 style={{ fontSize: '1.5rem', fontFamily: 'monospace', marginBottom: '1rem' }}>Nachricht</h3>
+                  <h3 className="stepper-heading">Nachricht</h3>
                   <textarea 
                     placeholder="Wie kann ich Ihnen helfen?" 
                     rows={4}
-                    style={{ 
-                      width: '100%', 
-                      padding: '1rem', 
-                      background: 'transparent', 
-                      border: '1px solid #333', 
-                      borderRadius: '8px', 
-                      color: 'white',
-                      fontSize: '1rem',
-                      fontFamily: 'monospace',
-                      resize: 'none'
-                    }} 
+                    className="stepper-input" 
                   />
                 </div>
               </Step>

@@ -235,7 +235,28 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
   const [modelPos, setModelPos] = useState([-0.2, 0.8, 0]);
   const [modelRot, setModelRot] = useState([0, 1.47, 0]);
   const [modelScale, setModelScale] = useState(0.2);
+  const [cameraPosition, setCameraPosition] = useState([6, 2, 6]);
   const [showDebug, setShowDebug] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 480) {
+        setModelScale(0.12);
+        setCameraPosition([9, 3, 9]);
+      } else if (window.innerWidth < 768) {
+        setModelScale(0.15);
+        setCameraPosition([8, 2.5, 8]); 
+      } else {
+        setModelScale(0.2);
+        setCameraPosition([6, 2, 6]);
+      }
+    };
+    
+    window.addEventListener('resize', handleResize);
+    handleResize(); // Initial check
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     // Initialize with props if needed, but for now we stick to defaults or valid starting points
@@ -393,9 +414,10 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
         gl={{ antialias: true, alpha: true, localClippingEnabled: true }}
         style={{ background: 'transparent' }}
       >
-        <PerspectiveCamera makeDefault position={[6, 2, 6]} fov={45} />
+        <PerspectiveCamera makeDefault position={cameraPosition} fov={45} />
         
         <Lighting />
+
         
         {/* 3D Model */}
         <Suspense fallback={null}>

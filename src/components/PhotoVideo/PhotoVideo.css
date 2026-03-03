@@ -199,3 +199,42 @@
   font-family: 'Space Mono', monospace;
   text-transform: uppercase;
 }
+
+@media (max-width: 768px) {
+  .photo-video-container {
+    padding: 2rem 1.5rem;
+  }
+
+  .pv-title {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .pv-subtitle {
+     font-size: 0.85rem;
+  }
+  
+  .pv-description {
+     font-size: 0.95rem;
+     line-height: 1.5;
+  }
+
+  .pv-grid-2, .city-grid {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .city-card {
+    aspect-ratio: 16/9;
+  }
+  
+  .gear-name {
+    font-size: 1rem;
+  }
+
+  .gear-role {
+    font-size: 0.7rem;
+  }
+}
+
