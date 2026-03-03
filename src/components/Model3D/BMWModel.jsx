@@ -1,48 +1,29 @@
 import React, { Suspense, useRef, useEffect, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
-import { useControls, Leva } from 'leva';
 import * as THREE from 'three';
 
+// Default Lighting Settings (Hardcoded as debug panel is removed)
 function Lighting() {
-  const { 
-    ambientIntensity, 
-    spotIntensity, 
-    spotPosition, 
-    point1Intensity, 
-    point1Position,
-    point2Intensity,
-    point2Position,
-    envPreset
-  } = useControls('Lighting', {
-    ambientIntensity: { value: 0.0, min: 0, max: 5, step: 0.1 },
-    spotIntensity: { value: 0.0, min: 0, max: 10, step: 0.1 },
-    spotPosition: { value: [10, 10, 10] },
-    point1Intensity: { value: 1.5, min: 0, max: 5, step: 0.1 },
-    point1Position: { value: [-10, 5, -10] },
-    point2Intensity: { value: 1.5, min: 0, max: 5, step: 0.1 },
-    point2Position: { value: [5, 5, 5] },
-    envPreset: { value: 'studio', options: ['studio', 'city', 'park', 'lobby', 'apartment', 'night'] }
-  });
-
   return (
     <>
-      <ambientLight intensity={ambientIntensity} />
+      <ambientLight intensity={0.0} />
       <spotLight 
-        position={spotPosition} 
+        position={[10, 10, 10]} 
         angle={0.3} 
         penumbra={1} 
-        intensity={spotIntensity} 
+        intensity={0.0} 
         castShadow 
       />
-      <pointLight position={point1Position} intensity={point1Intensity} />
-      <pointLight position={point2Position} intensity={point2Intensity} />
-      <Environment preset={envPreset} />
+      <pointLight position={[-10, 5, -10]} intensity={1.5} />
+      <pointLight position={[5, 5, 5]} intensity={1.5} />
+      <Environment preset="studio" />
     </>
   );
 }
 
-function Model({ isVisible, initialY, initialZ, targetRotationY, onRotationChange, enableCustomColor = true }) {
+function Model({ isVisible, position, rotation, scale, targetRotationY, targetPosition, targetScale, enableCustomColor = true, onRotationChange, movementSpeed = 4 }) {
   const { scene } = useGLTF('/src/assets/3D/bmw_m4_widebody__www.vecarz.com.glb');
   const [modelReady, setModelReady] = useState(false);
   const groupRef = useRef();
@@ -57,29 +38,39 @@ function Model({ isVisible, initialY, initialZ, targetRotationY, onRotationChang
   });
   const openDoorProgress = useRef(0);
   
-  // Debug Controls for Model
-  const { 
-    position, 
-    rotation, 
-    scale, 
-    doorOpenSpeed,
-    wireframeMode
-  } = useControls('Model Transform', {
-    position: { value: [-0.2, 0.8, 0], step: 0.1 },
-    rotation: { value: [0, 1.47, 0], step: 0.01 },
-    scale: { value: 0.2, min: 0.1, max: 2, step: 0.05 },
-    doorOpenSpeed: { value: 0.6, min: 0.1, max: 2 },
-    wireframeMode: false
-  });
-  
-  const { lackierung, envMapIntensity, globalBrightness } = useControls('Car Appearance', {
-      lackierung: { value: '#000000', label: 'Lackierung' },
-      envMapIntensity: { value: 3.0, min: 0, max: 20, step: 0.1, label: 'Reflexionen' },
-      globalBrightness: { value: 0.1, min: 0, max: 5, step: 0.1, label: 'Helligkeit' }
-  });
+  // Hardcoded defaults for appearance
+  const lackierung = '#000000';
+  const envMapIntensity = 3.0;
+  const globalBrightness = 0.1;
+  const wireframeMode = false;
+  const doorOpenSpeed = 0.6;
 
   // Ref to track current Y rotation for smooth animation
   const currentRotationY = useRef(rotation[1]);
+  // Ref to track current Position for smooth animation
+  const currentPosition = useRef(new THREE.Vector3(position[0], position[1], position[2]));
+  // Ref to track current Scale
+  const currentScale = useRef(scale);
+  
+  // Update ref when prop changes (if not targeting specific animation)
+  useEffect(() => {
+     if (targetRotationY === undefined) {
+         currentRotationY.current = rotation[1];
+     }
+  }, [rotation, targetRotationY]);
+
+  useEffect(() => {
+    if (targetPosition === undefined) {
+        currentPosition.current.set(position[0], position[1], position[2]);
+    }
+  }, [position, targetPosition]);
+  
+  useEffect(() => {
+    if (targetScale === undefined) {
+        currentScale.current = scale;
+    }
+  }, [scale, targetScale]);
+
 
   // Apply material changes efficiently with useEffect
   useEffect(() => {
@@ -163,18 +154,35 @@ function Model({ isVisible, initialY, initialZ, targetRotationY, onRotationChang
     
     // Smoothly animate rotation Y
     // If targetRotationY is provided (from props via Stepper), use it. 
-    // Otherwise fall back to controls (though controls won't auto-update from props without more code)
-    // Priority: Prop > Control. 
+    // Otherwise use the manual rotation from props
     const targetY = targetRotationY !== undefined ? targetRotationY : rotation[1];
     
     // Smooth damping (adjust factor 2.0 for speed)
     currentRotationY.current = THREE.MathUtils.damp(currentRotationY.current, targetY, 2, delta);
-    
-    // Apple rotation to group
+
     if (groupRef.current) {
+        // Determine target pos
+        const targetPos = new THREE.Vector3();
+        if (targetPosition !== undefined) {
+             targetPos.set(targetPosition[0], targetPosition[1], targetPosition[2]);
+        } else {
+             targetPos.set(position[0], position[1], position[2]);
+        }
+        
+        // Smoothly interpolate current vector towards target
+        // Factor 4 is default, use prop movementSpeed for control.
+        currentPosition.current.lerp(targetPos, delta * movementSpeed);
+
+        groupRef.current.position.copy(currentPosition.current);
         groupRef.current.rotation.x = rotation[0];
         groupRef.current.rotation.y = currentRotationY.current; // Apply animated Y
         groupRef.current.rotation.z = rotation[2];
+        
+        // Apply uniform scale with smoothing
+        const targetS = targetScale !== undefined ? targetScale : scale;
+        // Match speed with position (delta * 4 ~= damp lambda 4)
+        currentScale.current = THREE.MathUtils.damp(currentScale.current, targetS, 4, delta);
+        groupRef.current.scale.set(currentScale.current, currentScale.current, currentScale.current);
     }
 
     // Track camera rotation changes
@@ -213,15 +221,27 @@ function Model({ isVisible, initialY, initialZ, targetRotationY, onRotationChang
   });
 
   return (
-    <group ref={groupRef} position={position} scale={scale}> {/* Rotation handled in useFrame */}
+    <group ref={groupRef}> 
        <primitive object={solidScene} />
     </group>
   );
 }
 
-export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, targetRotationY, enableCustomColor = true, onRotationChange }) {
+export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, targetRotationY, targetPosition, targetScale, enableCustomColor = true, onRotationChange, movementSpeed = 4 }) {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef();
+  
+  // Custom Debug State for Transformations
+  const [modelPos, setModelPos] = useState([-0.2, 0.8, 0]);
+  const [modelRot, setModelRot] = useState([0, 1.47, 0]);
+  const [modelScale, setModelScale] = useState(0.2);
+  const [showDebug, setShowDebug] = useState(false);
+
+  useEffect(() => {
+    // Initialize with props if needed, but for now we stick to defaults or valid starting points
+    // If you want props to override initial state:
+    setModelPos([-0.2, debugY || 0.8, debugZ || 0]);
+  }, [debugY, debugZ]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -239,10 +259,135 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
   }, []);
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height, borderRadius: '1rem', overflow: 'hidden', position: 'relative' }}>
-        {/* Leva panel - fixed position to ensure it's accessible everywhere */}
-        <Leva /> 
+    <>
+      {/* Custom Debug Panel - Rendered via Portal to ensure clicking works above all layers */}
+      {showDebug && createPortal(
+        <div style={{
+          position: 'fixed',
+          top: '20px',
+          right: '20px',
+          padding: '20px',
+          background: 'rgba(10, 10, 10, 0.95)',
+          color: '#fff',
+          borderRadius: '12px',
+          zIndex: 999999, /* Extrem high z-index */
+          fontFamily: "'Inter', sans-serif",
+          fontSize: '13px',
+          width: '320px',
+          pointerEvents: 'all', /* Force pointer events */
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+          backdropFilter: 'blur(10px)'
+        }}
+        onMouseDown={(e) => e.stopPropagation()} 
+        onClick={(e) => e.stopPropagation()}
+        >
+           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '10px' }}>
+             <strong style={{ fontSize: '15px', fontWeight: 600 }}>Model Transform</strong>
+             <button onClick={() => setShowDebug(false)} style={{ background: 'none', border: 'none', color: '#ff5555', cursor: 'pointer', fontSize: '18px', padding: '0 5px' }}>&times;</button>
+           </div>
+           
+           {/* Position Controls */}
+           <div style={{ marginBottom: '20px' }}>
+              <div style={{ color: '#aaa', marginBottom: '8px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Position (X, Y, Z)</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                {['x','y','z'].map((axis, i) => (
+                  <div key={axis} style={{ position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '10px', pointerEvents: 'none' }}>{axis.toUpperCase()}</div>
+                    <input 
+                      type="number" 
+                      step="0.1" 
+                      value={modelPos[i]} 
+                      onChange={(e) => {
+                        const newPos = [...modelPos];
+                        newPos[i] = parseFloat(e.target.value);
+                        setModelPos(newPos);
+                      }}
+                      style={{ 
+                        width: '100%', 
+                        background: 'rgba(255, 255, 255, 0.05)', 
+                        border: '1px solid rgba(255, 255, 255, 0.1)', 
+                        color: '#fff', 
+                        padding: '6px 8px 6px 24px',
+                        borderRadius: '4px',
+                        fontSize: '12px'
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+           </div>
 
+           {/* Rotation Controls */}
+           <div style={{ marginBottom: '20px' }}>
+              <div style={{ color: '#aaa', marginBottom: '8px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Rotation (X, Y, Z)</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                {['x','y','z'].map((axis, i) => (
+                  <div key={axis} style={{ position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '10px', pointerEvents: 'none' }}>{axis.toUpperCase()}</div>
+                    <input 
+                      type="number" 
+                      step="0.1" 
+                      value={modelRot[i]} 
+                      onChange={(e) => {
+                        const newRot = [...modelRot];
+                        newRot[i] = parseFloat(e.target.value);
+                        setModelRot(newRot);
+                      }}
+                       style={{ 
+                        width: '100%', 
+                        background: 'rgba(255, 255, 255, 0.05)', 
+                        border: '1px solid rgba(255, 255, 255, 0.1)', 
+                        color: '#fff', 
+                        padding: '6px 8px 6px 24px',
+                        borderRadius: '4px',
+                        fontSize: '12px'
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+           </div>
+
+           {/* Scale Control */}
+           <div>
+              <div style={{ color: '#aaa', marginBottom: '8px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Scale</div>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <input 
+                  type="range" 
+                  min="0.1" 
+                  max="2.0" 
+                  step="0.01" 
+                  value={modelScale} 
+                  onChange={(e) => setModelScale(parseFloat(e.target.value))}
+                  style={{ flex: 1, cursor: 'pointer' }}
+                />
+                <input 
+                   type="number" 
+                   step="0.01" 
+                   value={modelScale} 
+                   onChange={(e) => setModelScale(parseFloat(e.target.value))}
+                   style={{ 
+                      width: '60px', 
+                      background: 'rgba(255, 255, 255, 0.05)', 
+                      border: '1px solid rgba(255, 255, 255, 0.1)', 
+                      color: '#fff', 
+                      padding: '6px',
+                      borderRadius: '4px',
+                      textAlign: 'center',
+                      fontSize: '12px'
+                   }}
+                />
+              </div>
+           </div>
+        </div>,
+        document.body
+      )}
+      
+
+
+      
+      <div ref={containerRef} style={{ width: '100%', height, borderRadius: '1rem', overflow: 'hidden', position: 'relative' }}>
       <Canvas
         shadows
         gl={{ antialias: true, alpha: true, localClippingEnabled: true }}
@@ -256,9 +401,13 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
         <Suspense fallback={null}>
           <Model 
             isVisible={isVisible} 
-            initialY={debugY} 
-            initialZ={debugZ} 
+            position={modelPos}
+            rotation={modelRot}
+            scale={modelScale}
             targetRotationY={targetRotationY}
+            targetPosition={targetPosition}
+            targetScale={targetScale}
+            movementSpeed={movementSpeed}
             enableCustomColor={enableCustomColor}
             onRotationChange={onRotationChange}
           />
@@ -274,6 +423,7 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
           autoRotate={false}
         />
       </Canvas>
-    </div>
+      </div>
+    </>
   );
 }

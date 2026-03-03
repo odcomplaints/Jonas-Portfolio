@@ -57,6 +57,7 @@
 .footer-nav {
   margin-top: 2.5rem;
   display: flex;
+  align-items: center; /* Prevent vertical stretching */
 }
 
 .footer-nav.spread {
@@ -88,26 +89,35 @@
 }
 
 .next-button {
-  transition: all 350ms;
+  transition: all 400ms ease-out; /* Smoother transition */
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background-color: #5227ff;
-  color: #fff;
+  background-color: #ffffff;
+  color: #000000;
   font-weight: 500;
+  font-family: inherit;   /* Inherit monospace font */
   letter-spacing: -0.025em;
-  padding: 0.375rem 0.875rem;
-  cursor: pointer;
+  padding: 0.75rem 2rem;  /* Significantly larger padding like Screenshot 2 */
+  white-space: nowrap;    /* Prevent text wrapping */
+  flex-shrink: 0;         /* Prevent shrinking */
+  min-width: 120px;       /* Increased minimum width */
+  margin: 0;              /* Reset margin */
+  height: 48px;           /* Fixed height to prevent vertical squash */
+  box-sizing: border-box; /* Include padding in height */
   border: none;
+  cursor: pointer;
+  outline: none;          /* Remove focus outline if ugly */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* Subtle shadow for depth */
 }
 
 .next-button:hover {
-  background-color: #5227ff;
+  background-color: #e5e5e5;
 }
 
 .next-button:active {
-  background-color: #5227ff;
+  background-color: #d4d4d4;
 }
 
 .step-indicator {
@@ -130,7 +140,7 @@
   height: 0.75rem;
   width: 0.75rem;
   border-radius: 9999px;
-  background-color: #fff;
+  background-color: #000000;
 }
 
 .step-number {
@@ -158,5 +168,5 @@
 .check-icon {
   height: 1rem;
   width: 1rem;
-  color: #fff;
+  color: inherit;
 }

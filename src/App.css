@@ -363,3 +363,48 @@ li {
   transform: translateY(-5px);
   background: rgba(255, 255, 255, 0.2);
 }
+
+/* Ensure Leva is always on top and clickable */
+#root > div > div[class^='leva-'] {
+  z-index: 10000 !important;
+}
+
+/* Generic Leva override */
+.leva-c-hHrtZl {
+  z-index: 10000 !important;
+}
+
+/* Ensure LightRays canvas doesn't capture clicks */
+.light-rays-container canvas {
+  pointer-events: none !important;
+}
+
+
+
+/* FIX: Force Leva Debug Panel to be accessible */
+#leva__root {
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+}
+
+/* Alternative selector if ID is different in this version */
+div[class*='leva-'] {
+  pointer-events: auto !important;
+}
+
+
+
+/* Ensure Leva Root is forced to accept pointer events */
+#leva__root {
+  z-index: 100000 !important;
+  pointer-events: auto !important;
+}
+
+
+
+/* Ensure input fields in debug panel are usable (select/focus) */
+input[type='number'], input[type='text'], input[type='range'] {
+  pointer-events: auto !important;
+  user-select: auto !important;
+}
+

@@ -92,13 +92,13 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   
   const [hyperspeedOptions, setHyperspeedOptions] = useState(hyperspeedPresets.one);
-  
-  // Debug Panel State
-  const [showDebugPanel, setShowDebugPanel] = useState(false);
-  const [debugModelY, setDebugModelY] = useState(0.8);
-  const [debugModelZ, setDebugModelZ] = useState(0);
-  const [modelRotation, setModelRotation] = useState({ azimuth: 0, polar: 0 });
   const [bmwRotationY, setBmwRotationY] = useState(1.47);
+  const [bmwTargetPos, setBmwTargetPos] = useState(undefined); // undefined means use debug/default position
+  const [bmwTargetScale, setBmwTargetScale] = useState(undefined);
+  const [bmwMovementSpeed, setBmwMovementSpeed] = useState(4);
+  const [hideContent, setHideContent] = useState(false);
+  const [isPageTransitioning, setIsPageTransitioning] = useState(false);
+  const scrollContainerRef = useRef(null);
   
   // Light Rays State
   const [showLightRays, setShowLightRays] = useState(false);
@@ -111,12 +111,9 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
   
-  // Debug Panel Toggle with 'T' key, LightRays Toggle with 'X' key
+  // LightRays Toggle with 'X' key
   useEffect(() => {
     const handleKeyPress = (e) => {
-      if (e.key === 't' || e.key === 'T') {
-        setShowDebugPanel(prev => !prev);
-      }
       if (e.key === 'x' || e.key === 'X') {
         setShowLightRays(prev => !prev);
       }
@@ -320,7 +317,21 @@ function App() {
 
   return (
     <>
-      <main className="scroll-container">
+      <main ref={scrollContainerRef} className="scroll-container">
+        {/* Full-screen Transition Overlay (Black) */}
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          background: '#000',
+          zIndex: 10000,
+          opacity: isPageTransitioning ? 1 : 0,
+          pointerEvents: 'none',
+          transition: 'opacity 0.8s ease-in-out'
+        }} />
+
         <section 
           className={`section ${isWarping ? 'is-warping' : ''}`}
           id="home"
@@ -445,12 +456,12 @@ function App() {
             <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
               <BMWModel 
                 height="100%" 
-                debugY={debugModelY} 
-                debugZ={debugModelZ} 
                 targetRotationY={bmwRotationY}
+                targetPosition={bmwTargetPos}
+                targetScale={bmwTargetScale}
+                movementSpeed={bmwMovementSpeed}
                 enableCustomColor={!showLightRays}
                 // animateZ={carAnimationActive}
-                onRotationChange={setModelRotation}
               />
             </div>
           
@@ -474,7 +485,21 @@ function App() {
               </div>
             )}
             
-          <div className="content-box" style={{ position: 'relative', background: 'transparent', backdropFilter: 'none', padding: 0, width: '100%', maxWidth: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1 }}>
+          <div className="content-box" style={{ 
+            position: 'relative', 
+            background: 'transparent', 
+            backdropFilter: 'none', 
+            padding: 0, 
+            width: '100%', 
+            maxWidth: 'none', 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center', 
+            zIndex: 1,
+            opacity: hideContent ? 0 : 1,
+            transition: 'opacity 0.3s ease-out',
+            pointerEvents: hideContent ? 'none' : 'all'
+          }}>
             
 
             <div style={{ maxWidth: '800px', textAlign: 'center', marginBottom: '3rem', padding: '0 2rem', marginTop: '40vh', position: 'relative', zIndex: 10 }}>
@@ -488,16 +513,65 @@ function App() {
             <Stepper
               initialStep={1}
               onStepChange={(step) => {
-                // Determine if we are moving forward or backward, or just check the target step.
-                if (step === 3) {
+                // Determine if we are moving forward or backward
+                if (step === 4) {
+                   // Perfect frontal view: Face camera at 45deg (0.785 rad). 
+                   // Adding 2*PI (6.28) to 0.785 gives ~7.068.
+                   // This ensures a short ~90deg LEFT turn from the previous 5.47 rad, instead of a long RIGHT turn.
+                   setBmwRotationY(7.06858); 
+                   setBmwTargetPos([0, 0.8, 0]); 
+                   setBmwTargetScale(undefined);
+                } else if (step === 3) {
+                   setBmwMovementSpeed(4);
                    setBmwRotationY(5.47);
+                   setBmwTargetPos(undefined); // Reset Pos
+                   setBmwTargetScale(undefined);
                 } else if (step === 2) {
+                   setBmwMovementSpeed(4);
                    setBmwRotationY(3.47);
+                   setBmwTargetPos(undefined); // Reset Pos
+                   setBmwTargetScale(undefined);
                 } else if (step === 1) {
+                   setBmwMovementSpeed(4);
                    setBmwRotationY(1.47);
+                   setBmwTargetPos(undefined); // Reset Pos
+                   setBmwTargetScale(undefined);
                 }
               }}
-              onFinalStepCompleted={() => console.log("All steps completed!")}
+              onFinalStepCompleted={() => {
+                // Determine if we are moving forward or backward
+                // Move directly into the camera (position [6, 2, 6]) and beyond
+                // Adjusted Speed: 2.0 (was 0.8) for snappier exit
+                setBmwMovementSpeed(2.0);
+                setBmwTargetPos([12, 0.8, 12]);
+                setBmwTargetScale(undefined); // Let natural perspective handle size
+                setHideContent(true); // Fade out content
+                
+                // Start screen transition to black (fade out view) significantly sooner
+                setTimeout(() => {
+                   setIsPageTransitioning(true);
+                }, 800);
+
+                // Jump to landing page after animation (approx 1.5 seconds)
+                setTimeout(() => {
+                   if (scrollContainerRef.current) {
+                      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' });
+                   } else {
+                      window.scrollTo({ top: 0, behavior: 'instant' });
+                   }
+                   
+                   // Reset state after jump, then fade back in
+                   setTimeout(() => {
+                      setHideContent(false);
+                      setBmwTargetPos(undefined);
+                      setBmwRotationY(1.47);
+                      setBmwMovementSpeed(4); // Reset speed
+                      setIsPageTransitioning(false); // Fade in view
+                   }, 300);
+                }, 1600);
+
+                console.log("All steps completed!");
+              }}
               backButtonText="Zurück"
               nextButtonText="Weiter"
               stepCircleContainerClassName="custom-stepper-container"
@@ -577,93 +651,6 @@ function App() {
       
       {showImpressum && <Impressum onClose={() => setShowImpressum(false)} />}
       {showDatenschutz && <Datenschutz onClose={() => setShowDatenschutz(false)} />}
-      
-      {/* Debug Panel for 3D Model Position */}
-      {showDebugPanel && (
-        <div style={{
-          position: 'fixed',
-          top: '20px',
-          right: '20px',
-          background: 'rgba(0, 0, 0, 0.9)',
-          border: '1px solid #333',
-          borderRadius: '8px',
-          padding: '20px',
-          zIndex: 9999,
-          minWidth: '300px',
-          fontFamily: 'monospace',
-          color: '#fff'
-        }}>
-          <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '1.2rem', borderBottom: '1px solid #333', paddingBottom: '10px' }}>
-            🛠️ 3D Model Debug (Press T to close)
-          </h3>
-          
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: '#aaa' }}>
-              Y-Achse (Höhe): {debugModelY.toFixed(2)}
-            </label>
-            <input
-              type="range"
-              min="-20"
-              max="20"
-              step="0.1"
-              value={debugModelY}
-              onChange={(e) => setDebugModelY(parseFloat(e.target.value))}
-              style={{ width: '100%', cursor: 'pointer' }}
-            />
-          </div>
-          
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: '#aaa' }}>
-              Z-Achse (Tiefe): {debugModelZ.toFixed(2)}
-            </label>
-            <input
-              type="range"
-              min="-30"
-              max="30"
-              step="0.1"
-              value={debugModelZ}
-              onChange={(e) => setDebugModelZ(parseFloat(e.target.value))}
-              style={{ width: '100%', cursor: 'pointer' }}
-            />
-          </div>
-          
-          <div style={{ marginBottom: '20px', padding: '15px', background: '#111', borderRadius: '6px', border: '1px solid #222' }}>
-            <h4 style={{ marginTop: 0, marginBottom: '12px', fontSize: '1rem', color: '#4a9eff' }}>🔄 Live Rotation</h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Azimuth (Horizontal):</span>
-                <span style={{ color: '#0f0', fontWeight: 'bold' }}>{(modelRotation.azimuth * (180/Math.PI)).toFixed(1)}°</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Polar (Vertikal):</span>
-                <span style={{ color: '#0f0', fontWeight: 'bold' }}>{(modelRotation.polar * (180/Math.PI)).toFixed(1)}°</span>
-              </div>
-              <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#666', fontStyle: 'italic' }}>
-                💡 Drag mit Maus zum Drehen
-              </div>
-            </div>
-          </div>
-          
-          <button
-            onClick={() => {
-              setDebugModelY(0.8);
-              setDebugModelZ(0);
-            }}
-            style={{
-              width: '100%',
-              padding: '10px',
-              background: '#222',
-              border: '1px solid #444',
-              borderRadius: '4px',
-              color: '#fff',
-              cursor: 'pointer',
-              fontFamily: 'monospace'
-            }}
-          >
-            Reset Position
-          </button>
-        </div>
-      )}
     </>
   )
 }
