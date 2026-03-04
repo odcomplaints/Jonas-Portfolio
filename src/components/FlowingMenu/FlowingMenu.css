@@ -97,6 +97,12 @@
   background-position: 50% 50%;
 }
 
+@media (max-width: 1368px) {
+  .marquee {
+    transform: translate3d(0, 0, 0) !important;
+  }
+}
+
 @media (max-width: 768px) {
   .menu__item-link {
     font-size: 1.5rem;

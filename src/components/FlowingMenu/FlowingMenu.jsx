@@ -19,6 +19,7 @@ function FlowingMenu({
             key={idx}
             {...item}
             speed={speed}
+            reversed={idx % 2 !== 0} // Alternate direction: Odd indices (1, 3...) reversed
             textColor={textColor}
             marqueeBgColor={marqueeBgColor}
             marqueeTextColor={marqueeTextColor}
@@ -30,7 +31,7 @@ function FlowingMenu({
   );
 }
 
-function MenuItem({ link, text, image, images = [], speed, textColor, marqueeBgColor, marqueeTextColor, borderColor, onClick }) {
+function MenuItem({ link, text, image, images = [], speed, reversed = false, textColor, marqueeBgColor, marqueeTextColor, borderColor, onClick }) {
   const itemRef = useRef(null);
   const marqueeRef = useRef(null);
   const marqueeInnerRef = useRef(null);
@@ -67,51 +68,93 @@ function MenuItem({ link, text, image, images = [], speed, textColor, marqueeBgC
       const marqueeContent = marqueeInnerRef.current.querySelector('.marquee__part');
       if (!marqueeContent) return;
 
-      const contentWidth = marqueeContent.offsetWidth;
+      const itemWidth = marqueeContent.getBoundingClientRect().width;
       const viewportWidth = window.innerWidth;
       
-      const needed = Math.ceil(viewportWidth / contentWidth) + 2;
-      setRepetitions(Math.max(4, needed)); // Ensure at least 4 repetitions for image variety
+      const loopCount = imgList.length;
+      const visibleItems = Math.ceil(viewportWidth / itemWidth);
+
+      // Needed: visible items + full loop cycle + buffer
+      const needed = visibleItems + loopCount + 4;
+      setRepetitions(Math.max(4, needed)); 
     };
 
     calculateRepetitions();
     window.addEventListener('resize', calculateRepetitions);
     return () => window.removeEventListener('resize', calculateRepetitions);
-  }, [text, imgList]); // Updated dependency to imgList
+  }, [text, imgList]); 
 
   useEffect(() => {
-    const setupMarquee = () => {
-      if (!marqueeInnerRef.current) return;
-      
-      const marqueeContent = marqueeInnerRef.current.querySelector('.marquee__part');
-      if (!marqueeContent) return;
+    let ctx = gsap.context(() => {
+      const setupMarquee = () => {
+        if (!marqueeInnerRef.current) return;
+        
+        const marqueeContent = marqueeInnerRef.current.querySelector('.marquee__part');
+        if (!marqueeContent) return;
 
-      const contentWidth = marqueeContent.offsetWidth;
-      if (contentWidth === 0) return;
+        const itemWidth = marqueeContent.getBoundingClientRect().width;
+        
+        // Retry if width is 0 (images loading)
+        if (itemWidth === 0) {
+            setTimeout(setupMarquee, 100);
+            return;
+        }
 
-      if (animationRef.current) {
-        animationRef.current.kill();
-      }
+        if (animationRef.current) {
+          animationRef.current.kill();
+        }
 
-      animationRef.current = gsap.to(marqueeInnerRef.current, {
-        x: -contentWidth,
-        duration: speed,
-        ease: 'none',
-        repeat: -1
-      });
+        const width = window.innerWidth;
+        const isMobile = width <= 1368;
+
+        // On mobile, force Y visibility
+        if (isMobile) {
+           gsap.set(marqueeInnerRef.current, { y: 0 });
+           gsap.set(marqueeRef.current, { y: 0 });
+        }
+        
+        const loopCount = imgList.length;
+        const totalLoopWidth = itemWidth * loopCount;
+        
+        const dur = speed * loopCount;
+
+        // "reversed" logic is only for Mobile. 
+        // Desktop should behave standard (left-running).
+        const effectiveReversed = isMobile && reversed;
+        
+        // Use modifier for seamless looping to prevent "jump" if width calc is slightly off
+        // Actually, precise fromTo is best.
+        
+        if (effectiveReversed) {
+           animationRef.current = gsap.fromTo(marqueeInnerRef.current, 
+               { x: -totalLoopWidth }, 
+               { x: 0, duration: dur, ease: 'none', repeat: -1 }
+           );
+        } else {
+        }
+
+      };
+
+      setupMarquee();
+    }, marqueeRef); // Scope to marqueeRef
+
+    const handleResize = () => {
+        ctx.revert();
     };
-
-    const timer = setTimeout(setupMarquee, 50);
+    
+    // Add window load event to catch late image loads
+    window.addEventListener('load', () => ctx.revert());
 
     return () => {
-      clearTimeout(timer);
-      if (animationRef.current) {
-        animationRef.current.kill();
-      }
+      window.removeEventListener('load', () => ctx.revert());
+      ctx.revert();
     };
-  }, [text, imgList, repetitions, speed]); // Updated dependency to imgList
+  }, [text, imgList, repetitions, speed, reversed]); // Run effect when dependencies change
 
   const handleMouseEnter = (ev) => {
+    // Disable hover effect on mobile/tablet (screens <= 1368px to cover iPad Pro)
+    if (window.innerWidth <= 1368) return;
+
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
     const rect = itemRef.current.getBoundingClientRect();
     const x = ev.clientX - rect.left;
@@ -125,6 +168,9 @@ function MenuItem({ link, text, image, images = [], speed, textColor, marqueeBgC
   };
 
   const handleMouseLeave = (ev) => {
+    // Disable hover effect on mobile/tablet (screens <= 1368px to cover iPad Pro)
+    if (window.innerWidth <= 1368) return;
+
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
     const rect = itemRef.current.getBoundingClientRect();
     const x = ev.clientX - rect.left;

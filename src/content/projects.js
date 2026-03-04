@@ -9,6 +9,7 @@ import project7Thumb from '../components/InfinitMenu/projects/7/thumbnail.png';
 
 // Import components if needed
 import Project9 from '../components/InfinitMenu/projects/4/Project9';
+import Project7 from '../components/InfinitMenu/projects/7/Project7';
 
 export const projects = [
   {
@@ -136,6 +137,7 @@ export const projects = [
   },
   {
     image: project7Thumb,
+    component: Project7,
     title: 'Project: My Own Shop',
     description: 'Projekt 134340: A custom E-commerce solution built from scratch.',
     tags: ['D3.js', 'React', 'Data Vis'],

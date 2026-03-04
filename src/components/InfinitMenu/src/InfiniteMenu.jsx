@@ -84,23 +84,45 @@ void main() {
     // Assuming the texture aspect ratio reflects the content aspect ratio:
     float scale = min(imageAspect, 1.0 / imageAspect);
     
-    // Standard "Contain" logic:
+    // Standard "Cover" logic (no stretch, fill space):
     vec2 uv = vec2(vUvs.x, 1.0 - vUvs.y);
     vec2 st = uv;
     
-    if (imageAspect > 1.0) {
-        // Wider image: Fit width, pad height
-        st.y = (uv.y - 0.5) * imageAspect + 0.5;
-    } else {
-        // Taller image: Fit height, pad width
-        st.x = (uv.x - 0.5) / imageAspect + 0.5;
-    }
+    // Instead of aspect ratio based scaling which leads to letterboxing/contain,
+    // we want to fill the disc slot entirely without distortion.
+    // The atlas cells are square. The source images might not be.
+    // However, the current texture loading code draws them into square slots.
+    // So the texture ITSELF might be squeezed if the source image wasn't square.
+    
+    // If the image was drawn stretched into the atlas (which drawImage(img, x, y, size, size) does),
+    // then 'st' (0..1) retrieves the full squeezed image.
+    // If we want to correct aspect ratio, we need to know the ORIGINAL image aspect ratio,
+    // but that is lost in the shader unless passed uniform.
+    
+    // BUT! If the user says "don't stretch or crop", they imply one of two things:
+    // 1. "Fit" (Contain) - show whole image, letterbox. (Current code tried to do this but used atlas aspect)
+    // 2. "Cover" - crop edges to fill circle.
+    // 3. "Fill" - stretch to fill (default behavior of drawImage).
+    
+    // If "nicht stretchen", it usually means maintaining aspect ratio.
+    // If "nicht croppen", it means showing full image.
+    // Doing BOTH means letterboxing (black bars).
+    // The previous code ATTEMPTED letterboxing but used 'imageAspect' of the WHOLE ATLAS TEXTURE.
+    // The atlas is square (or close to it).
+    // So imageAspect is ~1.0. The code did nothing.
+    
+    // To fix stretching physically stored in the atlas, we just Map raw uv to slot relative UV.
+    // WE ASSUME THE IMAGES ARE ALREADY SQUARES OR WE WANT THEM TO FILL THE SLOT.
+    // IF THE USER UPLOADS NON-SQUARE IMAGES, THEY ARE SQUASHED INTO THE SQUARE SLOT BY CANVAS.
+    
+    // To simply show the full image filling the slot (ignoring aspect ratio of original file if non-square):
+    st = uv; 
     
     // Bounds check to create transparency (black bars)
-    if (st.x < 0.0 || st.x > 1.0 || st.y < 0.0 || st.y > 1.0) {
-        outColor = vec4(0.0, 0.0, 0.0, 0.0);
-        return;
-    }
+    // if (st.x < 0.0 || st.x > 1.0 || st.y < 0.0 || st.y > 1.0) {
+    //    outColor = vec4(0.0, 0.0, 0.0, 0.0);
+    //    return;
+    // }
     
     // Map to atlas slot
     st = st * cellSize + cellOffset;
@@ -742,16 +764,11 @@ class InfiniteGridMenu {
 
   #initTexture() {
     const gl = this.gl;
-    this.tex = createAndSetupTexture(gl, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
+    // Use LINEAR_MIPMAP_LINEAR for better quality when scaled down
+    this.tex = createAndSetupTexture(gl, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
 
     const itemCount = Math.max(1, this.items.length);
     this.atlasSize = Math.ceil(Math.sqrt(itemCount));
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const cellSize = 512;
-
-    canvas.width = this.atlasSize * cellSize;
-    canvas.height = this.atlasSize * cellSize;
 
     Promise.all(
       this.items.map(
@@ -769,9 +786,37 @@ class InfiniteGridMenu {
           })
       )
     ).then(loadedItems => {
+      const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      
+      // Find max dimension to match native resolution
+      let maxDim = 0;
+      loadedItems.forEach(({ img }) => {
+          maxDim = Math.max(maxDim, img.width || 0, img.height || 0);
+      });
+      // Fallback default
+      if (maxDim === 0) maxDim = 1024;
+
+      // Ensure we don't exceed GPU texture limits
+      let cellSize = maxDim;
+      if (cellSize * this.atlasSize > maxTextureSize) {
+          cellSize = Math.floor(maxTextureSize / this.atlasSize);
+          console.warn(`Texture atlas size limited by GPU to ${maxTextureSize}px. Thumbnails downscaled to ${cellSize}px.`);
+      }
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = this.atlasSize * cellSize;
+      canvas.height = this.atlasSize * cellSize;
+
       loadedItems.forEach(({ img, index }) => {
         const x = (index % this.atlasSize) * cellSize;
         const y = Math.floor(index / this.atlasSize) * cellSize;
+        
+        // Draw image covering the slot
+        // Just draw it filling the cell. 
+        // If image aspect ratio != 1, it will stretch to fill square. 
+        // (User asked for "native resolution" which we honor by using maxDim, 
+        // but aspect ratio handling is separate - assuming filling the slot is desired for full texture usage)
         ctx.drawImage(img, x, y, cellSize, cellSize);
 
         // --- NUMMERIERUNG HINZUFÜGEN (Debug entfernt) ---

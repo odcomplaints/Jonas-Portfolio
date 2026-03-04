@@ -23,10 +23,23 @@ function Lighting() {
   );
 }
 
-function Model({ isVisible, position, rotation, scale, targetRotationY, targetPosition, targetScale, enableCustomColor = true, onRotationChange, movementSpeed = 4 }) {
+function Model({ 
+  isVisible, 
+  position, 
+  rotation, 
+  scale, 
+  targetRotationY, 
+  targetPosition, 
+  targetScale, 
+  enableCustomColor = true, 
+  onRotationChange, 
+  movementSpeed = 4,
+  onPointerOver,
+  onPointerOut
+}) {
   const { scene } = useGLTF('/src/assets/3D/bmw_m4_widebody__www.vecarz.com.glb');
   const [modelReady, setModelReady] = useState(false);
-  const groupRef = useRef();
+  const groupRef = useRef(); 
   
   // Rotation tracking
   const lastRotationUpdate = useRef(0);
@@ -164,7 +177,12 @@ function Model({ isVisible, position, rotation, scale, targetRotationY, targetPo
         // Determine target pos
         const targetPos = new THREE.Vector3();
         if (targetPosition !== undefined) {
-             targetPos.set(targetPosition[0], targetPosition[1], targetPosition[2]);
+             // If a component of targetPosition is null/undefined, fallback to the prop 'position' (which is responsive)
+             const x = (targetPosition[0] !== null && targetPosition[0] !== undefined) ? targetPosition[0] : position[0];
+             const y = (targetPosition[1] !== null && targetPosition[1] !== undefined) ? targetPosition[1] : position[1];
+             const z = (targetPosition[2] !== null && targetPosition[2] !== undefined) ? targetPosition[2] : position[2];
+             
+             targetPos.set(x, y, z);
         } else {
              targetPos.set(position[0], position[1], position[2]);
         }
@@ -221,13 +239,29 @@ function Model({ isVisible, position, rotation, scale, targetRotationY, targetPo
   });
 
   return (
-    <group ref={groupRef}> 
+    <group 
+      ref={groupRef} 
+      onPointerOver={onPointerOver} 
+      onPointerOut={onPointerOut}
+    > 
        <primitive object={solidScene} />
     </group>
   );
 }
 
-export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, targetRotationY, targetPosition, targetScale, enableCustomColor = true, onRotationChange, movementSpeed = 4 }) {
+export default function BMWModel({ 
+  height = '500px', 
+  debugY = 0.8, 
+  debugZ = 0, 
+  targetRotationY, 
+  targetPosition, 
+  targetScale, 
+  enableCustomColor = true, 
+  onRotationChange, 
+  movementSpeed = 4,
+  onModelHover,
+  onModelLeave
+}) {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef();
   
@@ -241,14 +275,17 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 480) {
-        setModelScale(0.12);
+        setModelScale(0.19); // Further increased scale for mobile
         setCameraPosition([9, 3, 9]);
+        setModelPos([-0.2, 2.0, 0]); // Moved drastically further up
       } else if (window.innerWidth < 768) {
-        setModelScale(0.15);
+        setModelScale(0.20); // Further increased for tablet
         setCameraPosition([8, 2.5, 8]); 
+        setModelPos([-0.2, 1.4, 0]); // Moved further up
       } else {
         setModelScale(0.2);
         setCameraPosition([6, 2, 6]);
+        setModelPos([-0.2, 0.8, 0]);
       }
     };
     
@@ -258,11 +295,8 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => {
-    // Initialize with props if needed, but for now we stick to defaults or valid starting points
-    // If you want props to override initial state:
-    setModelPos([-0.2, debugY || 0.8, debugZ || 0]);
-  }, [debugY, debugZ]);
+  /* removed debug effect to allow responsive positioning */
+
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -432,13 +466,15 @@ export default function BMWModel({ height = '500px', debugY = 0.8, debugZ = 0, t
             movementSpeed={movementSpeed}
             enableCustomColor={enableCustomColor}
             onRotationChange={onRotationChange}
+            onPointerOver={onModelHover}
+            onPointerOut={onModelLeave}
           />
         </Suspense>
         
         {/* Controls */}
         <OrbitControls 
-          enableZoom={true} // Enabled zoom for debugging
-          enablePan={true}  // Enabled pan for debugging
+          enableZoom={false} // Disabled zoom to prevent scroll interference
+          enablePan={false}  // Disabled pan for better UX
           enableRotate={true}
           minDistance={1}   // Allow closer zoom
           maxDistance={20}

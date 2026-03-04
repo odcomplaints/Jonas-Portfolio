@@ -111,7 +111,8 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
   
-  // LightRays Toggle with 'X' key
+  // LightRays Toggle with 'X' key - DISABLED (Now hover-based)
+  /*
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'x' || e.key === 'X') {
@@ -121,6 +122,7 @@ function App() {
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, []);
+  */
   
   // Intersection Observer for work section to trigger car animation
   useEffect(() => {
@@ -377,6 +379,8 @@ function App() {
                 targetScale={bmwTargetScale}
                 movementSpeed={bmwMovementSpeed}
                 enableCustomColor={!showLightRays}
+                onModelHover={() => setShowLightRays(true)}
+                onModelLeave={() => setShowLightRays(false)}
                 // animateZ={carAnimationActive}
               />
             </div>
@@ -386,17 +390,17 @@ function App() {
               <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 5, mixBlendMode: 'screen', opacity: 0.6 }}>
                 <LightRays
                   raysColor="#ffffff"
-                  raysSpeed={0.5}
+                  raysSpeed={0}
                   raysOrigin="top-center"
-                  lightSpread={2}
-                  rayLength={3}
-                  pulsating={true}
+                  lightSpread={0.8}
+                  rayLength={1.5}
+                  pulsating={false}
                   fadeDistance={1.0}
                   saturation={1.0}
-                  followMouse={true}
-                  mouseInfluence={0.2}
-                  noiseAmount={0.05}
-                  distortion={0.1}
+                  followMouse={false}
+                  mouseInfluence={0}
+                  noiseAmount={0}
+                  distortion={0}
                 />
               </div>
             )}
@@ -414,18 +418,18 @@ function App() {
             zIndex: 1,
             opacity: hideContent ? 0 : 1,
             transition: 'opacity 0.3s ease-out',
-            pointerEvents: hideContent ? 'none' : 'all'
+            pointerEvents: 'none'
           }}>
             
 
-            <div className="collaborate-header">
+            <div className="collaborate-header" style={{ pointerEvents: hideContent ? 'none' : 'auto' }}>
               <h2 className="section-heading">Lass uns zusammenarbeiten</h2>
               <p className="section-text">
                 Du suchst jemanden, der Design-Thinking mit technischer Umsetzung verbindet? Ich blühe in kollaborativen Umgebungen auf und liebe es, komplexe Herausforderungen in elegante Lösungen zu verwandeln. Wenn du denkst, dass ich gut in dein Team passe, lass uns connecten.
               </p>
             </div>
 
-            <div className="stepper-wrapper">
+            <div className="stepper-wrapper" style={{ pointerEvents: hideContent ? 'none' : 'auto' }}>
             <Stepper
               initialStep={1}
               onStepChange={(step) => {
@@ -435,7 +439,7 @@ function App() {
                    // Adding 2*PI (6.28) to 0.785 gives ~7.068.
                    // This ensures a short ~90deg LEFT turn from the previous 5.47 rad, instead of a long RIGHT turn.
                    setBmwRotationY(7.06858); 
-                   setBmwTargetPos([0, 0.8, 0]); 
+                   setBmwTargetPos([0, null, 0]); // Use null for Y to keep responsive height
                    setBmwTargetScale(undefined);
                 } else if (step === 3) {
                    setBmwMovementSpeed(4);
@@ -459,7 +463,7 @@ function App() {
                 // Move directly into the camera (position [6, 2, 6]) and beyond
                 // Adjusted Speed: 2.0 (was 0.8) for snappier exit
                 setBmwMovementSpeed(2.0);
-                setBmwTargetPos([12, 0.8, 12]);
+                setBmwTargetPos([12, null, 12]);
                 setBmwTargetScale(undefined); // Let natural perspective handle size
                 setHideContent(true); // Fade out content
                 
@@ -496,13 +500,13 @@ function App() {
               footerClassName="custom-step-footer"
             >
               <Step>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                <div className="step-inner-content">
                   <h3 className="stepper-heading">Kontaktieren Sie mich</h3>
                   <p className="stepper-text">Lassen Sie uns zusammenarbeiten!</p>
                 </div>
               </Step>
               <Step>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                <div className="step-inner-content">
                   <h3 className="stepper-heading">Ihr Name</h3>
                   <input 
                     type="text" 
@@ -512,7 +516,7 @@ function App() {
                 </div>
               </Step>
               <Step>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                <div className="step-inner-content">
                   <h3 className="stepper-heading">Email</h3>
                   <input 
                     type="email" 
@@ -522,7 +526,7 @@ function App() {
                 </div>
               </Step>
               <Step>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
+                <div className="step-inner-content">
                   <h3 className="stepper-heading">Nachricht</h3>
                   <textarea 
                     placeholder="Wie kann ich Ihnen helfen?" 
