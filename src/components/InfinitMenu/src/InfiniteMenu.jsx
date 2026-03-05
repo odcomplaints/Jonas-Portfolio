@@ -731,20 +731,20 @@ class InfiniteGridMenu {
     // --- Slot Mapping ---
     this.slotMapping = new Int32Array(this.DISC_INSTANCE_COUNT);
     
-    // Initialize all slots to use the "empty" items (assuming items 7-41 are empty)
-    // We start mapping empty slots from index 7 onwards (since we now have 7 projects: 0-6)
-    let emptyIndex = 7;
+    // Initialize all slots to use the "empty" items (assuming items 10-41 are empty)
+    // We start mapping empty slots from index 10 onwards (since we now have 10 projects: 0-9)
+    let emptyIndex = 10;
     for (let i = 0; i < this.DISC_INSTANCE_COUNT; i++) {
         this.slotMapping[i] = emptyIndex;
         emptyIndex++;
-        if (emptyIndex >= this.items.length) emptyIndex = 7; // Wrap around if needed
+        if (emptyIndex >= this.items.length) emptyIndex = 10; // Wrap around if needed
     }
 
-    // User specified slots for the 7 projects
-    const activeSlots = [28, 39, 6, 31, 19, 7, 29]; // Project 7 corresponds to index 6 -> mapped to slot 29
+    // User specified slots for the 10 projects
+    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 9, 14, 11]; // Projects 0-9 mapped to specific slots
     activeSlots.forEach((slot, projectIndex) => {
         if (slot < this.DISC_INSTANCE_COUNT) {
-            this.slotMapping[slot] = projectIndex; // Map to project 0-6
+            this.slotMapping[slot] = projectIndex; // Map to project 0-9
         }
     });
 

@@ -12,19 +12,19 @@ const Impressum = ({ onClose }) => {
 
         <h2>Kontakt</h2>
         <p>
-          [Dein Name / Firmenname]<br />
-          [Stra&szlig;e Hausnummer]<br />
-          [PLZ Ort]<br />
+          Jonas Geiger<br />
+          Unterer Weiler 5, Wustenriet<br />
+          73527 Schwäbisch Gmünd<br />
         </p>
         <p>
-          E-Mail: [Deine E-Mail-Adresse]<br />
-          Telefon: [Deine Telefonnummer] (optional)
+          E-Mail: jonas.geiger.26@gmail.com<br />
         </p>
 
         <h2>Redaktionell verantwortlich</h2>
         <p>
-          [Dein Name]<br />
-          [Adresse wie oben]
+          Jonas Geiger<br />
+          Unterer Weiler 5, Wustenriet<br />
+          73527 Schwäbisch Gmünd
         </p>
 
         <h2>Haftungsausschluss (Disclaimer)</h2>

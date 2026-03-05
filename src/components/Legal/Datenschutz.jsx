@@ -39,11 +39,11 @@ const Datenschutz = ({ onClose }) => {
 
         <h3>Hinweis zur verantwortlichen Stelle</h3>
         <p>Die verantwortliche Stelle f&uuml;r die Datenverarbeitung auf dieser Website ist:</p>
-        <p>[Dein Name/Fa.]<br />
-        [Stra&szlig;e]<br />
-        [PLZ Ort]</p>
+        <p>Jonas Geiger<br />
+        Unterer Weiler 5, Wustenriet<br />
+        73527 Schwäbisch Gmünd</p>
 
-        <p>E-Mail: [E-Mail]</p>
+        <p>E-Mail: jonas.geiger.26@gmail.com</p>
 
         <p>Verantwortliche Stelle ist die nat&uuml;rliche oder juristische Person, die allein oder gemeinsam mit anderen &uuml;ber die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten (z.&nbsp;B. Namen, E-Mail-Adressen o. &Auml;.) entscheidet.</p>
 

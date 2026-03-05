@@ -9,6 +9,7 @@ import Stepper, { Step } from './components/Stepper/Stepper';
 import BMWModel from './components/Model3D/BMWModel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
+import AdminPanel from './components/Admin/AdminPanel';
 import Project9 from './components/InfinitMenu/projects/4/Project9';
 import InfiniteMenu from './components/InfinitMenu/src/InfiniteMenu';
 import ProjectDetail from './components/ProjectDetail/ProjectDetail';
@@ -58,6 +59,15 @@ const greetings = [
   "안녕하세요"   // Korean
 ];
 
+const introductions = [
+  "Ich bin Jonas",      // German
+  "我是 Jonas",          // Chinese
+  "I am Jonas",         // English
+  "Sono Jonas",         // Italian
+  "私は Jonas です",      // Japanese
+  "저는 Jonas 입니다"     // Korean
+];
+
 import { projects } from './content/projects';
 
 // SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
@@ -89,6 +99,7 @@ function App() {
   const [showPhotoVideo, setShowPhotoVideo] = useState(false);
   const [showImpressum, setShowImpressum] = useState(false);
   const [showDatenschutz, setShowDatenschutz] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   
   const [hyperspeedOptions, setHyperspeedOptions] = useState(hyperspeedPresets.one);
@@ -301,10 +312,13 @@ function App() {
                 className={`title-hallo ${isGlitching ? 'glitch-active' : ''}`}
                 style={{ fontFamily: fontList[currentFontIndex] }} // Removed transition for instant switch during glitch
               >
-                <Typewriter text={greetings[currentGreetingIndex]} delay={currentGreetingIndex === 0 ? 200 : 0} />
+                {greetings[currentGreetingIndex]}
               </h1>
-              <h2 className="title-sub">
-                <Typewriter text="Ich bin Jonas" delay={100} startDelay={1500} />
+              <h2 
+                className={`title-sub`}
+                style={{ fontFamily: fontList[currentFontIndex] }}
+              >
+                <Typewriter text={introductions[currentGreetingIndex]} delay={70} />
               </h2>
               <p className="description-text">
                 <Typewriter 
@@ -325,6 +339,7 @@ function App() {
             <div className="footer-left">
               <span onClick={() => setShowImpressum(true)} style={{ cursor: 'pointer' }}>Impressum</span>
               <span onClick={() => setShowDatenschutz(true)} style={{ cursor: 'pointer' }}>Datenschutzerklärung</span>
+              <span onClick={() => setShowAdmin(true)} style={{ cursor: 'pointer', opacity: 0.1, marginLeft: '10px' }}>Admin</span>
             </div>
             <div className="footer-center">
               <div className="scroll-indicator">↓</div>
@@ -543,6 +558,7 @@ function App() {
       
       {showImpressum && <Impressum onClose={() => setShowImpressum(false)} />}
       {showDatenschutz && <Datenschutz onClose={() => setShowDatenschutz(false)} />}
+      {showAdmin && <AdminPanel projects={projects} onClose={() => setShowAdmin(false)} />}
     </>
   )
 }

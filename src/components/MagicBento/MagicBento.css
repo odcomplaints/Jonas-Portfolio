@@ -5,8 +5,8 @@
 .card-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr); /* 4 Columns */
-  grid-auto-rows: minmax(200px, auto);
-  gap: 1rem;
+  grid-auto-rows: 135px; /* Smaller base row height for finer grain control */
+  gap: 1.25rem;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -21,28 +21,43 @@
 
 .row-span-1 { grid-row: span 1; }
 .row-span-2 { grid-row: span 2; }
+.row-span-3 { grid-row: span 3; }
+.row-span-4 { grid-row: span 4; }
 
 @media (max-width: 1024px) {
   .card-grid {
     grid-template-columns: repeat(2, 1fr); /* 2 cols on tablet */
+    grid-auto-rows: 240px; /* Reset auto rows to be larger on mobile if needed */
   }
   .col-span-1, .col-span-2, .col-span-3, .col-span-4 {
     grid-column: span 2; /* All span full width or half */
+  }
+  /* Reset row spans on mobile/tablet to just flow naturally or take 1 row */
+  .row-span-1, .row-span-2, .row-span-3, .row-span-4 {
+    grid-row: span 1; 
+  }
+  /* Allow timeline to be taller on mobile specifically */
+  .scroll-card {
+     grid-row: span 2 !important;
   }
 }
 
 @media (max-width: 640px) {
   .card-grid {
     grid-template-columns: 1fr;
+    grid-auto-rows: minmax(200px, auto);
   }
   .col-span-1, .col-span-2, .col-span-3, .col-span-4 {
     grid-column: span 1;
+  }
+  .row-span-1, .row-span-2, .row-span-3, .row-span-4 {
+    grid-row: span 1; 
   }
 }
 
 .magic-bento-card {
   position: relative;
-  background-color: #060010;
+  background-color: #000;
   border-radius: 1rem; /* Reduced radius */
   padding: 1.25rem; /* Reduced padding */
   overflow: hidden;
@@ -243,6 +258,28 @@
   background: transparent;
 }
 .timeline::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.scrollable-content {
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  flex: 1;        /* Take remaining space */
+  min-height: 0;  /* Allow shrinking in flex container */
+  
+  /* Scrollbar Styling */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.scrollable-content::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollable-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollable-content::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
 }

@@ -349,13 +349,13 @@ const MagicBento = ({
       <div className="card-grid bento-section" ref={gridRef}>
         
         {/* ROW 1 */}
-        {/* Profile Pic */}
-        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1">
+        {/* Profile Pic: Span 1 col, 2 rows */}
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-2">
           <img src={profileImage} alt="Profile" className="profile-image" />
         </BentoCard>
 
-        {/* Stack Grid (AI & Dev) */}
-        <BentoCard className="col-span-1">
+        {/* Stack Grid (AI & Dev): Span 1 col, 2 rows */}
+        <BentoCard className="col-span-1 row-span-2">
            <div className="tech-grid">
              <div className="tech-item">
                 <span>DALL-E 3</span>
@@ -386,40 +386,56 @@ const MagicBento = ({
         </BentoCard>
 
         {/* Timeline (Wide - spans 2 cols on right) */}
-        <BentoCard className="col-span-2 scroll-card">
+        <BentoCard className="col-span-2 row-span-3 scroll-card">
           <h3 className="bento-title">Mein Werdegang</h3>
           <div className="timeline">
             
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <div className="timeline-year">08.2025-12.2025</div>
-              <div className="timeline-title">Praktikant bei BMW für UI-UX Prototyping</div>
-              <div className="timeline-subtitle">BMW, Designabteilung, München</div>
-              <div className="timeline-desc">UI-Prototypen, User Research & Erforschung zukünftiger Konzepte</div>
+              <div className="timeline-year">01.09.2023 - 25.09.2024</div>
+              <div className="timeline-title">Ausbildung als Industriemechaniker</div>
+              <div className="timeline-subtitle">Bansbach-Easylift, Lorch</div>
+              <div className="timeline-desc">Barbarossastraße 8, 73547 Lorch</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <div className="timeline-year">02.2025-07.2025</div>
-              <div className="timeline-title">Assistent</div>
-              <div className="timeline-subtitle">AI+D Lab, KITeGG, HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Forschungsarbeit in KI-gesteuerten interaktiven Technologien</div>
+              <div className="timeline-year">09/2023 - 09/2024</div>
+              <div className="timeline-title">Gewerbliche Schule / GSGD</div>
+              <div className="timeline-subtitle">Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Heidenheimer Straße 1, 73529 Schwäbisch Gmünd</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <div className="timeline-year">2024-2025</div>
-              <div className="timeline-title">Studierendenparlament</div>
-              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Vertretung studentischer Interessen</div>
+              <div className="timeline-year">07/2023</div>
+              <div className="timeline-title">Praktikum IT-Systemintegration</div>
+              <div className="timeline-subtitle">KuhnlT, Welzheim</div>
+              <div className="timeline-desc">Berufserfahrung</div>
             </div>
 
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <div className="timeline-year">2023-heute</div>
-              <div className="timeline-title">Interaktionsgestaltung</div>
-              <div className="timeline-subtitle">HfG Schwäbisch Gmünd</div>
-              <div className="timeline-desc">Fokus auf User Experience und interaktive Systeme</div>
+              <div className="timeline-year">10/2022 (2 Wochen)</div>
+              <div className="timeline-title">Praktikum Konstruktionsmechaniker</div>
+              <div className="timeline-subtitle">DreamsOfSteel, Fichtenberg</div>
+              <div className="timeline-desc">Berufserfahrung</div>
+            </div>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">09/2019 - 07/2022</div>
+              <div className="timeline-title">Informations- und Kommunikationstechnischer Assistent / FH Reife</div>
+              <div className="timeline-subtitle">Progenius, Schwäbisch Gmünd</div>
+              <div className="timeline-desc">Lorcher Straße 135/2, 73529 Schwäbisch Gmünd</div>
+            </div>
+
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">09/2013 - 07/2019</div>
+              <div className="timeline-title">Realschule Hornbergschule</div>
+              <div className="timeline-subtitle">Mittlere Reife, Mutlangen</div>
+              <div className="timeline-desc">Forststraße 6, 73557 Mutlangen</div>
             </div>
             
           </div>
@@ -427,32 +443,32 @@ const MagicBento = ({
 
         {/* ROW 2 */}
 
-        {/* About Text (Span 2 cols on left) */}
-        <BentoCard className="col-span-2" enableParticles={true}>
-          <h3 className="bento-title">Über Mich</h3>
-          <p className="about-text">
-            Ich bin ein Designer, der an der Schnittstelle von Design und Technologie arbeitet. Meine Leidenschaft liegt im Zusammenspiel von UI/UX und der Programmierung verschiedener Systeme — von Webdesign über Datenvisualisierungen bis hin zu User-Research-Interaktionen. Innovation und das Schritt halten mit neuen Technologien sind für mich essentiell, um zeitgemäße Interaktionskonzepte zu entwickeln.
-          </p>
-          
-          <div style={{ marginTop: '1.5rem' }}>
-            <h4 className="card-subtitle">Wo ich zuhause bin</h4>
-            <div className="tools-row">
-              <div className="tool-badge"><span className="icon">🎨</span> Figma</div>
-              <div className="tool-badge"><span className="icon">🐧</span> Linux </div>
-              <div className="tool-badge"><span className="icon">💻</span> VS Code</div>
-              <div className="tool-badge"><span className="icon">🧩</span> Miro</div>
-               <div className="tool-badge"><span className="icon">📦</span> VirtualBox</div>
-               <div className="tool-badge"><span className="icon">🧊</span> Blender</div>
-               <div className="tool-badge"><span className="icon">🐳</span> Docker</div>
-               <div className="tool-badge"><span className="icon">✒️</span> Adobe</div>
-
-              
+        {/* About Text (Span 2 cols on left): Span 2 cols, 2 rows */}
+        <BentoCard className="col-span-2 row-span-2" enableParticles={true} style={{ display: 'flex', flexDirection: 'column' }}>
+          <h3 className="bento-title" style={{ flexShrink: 0 }}>Über Mich</h3>
+          <div className="scrollable-content">
+            <p className="about-text">
+              Ich bin ein Designer, der an der Schnittstelle von Design und Technologie arbeitet. Meine Leidenschaft liegt im Zusammenspiel von UI/UX und der Programmierung verschiedener Systeme — von Webdesign über Datenvisualisierungen bis hin zu User-Research-Interaktionen. Innovation und das Schritt halten mit neuen Technologien sind für mich essentiell, um zeitgemäße Interaktionskonzepte zu entwickeln.
+            </p>
+            
+            <div style={{ marginTop: '1.5rem' }}>
+              <h4 className="card-subtitle">Wo ich zuhause bin</h4>
+              <div className="tools-row">
+                <div className="tool-badge"><span className="icon">🎨</span> Figma</div>
+                <div className="tool-badge"><span className="icon">🐧</span> Linux </div>
+                <div className="tool-badge"><span className="icon">💻</span> VS Code</div>
+                <div className="tool-badge"><span className="icon">🧩</span> Miro</div>
+                <div className="tool-badge"><span className="icon">📦</span> VirtualBox</div>
+                <div className="tool-badge"><span className="icon">🧊</span> Blender</div>
+                <div className="tool-badge"><span className="icon">🐳</span> Docker</div>
+                <div className="tool-badge"><span className="icon">✒️</span> Adobe</div>
+              </div>
             </div>
           </div>
         </BentoCard>
 
-        {/* Tools (Small - Col 3) */}
-         <BentoCard className="col-span-1">
+        {/* Tools (Small - Col 3): Span 1 col, 1 row */}
+         <BentoCard className="col-span-1 row-span-1">
             <div className="tech-grid" style={{ gridTemplateColumns: '1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: '0.5rem', height: '100%', marginBottom: 0 }}>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
                  <span style={{ fontSize: '0.8rem' }}>Figma</span>
@@ -474,7 +490,7 @@ const MagicBento = ({
          </BentoCard>
 
         {/* Car Image (Small - Col 4) */}
-        <BentoCard style={{ padding: 0 }} className="col-span-1">
+        <BentoCard style={{ padding: 0 }} className="col-span-1 row-span-1">
            <img src={carRender} alt="Car Render" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </BentoCard>
 

@@ -35,10 +35,11 @@ function MenuItem({ link, text, image, images = [], speed, reversed = false, tex
   const itemRef = useRef(null);
   const marqueeRef = useRef(null);
   const marqueeInnerRef = useRef(null);
+  const scrollRef = useRef(null); // New ref for the scrolling content
   const animationRef = useRef(null);
   const [repetitions, setRepetitions] = useState(4);
 
-  const imgList = images.length > 0 ? images : [image]; // Use images array if provided, otherwise fallback to single image
+  const imgList = images.length > 0 ? images : [image]; 
 
   const animationDefaults = { duration: 0.6, ease: 'expo' };
 
@@ -62,10 +63,11 @@ function MenuItem({ link, text, image, images = [], speed, reversed = false, tex
   }
 
   useEffect(() => {
+    // RECALCULATE REPETITIONS
     const calculateRepetitions = () => {
-      if (!marqueeInnerRef.current) return;
+      if (!scrollRef.current) return;
 
-      const marqueeContent = marqueeInnerRef.current.querySelector('.marquee__part');
+      const marqueeContent = scrollRef.current.querySelector('.marquee__part');
       if (!marqueeContent) return;
 
       const itemWidth = marqueeContent.getBoundingClientRect().width;
@@ -80,87 +82,85 @@ function MenuItem({ link, text, image, images = [], speed, reversed = false, tex
     };
 
     calculateRepetitions();
+    
+    // Add multiple triggers for robust calculation
     window.addEventListener('resize', calculateRepetitions);
+    document.fonts.ready.then(calculateRepetitions);
+    setTimeout(calculateRepetitions, 500); // Fail-safe for slow component mounting
+
     return () => window.removeEventListener('resize', calculateRepetitions);
   }, [text, imgList]); 
 
   useEffect(() => {
     let ctx = gsap.context(() => {
       const setupMarquee = () => {
-        if (!marqueeInnerRef.current) return;
+        if (!scrollRef.current) return;
         
-        const marqueeContent = marqueeInnerRef.current.querySelector('.marquee__part');
+        const marqueeContent = scrollRef.current.querySelector('.marquee__part');
         if (!marqueeContent) return;
 
         const itemWidth = marqueeContent.getBoundingClientRect().width;
         
-        // Retry if width is 0 (images loading)
         if (itemWidth === 0) {
             setTimeout(setupMarquee, 100);
             return;
         }
 
         if (animationRef.current) {
-          animationRef.current.kill();
+          animationRef.current.kill(); // Kill previous animation instance
         }
 
         const width = window.innerWidth;
         const isMobile = width <= 1368;
 
-        // On mobile, force Y visibility
-        if (isMobile) {
-           gsap.set(marqueeInnerRef.current, { y: 0 });
-           gsap.set(marqueeRef.current, { y: 0 });
-        }
+        // Reset any leftover transforms from previous logic if necessary
+        // But since we are targeting scrollRef which is fresh, it should be fine.
         
         const loopCount = imgList.length;
-        const totalLoopWidth = itemWidth * loopCount;
-        
+        const percentChange = (loopCount / repetitions) * 100;
         const dur = speed * loopCount;
 
-        // "reversed" logic is only for Mobile. 
-        // Desktop should behave standard (left-running).
         const effectiveReversed = isMobile && reversed;
-        
-        // Use modifier for seamless looping to prevent "jump" if width calc is slightly off
-        // Actually, precise fromTo is best.
-        
+
+        // Animate the SCROLL CONTAINER (scrollRef), NOT the inner wrapper
+        // Stop the flowing effect as requested
+        /*
         if (effectiveReversed) {
-           animationRef.current = gsap.fromTo(marqueeInnerRef.current, 
-               { x: -totalLoopWidth }, 
-               { x: 0, duration: dur, ease: 'none', repeat: -1 }
+           animationRef.current = gsap.fromTo(scrollRef.current, 
+               { xPercent: -percentChange }, 
+               { xPercent: 0, duration: dur, ease: 'none', repeat: -1 }
            );
         } else {
+           animationRef.current = gsap.fromTo(scrollRef.current, 
+               { xPercent: 0 }, 
+               { xPercent: -percentChange, duration: dur, ease: 'none', repeat: -1 }
+           );
         }
+        */
 
       };
 
       setupMarquee();
-    }, marqueeRef); // Scope to marqueeRef
+      const handleResize = () => setupMarquee();
+      window.addEventListener('resize', handleResize);
+      
+      return () => window.removeEventListener('resize', handleResize);
+    }, marqueeRef); 
 
-    const handleResize = () => {
-        ctx.revert();
-    };
-    
-    // Add window load event to catch late image loads
-    window.addEventListener('load', () => ctx.revert());
-
-    return () => {
-      window.removeEventListener('load', () => ctx.revert());
-      ctx.revert();
-    };
-  }, [text, imgList, repetitions, speed, reversed]); // Run effect when dependencies change
+    return () => ctx.revert();
+  }, [text, imgList, repetitions, speed, reversed]);
 
   const handleMouseEnter = (ev) => {
-    // Disable hover effect on mobile/tablet (screens <= 1368px to cover iPad Pro)
     if (window.innerWidth <= 1368) return;
-
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
+    
     const rect = itemRef.current.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
     const edge = findClosestEdge(x, y, rect.width, rect.height);
 
+    // Target only the curtain (marqueeRef) and the reveal sheet (marqueeInnerRef)
+    // Do NOT touch scrollRef here.
     gsap.timeline({ defaults: animationDefaults })
       .set(marqueeRef.current, { y: edge === 'top' ? '-101%' : '101%' }, 0)
       .set(marqueeInnerRef.current, { y: edge === 'top' ? '101%' : '-101%' }, 0)
@@ -168,10 +168,9 @@ function MenuItem({ link, text, image, images = [], speed, reversed = false, tex
   };
 
   const handleMouseLeave = (ev) => {
-    // Disable hover effect on mobile/tablet (screens <= 1368px to cover iPad Pro)
     if (window.innerWidth <= 1368) return;
-
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
+    
     const rect = itemRef.current.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
@@ -197,15 +196,17 @@ function MenuItem({ link, text, image, images = [], speed, reversed = false, tex
       <div className="marquee" ref={marqueeRef} style={{ backgroundColor: marqueeBgColor }}>
         <div className="marquee__inner-wrap">
           <div className="marquee__inner" ref={marqueeInnerRef} aria-hidden="true">
-            {[...Array(repetitions)].map((_, idx) => {
-              const currentImg = imgList[idx % imgList.length];
-              return (
-                <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
-                  <span>{text}</span>
-                  <div className="marquee__img" style={{ backgroundImage: `url(${currentImg})` }} />
-                </div>
-              );
-            })}
+            <div className="marquee__scroll" ref={scrollRef}>
+              {[...Array(repetitions)].map((_, idx) => {
+                const currentImg = imgList[idx % imgList.length];
+                return (
+                  <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
+                    <span>{text}</span>
+                    <div className="marquee__img" style={{ backgroundImage: `url(${currentImg})` }} />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
