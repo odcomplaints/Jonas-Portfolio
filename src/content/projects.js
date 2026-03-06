@@ -6,6 +6,9 @@ import project4Thumb from '../components/InfinitMenu/projects/4/thumbnail.png';
 import project5Thumb from '../components/InfinitMenu/projects/5/thumbnail.png';
 import project6Thumb from '../components/InfinitMenu/projects/6/thumbnail.png';
 import project7Thumb from '../components/InfinitMenu/projects/7/thumbnail.png';
+import project8Thumb from '../components/InfinitMenu/projects/8/thumbnail.png';
+import project9Thumb from '../components/InfinitMenu/projects/9/thumbnail.png';
+import project10Thumb from '../components/InfinitMenu/projects/10/thumbnail.png';
 
 // Import components if needed
 import Project9 from '../components/InfinitMenu/projects/4/Project9';
@@ -15,12 +18,14 @@ import Project7 from '../components/InfinitMenu/projects/7/Project7';
 
 // Import project thumbnails
 // (Make sure to import your images at the top of src/content/projects.js)
+// Import project thumbnails
+// (Make sure to import your images at the top of src/content/projects.js)
 
 export const projects = [
   {
     "image": "/src/components/InfinitMenu/projects/1/thumbnail.png",
-    "title": "Watchfaces mit p5.js + matter.js",
-    "description": "blabla",
+    "title": "Watchfaces",
+    "description": "blabla  mit p5.js + matter.js",
     "tags": [
       "Code",
       "Physics",
@@ -30,7 +35,7 @@ export const projects = [
   },
   {
     "image": "/src/components/InfinitMenu/projects/2/thumbnail.png",
-    "title": "Mein Eigener Online Shop",
+    "title": "Palazzi",
     "description": "Mein Eigener Online Shop Second hand",
     "tags": [
       "Svelte",
@@ -74,7 +79,7 @@ export const projects = [
   },
   {
     "image": "/src/components/InfinitMenu/projects/6/thumbnail.png",
-    "title": "Mein Eigener Private Messenger Server",
+    "title": "Private Messenger Server",
     "description": "An innovative mobile application for secure communication. End-to-end encryption and zero-knowledge architecture.",
     "tags": [
       "Mobile",
@@ -85,7 +90,7 @@ export const projects = [
   },
   {
     "image": "/src/components/InfinitMenu/projects/7/thumbnail.png",
-    "title": "Projekt Pluto",
+    "title": "Projekt 134340",
     "description": "Projekt 134340: A custom E-commerce solution built from scratch.",
     "tags": [
       "D3.js",
@@ -93,5 +98,38 @@ export const projects = [
       "Data Vis"
     ],
     "details": "Project 134340 (\"My Own Shop\") is a bespoke e-commerce platform designed for high-end customizable products. Unlike standard Shopify templates, this solution offers a completely unique checkout flow and product configurator.\n    \n    The Configurator:\n    Using React and HTML5 Canvas, users can visualize their custom products in 2D and pseudo-3D in real-time. Changes to colors, materials, and sizes are instantly reflected.\n    \n    Backend & Inventory:\n    A Node.js/Express backend manages the complex inventory logic. Since each product is custom, the inventory system tracks raw materials rather than finished goods. A custom algorithm calculates the estimated shipping date based on current fabrication queue depth.\n    \n    Payment Integration:\n    Stripe Connect is integrated for handling payments, including support for split payments and multiple currencies.\n    \n    Analytics:\n    We built a custom dashboard for the shop owner that visualizes sales funnels and user drop-off points using D3.js. This insight allows for continuous optimization of the user experience.\n    \n    The name \"134340\" refers to the asteroid designation of Pluto, symbolizing the exploration of the edge of what's possible in standard web commerce."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/8/thumbnail.png",
+    "title": "Project: My Own Shop",
+    "description": "Component Library",
+    "tags": [
+      "D3.js",
+      "React",
+      "Data Vis"
+    ],
+    "details": "Component Library - A collection of custom-built components for modern web applications."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/9/thumbnail.png",
+    "title": "Component Library",
+    "description": "A cool Library with a lot of Components i build myself",
+    "tags": [
+      "D3.js",
+      "React",
+      "Data Vis"
+    ],
+    "details": "A cool Library with a lot of Components i build myself - Custom components designed for flexibility and performance."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/10/thumbnail.png",
+    "title": "Data ViZ",
+    "description": "Crazy looking bar chart",
+    "tags": [
+      "D3.js",
+      "React",
+      "Data Vis"
+    ],
+    "details": "Crazy looking bar chart - An innovative approach to data visualization with stunning visual effects."
   }
 ];

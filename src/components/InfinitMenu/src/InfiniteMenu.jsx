@@ -741,7 +741,7 @@ class InfiniteGridMenu {
     }
 
     // User specified slots for the 10 projects
-    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 9, 14, 11]; // Projects 0-9 mapped to specific slots
+    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 8, 9, 40]; // Projects 0-9 mapped to specific slots
     activeSlots.forEach((slot, projectIndex) => {
         if (slot < this.DISC_INSTANCE_COUNT) {
             this.slotMapping[slot] = projectIndex; // Map to project 0-9
