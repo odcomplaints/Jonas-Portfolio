@@ -350,12 +350,12 @@ const MagicBento = ({
         
         {/* ROW 1 */}
         {/* Profile Pic: Span 1 col, 2 rows */}
-        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-2">
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-1">
           <img src={profileImage} alt="Profile" className="profile-image" />
         </BentoCard>
 
         {/* Stack Grid (AI & Dev): Span 1 col, 2 rows */}
-        <BentoCard className="col-span-1 row-span-2">
+        <BentoCard className="col-span-1 row-span-1">
            <div className="tech-grid">
              <div className="tech-item">
                 <span>DALL-E 3</span>
@@ -444,7 +444,7 @@ const MagicBento = ({
         {/* ROW 2 */}
 
         {/* About Text (Span 2 cols on left): Span 2 cols, 2 rows */}
-        <BentoCard className="col-span-2 row-span-2" enableParticles={true} style={{ display: 'flex', flexDirection: 'column' }}>
+        <BentoCard className="col-span-2 row-span-3" enableParticles={true} style={{ display: 'flex', flexDirection: 'column' }}>
           <h3 className="bento-title" style={{ flexShrink: 0 }}>Über Mich</h3>
           <div className="scrollable-content">
             <p className="about-text">

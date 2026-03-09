@@ -14,6 +14,7 @@ import Project9 from './components/InfinitMenu/projects/4/Project9';
 import InfiniteMenu from './components/InfinitMenu/src/InfiniteMenu';
 import ProjectDetail from './components/ProjectDetail/ProjectDetail';
 import DebugColors from './components/DebugColors/DebugColors';
+import PhysicsChain from './components/PhysicsChain/PhysicsChain';
 
 import project1Thumb from './components/InfinitMenu/projects/1/thumbnail.png';
 import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
@@ -113,10 +114,12 @@ function App() {
   
   // Light Rays State
   const [showLightRays, setShowLightRays] = useState(false);
+  const [modelBrightMode, setModelBrightMode] = useState(false);
   
   // 3D Model Animation State
   const [carAnimationActive, setCarAnimationActive] = useState(false);
   const workSectionRef = useRef(null);
+  const collaborateSectionRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -159,6 +162,59 @@ function App() {
     };
   }, []);
 
+  // Intersection Observer for collaborate section to trigger light rays
+  useEffect(() => {
+    let lightRaysTimeoutId = null;
+    let modelBrightTimeoutId = null;
+    
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          // Deaktiviere erst
+          setShowLightRays(false);
+          setModelBrightMode(false);
+          
+          // Light Rays nach 1 Sekunde aktivieren (3s fade in → fertig bei 4s)
+          lightRaysTimeoutId = setTimeout(() => {
+            setShowLightRays(true);
+          }, 1000);
+          
+          // Modell Helligkeit nach 3.5 Sekunden aktivieren (kurz vor Ende)
+          modelBrightTimeoutId = setTimeout(() => {
+            setModelBrightMode(true);
+          }, 3500);
+        } else {
+          // Sofort deaktivieren wenn Section verlassen wird
+          if (lightRaysTimeoutId) {
+            clearTimeout(lightRaysTimeoutId);
+          }
+          if (modelBrightTimeoutId) {
+            clearTimeout(modelBrightTimeoutId);
+          }
+          setShowLightRays(false);
+          setModelBrightMode(false);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    
+    if (collaborateSectionRef.current) {
+      observer.observe(collaborateSectionRef.current);
+    }
+    
+    return () => {
+      if (lightRaysTimeoutId) {
+        clearTimeout(lightRaysTimeoutId);
+      }
+      if (modelBrightTimeoutId) {
+        clearTimeout(modelBrightTimeoutId);
+      }
+      if (collaborateSectionRef.current) {
+        observer.unobserve(collaborateSectionRef.current);
+      }
+    };
+  }, []);
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
@@ -187,7 +243,7 @@ function App() {
       );
     }
     return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999 }}>
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999 }}>
         <button 
           onClick={() => {
             setShowDesigns(false);
@@ -213,7 +269,7 @@ function App() {
 
   if (showPhotoVideo) {
     return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
         <button 
           onClick={() => setShowPhotoVideo(false)}
           className="back-button-floating"
@@ -228,7 +284,7 @@ function App() {
 
   if (showAbout) {
     return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: '#000', zIndex: 9999, overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
         <button 
           onClick={() => setShowAbout(false)}
           className="back-button-floating"
@@ -236,7 +292,7 @@ function App() {
         >
           <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
         </button>
-        <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
+        <div style={{ width: '100%', maxWidth: '1440px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
           <h2 className="section-heading">Über Mich</h2>
           <MagicBento />
         </div>
@@ -254,7 +310,7 @@ function App() {
           left: 0,
           width: '100vw',
           height: '100vh',
-          background: '#000',
+          background: 'var(--primary-bg)',
           zIndex: 10000,
           opacity: isPageTransitioning ? 1 : 0,
           pointerEvents: 'none',
@@ -354,9 +410,11 @@ function App() {
         <section className="section" id="overview">
           <div style={{ height: '60vh', width: '100%', position: 'relative' }}>
             <FlowingMenu
-              bgColor="#000000"
-              marqueeBgColor="#000000"
-              marqueeTextColor="#ffffff"
+              textColor={theme === 'dark' ? '#ffffff' : '#000000'}
+              bgColor={theme === 'dark' ? 'var(--primary-bg)' : '#ffffff'}
+              marqueeBgColor={theme === 'dark' ? 'var(--primary-bg)' : '#ffffff'}
+              marqueeTextColor={theme === 'dark' ? '#ffffff' : '#000000'}
+              borderColor={theme === 'dark' ? '#ffffff' : '#000000'}
               items={[
                 { 
                   link: '#design-code', 
@@ -386,23 +444,21 @@ function App() {
 
         <section ref={workSectionRef} className="section" id="work">
             {/* 3D BMW Model - Background */}
-            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}>
               <BMWModel 
                 height="100%" 
                 targetRotationY={bmwRotationY}
                 targetPosition={bmwTargetPos}
                 targetScale={bmwTargetScale}
                 movementSpeed={bmwMovementSpeed}
-                enableCustomColor={!showLightRays}
-                onModelHover={() => setShowLightRays(true)}
-                onModelLeave={() => setShowLightRays(false)}
+                enableCustomColor={!modelBrightMode}
                 // animateZ={carAnimationActive}
               />
             </div>
           
             {/* Light Rays Effect - Only in Work Section, controlled by 'X' key */}
             {showLightRays && (
-              <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 5, mixBlendMode: 'screen', opacity: 0.6 }}>
+              <div className="light-rays-container">
                 <LightRays
                   raysColor="#ffffff"
                   raysSpeed={0}
@@ -419,6 +475,12 @@ function App() {
                 />
               </div>
             )}
+            
+            {/* Physics Chain - Top left corner */}
+            <PhysicsChain onChainPull={(isPulledDown) => {
+              setShowLightRays(!isPulledDown);
+              setModelBrightMode(!isPulledDown);
+            }} />
             
           <div className="content-box" style={{ 
             position: 'relative', 
@@ -437,7 +499,7 @@ function App() {
           }}>
             
 
-            <div className="collaborate-header" style={{ pointerEvents: hideContent ? 'none' : 'auto' }}>
+            <div ref={collaborateSectionRef} className="collaborate-header" style={{ pointerEvents: hideContent ? 'none' : 'auto' }}>
               <h2 className="section-heading">Lass uns zusammenarbeiten</h2>
               <p className="section-text">
                 Du suchst jemanden, der Design-Thinking mit technischer Umsetzung verbindet? Ich blühe in kollaborativen Umgebungen auf und liebe es, komplexe Herausforderungen in elegante Lösungen zu verwandeln. Wenn du denkst, dass ich gut in dein Team passe, lass uns connecten.

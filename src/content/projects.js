@@ -9,6 +9,9 @@ import project7Thumb from '../components/InfinitMenu/projects/7/thumbnail.png';
 import project8Thumb from '../components/InfinitMenu/projects/8/thumbnail.png';
 import project9Thumb from '../components/InfinitMenu/projects/9/thumbnail.png';
 import project10Thumb from '../components/InfinitMenu/projects/10/thumbnail.png';
+import project11Thumb from '../components/InfinitMenu/projects/11/thumbnail.png';
+import project12Thumb from '../components/InfinitMenu/projects/12/thumbnail.png';
+import project13Thumb from '../components/InfinitMenu/projects/13/thumbnail.png';
 
 // Import components if needed
 import Project9 from '../components/InfinitMenu/projects/4/Project9';
@@ -131,5 +134,38 @@ export const projects = [
       "Data Vis"
     ],
     "details": "Crazy looking bar chart - An innovative approach to data visualization with stunning visual effects."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/11/thumbnail.png",
+    "title": "Pi-Hole AD-Block",
+    "description": "Pi-Hole AD-Block System filtert Werbungs anfragen sauber aus dem Heimnetz",
+    "tags": [
+      "Network",
+      "Raspberry Pi",
+      "DNS"
+    ],
+    "details": "Ein leistungsstarkes Pi-Hole AD-Block System, das als DNS-Filter in meinem Heimnetzwerk läuft. Diese Lösung blockiert Werbung und Tracking auf Netzwerkebene für alle verbundenen Geräte, bevor sie überhaupt geladen werden. Implementiert auf einem Raspberry Pi bietet es eine netzwerkweite Lösung ohne zusätzliche Software auf einzelnen Geräten."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/12/thumbnail.png",
+    "title": "Raspberry Pi Heim Server",
+    "description": "Localer Tunnel zugriff auf Heimserver über Raspberry Pi",
+    "tags": [
+      "Server",
+      "Raspberry Pi",
+      "Tunneling"
+    ],
+    "details": "Ein dedizierter Raspberry Pi Heim Server mit sicherem Remote-Zugang durch Tunneling-Technologie. Dieser Server ermöglicht den Zugriff auf lokale Dienste von überall auf der Welt, während die Daten sicher im eigenen Netzwerk bleiben. Perfekt für Self-Hosting von Anwendungen und Dateien."
+  },
+  {
+    "image": "/src/components/InfinitMenu/projects/13/thumbnail.png",
+    "title": "Dentist Website",
+    "description": "Professionelle Website für eine Zahnarztpraxis mit Terminbuchungssystem",
+    "tags": [
+      "Web Design",
+      "React",
+      "Business"
+    ],
+    "details": "Eine moderne, benutzerfreundliche Website für eine Zahnarztpraxis. Die Seite bietet umfassende Informationen über die Praxis, das Team und die angebotenen Leistungen. Ein integriertes Terminbuchungssystem ermöglicht es Patienten, bequem online Termine zu vereinbaren."
   }
 ];

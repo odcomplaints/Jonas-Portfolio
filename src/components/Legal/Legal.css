@@ -132,13 +132,13 @@
 }
 
 .legal-overlay::-webkit-scrollbar-track {
-  background: #050505;
+  background: var(--primary-bg);
 }
 
 .legal-overlay::-webkit-scrollbar-thumb {
   background: #333;
   border-radius: 4px;
-  border: 2px solid #050505;
+  border: 2px solid var(--primary-bg);
 }
 
 .legal-overlay::-webkit-scrollbar-thumb:hover {

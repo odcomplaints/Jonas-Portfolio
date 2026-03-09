@@ -6,9 +6,9 @@ function FlowingMenu({
   items = [],
   speed = 15,
   textColor = '#fff',
-  bgColor = '#060010',
+  bgColor = '#0d1b2a',
   marqueeBgColor = '#fff',
-  marqueeTextColor = '#060010',
+  marqueeTextColor = '#0d1b2a',
   borderColor = '#fff'
 }) {
   return (

@@ -741,7 +741,7 @@ class InfiniteGridMenu {
     }
 
     // User specified slots for the 10 projects
-    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 8, 9, 40]; // Projects 0-9 mapped to specific slots
+    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 8, 20, 40]; // Projects 0-9 mapped to specific slots
     activeSlots.forEach((slot, projectIndex) => {
         if (slot < this.DISC_INSTANCE_COUNT) {
             this.slotMapping[slot] = projectIndex; // Map to project 0-9
@@ -1074,16 +1074,6 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
   const [isMoving, setIsMoving] = useState(false);
   const [debugMode, setDebugMode] = useState(false);
   const debugOverlayRef = useRef(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'n' || e.key === 'N') {
-        setDebugMode(prev => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
