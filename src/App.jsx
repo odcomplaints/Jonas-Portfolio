@@ -14,7 +14,6 @@ import Project9 from './components/InfinitMenu/projects/4/Project9';
 import InfiniteMenu from './components/InfinitMenu/src/InfiniteMenu';
 import ProjectDetail from './components/ProjectDetail/ProjectDetail';
 import DebugColors from './components/DebugColors/DebugColors';
-import PhysicsChain from './components/PhysicsChain/PhysicsChain';
 
 import project1Thumb from './components/InfinitMenu/projects/1/thumbnail.png';
 import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
@@ -248,6 +247,13 @@ function App() {
           onClick={() => {
             setShowDesigns(false);
             setSelectedProject(null);
+            requestAnimationFrame(() => {
+              const overviewSection = document.getElementById('overview');
+              if (overviewSection) {
+                const offsetTop = overviewSection.offsetTop;
+                window.scrollTo({ top: offsetTop, behavior: 'auto' });
+              }
+            });
           }}
           className="back-button-floating"
           style={{ position: 'absolute' }} // Keep absolute for designs view
@@ -271,7 +277,16 @@ function App() {
     return (
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
         <button 
-          onClick={() => setShowPhotoVideo(false)}
+          onClick={() => {
+            setShowPhotoVideo(false);
+            requestAnimationFrame(() => {
+              const overviewSection = document.getElementById('overview');
+              if (overviewSection) {
+                const offsetTop = overviewSection.offsetTop;
+                window.scrollTo({ top: offsetTop, behavior: 'auto' });
+              }
+            });
+          }}
           className="back-button-floating"
           style={{ position: 'fixed' }} // Fix for scrollable content
         >
@@ -286,7 +301,16 @@ function App() {
     return (
       <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
         <button 
-          onClick={() => setShowAbout(false)}
+          onClick={() => {
+            setShowAbout(false);
+            requestAnimationFrame(() => {
+              const overviewSection = document.getElementById('overview');
+              if (overviewSection) {
+                const offsetTop = overviewSection.offsetTop;
+                window.scrollTo({ top: offsetTop, behavior: 'auto' });
+              }
+            });
+          }}
           className="back-button-floating"
           style={{ position: 'fixed' }} // Fix for scrollable content
         >
@@ -476,12 +500,7 @@ function App() {
               </div>
             )}
             
-            {/* Physics Chain - Top left corner */}
-            <PhysicsChain onChainPull={(isPulledDown) => {
-              setShowLightRays(!isPulledDown);
-              setModelBrightMode(!isPulledDown);
-            }} />
-            
+
           <div className="content-box" style={{ 
             position: 'relative', 
             background: 'transparent', 

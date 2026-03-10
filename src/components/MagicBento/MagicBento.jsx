@@ -2,6 +2,7 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
 import './MagicBento.css';
 import profileImg from '../photography/profilbild.jpg';
+import Model3DViewer, { DebugPanel, models, defaultSettings } from './Model3DViewer';
 
 const DEFAULT_PARTICLE_COUNT = 8;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
@@ -331,11 +332,65 @@ const MagicBento = ({
   glowColor = DEFAULT_GLOW_COLOR,
 }) => {
   const gridRef = useRef(null);
+  const [currentStackIndex, setCurrentStackIndex] = useState(0);
+  const [currentModelIndex, setCurrentModelIndex] = useState(0);
+  const [modelSettings, setModelSettings] = useState(defaultSettings);
+
+  // Tech stacks that will rotate automatically
+  const techStacks = [
+    [
+      { title: "DALL-E 3", subtitle: "KI-Bilder" },
+      { title: "GPT Image", subtitle: "KI-Slider" },
+      { title: "Flux 2", subtitle: "KI-Bilder" },
+      { title: "Claude 4.5", subtitle: "KI-Assistant" }
+    ],
+    [
+      { title: "React", subtitle: "Framework" },
+      { title: "Three.js", subtitle: "3D Graphics" },
+      { title: "GSAP", subtitle: "Animation" },
+      { title: "Vite", subtitle: "Build Tool" }
+    ],
+    [
+      { title: "Blender", subtitle: "3D Modeling" },
+      { title: "Photoshop", subtitle: "Design" },
+      { title: "Premiere Pro", subtitle: "Video Edit" },
+      { title: "After Effects", subtitle: "Motion" }
+    ],
+    [
+      { title: "Node.js", subtitle: "Backend" },
+      { title: "Express", subtitle: "Server" },
+      { title: "MongoDB", subtitle: "Database" },
+      { title: "Firebase", subtitle: "Cloud" }
+    ],
+    [
+      { title: "Git", subtitle: "Version Control" },
+      { title: "VS Code", subtitle: "IDE" },
+      { title: "Figma", subtitle: "UI Design" },
+      { title: "Docker", subtitle: "Container" }
+    ]
+  ];
+
+  // Auto-rotate stacks every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentStackIndex((prev) => (prev + 1) % techStacks.length);
+    }, 3000);
+    
+    return () => clearInterval(interval);
+  }, [techStacks.length]);
+
+  // Auto-rotate 3D models every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentModelIndex((prev) => (prev + 1) % models.length);
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // Images replicating the look from fxma.design
   // Using high quality placeholders that match the vibe
   const profileImage = profileImg; 
-  const carRender = "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"; 
 
   return (
     <>
@@ -346,42 +401,34 @@ const MagicBento = ({
         glowColor={glowColor} 
       />
 
-      <div className="card-grid bento-section" ref={gridRef}>
+      <div style={{ display: 'flex', gap: '2rem', position: 'relative', alignItems: 'flex-start' }}>
+        <div className="card-grid bento-section" ref={gridRef}>
         
         {/* ROW 1 */}
         {/* Profile Pic: Span 1 col, 2 rows */}
-        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-1">
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-2">
           <img src={profileImage} alt="Profile" className="profile-image" />
         </BentoCard>
 
         {/* Stack Grid (AI & Dev): Span 1 col, 2 rows */}
-        <BentoCard className="col-span-1 row-span-1">
+        <BentoCard className="col-span-1 row-span-2">
            <div className="tech-grid">
-             <div className="tech-item">
-                <span>DALL-E 3</span>
-                <span>KI-Bilder</span>
-             </div>
-             <div className="tech-item">
-                <span>GPT Image</span>
-                <span>KI-Slider</span>
-             </div>
-             <div className="tech-item">
-                <span>Flux 2</span>
-                <span>KI-Bilder</span>
-             </div>
-             <div className="tech-item">
-                <span>Claude 4.5</span>
-                <span>KI-Assistant</span>
-             </div>
+             {techStacks[currentStackIndex].map((tech, index) => (
+               <div key={index} className="tech-item">
+                 <span>{tech.title}</span>
+                 <span>{tech.subtitle}</span>
+               </div>
+             ))}
            </div>
            
            {/* Pagination Dots */}
            <div className="pagination-dots">
-             <div className="dot"></div>
-             <div className="dot active"></div>
-             <div className="dot"></div>
-             <div className="dot"></div>
-             <div className="dot"></div>
+             {techStacks.map((_, index) => (
+               <div 
+                 key={index} 
+                 className={`dot ${index === currentStackIndex ? 'active' : ''}`}
+               ></div>
+             ))}
            </div>
         </BentoCard>
 
@@ -390,6 +437,14 @@ const MagicBento = ({
           <h3 className="bento-title">Mein Werdegang</h3>
           <div className="timeline">
             
+            <div className="timeline-item">
+              <div className="timeline-dot"></div>
+              <div className="timeline-year">03/2025 - Aktuell</div>
+              <div className="timeline-title">Student Interaktionsgestaltung</div>
+              <div className="timeline-subtitle">Hochschule Für Gestaltung</div>
+              <div className="timeline-desc">Studium</div>
+            </div>
+
             <div className="timeline-item">
               <div className="timeline-dot"></div>
               <div className="timeline-year">01.09.2023 - 25.09.2024</div>
@@ -467,8 +522,8 @@ const MagicBento = ({
           </div>
         </BentoCard>
 
-        {/* Tools (Small - Col 3): Span 1 col, 1 row */}
-         <BentoCard className="col-span-1 row-span-1">
+        {/* Tools (Small - Col 3): Span 1 col, 2 rows */}
+         <BentoCard className="col-span-1 row-span-2">
             <div className="tech-grid" style={{ gridTemplateColumns: '1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: '0.5rem', height: '100%', marginBottom: 0 }}>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
                  <span style={{ fontSize: '0.8rem' }}>Figma</span>
@@ -489,11 +544,23 @@ const MagicBento = ({
             </div>
          </BentoCard>
 
-        {/* Car Image (Small - Col 4) */}
-        <BentoCard style={{ padding: 0 }} className="col-span-1 row-span-1">
-           <img src={carRender} alt="Car Render" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        {/* 3D Models Viewer (Medium - Col 4) */}
+        <BentoCard style={{ padding: 0 }} className="col-span-1 row-span-2">
+           <Model3DViewer 
+             modelSettings={modelSettings}
+             currentModelIndex={currentModelIndex}
+           />
         </BentoCard>
 
+      </div>
+      
+      {/* Debug Panel - Outside grid, positioned to the right */}
+      <DebugPanel 
+        settings={modelSettings} 
+        onSettingsChange={setModelSettings}
+        currentModelIndex={currentModelIndex}
+      />
+      
       </div>
     </>
   );
