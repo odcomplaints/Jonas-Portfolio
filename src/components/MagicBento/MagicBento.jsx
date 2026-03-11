@@ -2,7 +2,7 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
 import './MagicBento.css';
 import profileImg from '../photography/profilbild.jpg';
-import Model3DViewer, { DebugPanel, models, defaultSettings } from './Model3DViewer';
+import Model3DViewer, { models, defaultSettings } from './Model3DViewer';
 
 const DEFAULT_PARTICLE_COUNT = 8;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
@@ -332,9 +332,11 @@ const MagicBento = ({
   glowColor = DEFAULT_GLOW_COLOR,
 }) => {
   const gridRef = useRef(null);
+  const sectionRef = useRef(null);
   const [currentStackIndex, setCurrentStackIndex] = useState(0);
   const [currentModelIndex, setCurrentModelIndex] = useState(0);
   const [modelSettings, setModelSettings] = useState(defaultSettings);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   // Tech stacks that will rotate automatically
   const techStacks = [
@@ -388,12 +390,36 @@ const MagicBento = ({
     return () => clearInterval(interval);
   }, []);
 
+  // Track mouse position across entire section
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (sectionRef.current) {
+        const rect = sectionRef.current.getBoundingClientRect();
+        // Normalize mouse position to -1 to 1 range
+        const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        setMousePosition({ x, y });
+      }
+    };
+
+    const section = sectionRef.current;
+    if (section) {
+      section.addEventListener('mousemove', handleMouseMove);
+    }
+
+    return () => {
+      if (section) {
+        section.removeEventListener('mousemove', handleMouseMove);
+      }
+    };
+  }, []);
+
   // Images replicating the look from fxma.design
   // Using high quality placeholders that match the vibe
   const profileImage = profileImg; 
 
   return (
-    <>
+    <section ref={sectionRef}>
       <GlobalSpotlight 
         gridRef={gridRef} 
         disableAnimations={disableAnimations} 
@@ -401,8 +427,7 @@ const MagicBento = ({
         glowColor={glowColor} 
       />
 
-      <div style={{ display: 'flex', gap: '2rem', position: 'relative', alignItems: 'flex-start' }}>
-        <div className="card-grid bento-section" ref={gridRef}>
+      <div className="card-grid bento-section" ref={gridRef}>
         
         {/* ROW 1 */}
         {/* Profile Pic: Span 1 col, 2 rows */}
@@ -503,7 +528,7 @@ const MagicBento = ({
           <h3 className="bento-title" style={{ flexShrink: 0 }}>Über Mich</h3>
           <div className="scrollable-content">
             <p className="about-text">
-              Ich bin ein Designer, der an der Schnittstelle von Design und Technologie arbeitet. Meine Leidenschaft liegt im Zusammenspiel von UI/UX und der Programmierung verschiedener Systeme — von Webdesign über Datenvisualisierungen bis hin zu User-Research-Interaktionen. Innovation und das Schritt halten mit neuen Technologien sind für mich essentiell, um zeitgemäße Interaktionskonzepte zu entwickeln.
+              Designer an der Schnittstelle von Design und Technologie. Meine Leidenschaft liegt im Zusammenspiel von UI/UX und Programmierung — von Webdesign über Datenvisualisierungen bis hin zu User-Research. Innovation und neue Technologien sind für mich essentiell.
             </p>
             
             <div style={{ marginTop: '1.5rem' }}>
@@ -522,24 +547,24 @@ const MagicBento = ({
           </div>
         </BentoCard>
 
-        {/* Tools (Small - Col 3): Span 1 col, 2 rows */}
+        {/* Hobbies (Small - Col 3): Span 1 col, 2 rows */}
          <BentoCard className="col-span-1 row-span-2">
             <div className="tech-grid" style={{ gridTemplateColumns: '1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: '0.5rem', height: '100%', marginBottom: 0 }}>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
-                 <span style={{ fontSize: '0.8rem' }}>Figma</span>
-                 <span style={{ fontSize: '0.6rem' }}>Design</span>
+                 <span style={{ fontSize: '0.8rem' }}>Coding</span>
+                 <span style={{ fontSize: '0.6rem' }}>💻</span>
                </div>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
-                 <span style={{ fontSize: '0.8rem' }}>Miro</span>
-                 <span style={{ fontSize: '0.6rem' }}>Design</span>
+                 <span style={{ fontSize: '0.8rem' }}>Tätowieren</span>
+                 <span style={{ fontSize: '0.6rem' }}>✒️</span>
                </div>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
-                 <span style={{ fontSize: '0.8rem' }}>FigJam</span>
-                 <span style={{ fontSize: '0.6rem' }}>Design</span>
+                 <span style={{ fontSize: '0.8rem' }}>Fotografie</span>
+                 <span style={{ fontSize: '0.6rem' }}>📸</span>
                </div>
                <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
-                 <span style={{ fontSize: '0.8rem' }}>VS Code</span>
-                 <span style={{ fontSize: '0.6rem' }}>Dev</span>
+                 <span style={{ fontSize: '0.8rem' }}>Calisthenics</span>
+                 <span style={{ fontSize: '0.6rem' }}>💪</span>
                </div>
             </div>
          </BentoCard>
@@ -549,20 +574,12 @@ const MagicBento = ({
            <Model3DViewer 
              modelSettings={modelSettings}
              currentModelIndex={currentModelIndex}
+             mousePosition={mousePosition}
            />
         </BentoCard>
 
       </div>
-      
-      {/* Debug Panel - Outside grid, positioned to the right */}
-      <DebugPanel 
-        settings={modelSettings} 
-        onSettingsChange={setModelSettings}
-        currentModelIndex={currentModelIndex}
-      />
-      
-      </div>
-    </>
+    </section>
   );
 };
 

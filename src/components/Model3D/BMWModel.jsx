@@ -28,7 +28,9 @@ function Model({
   position, 
   rotation, 
   scale, 
+  targetRotationX,
   targetRotationY, 
+  targetRotationZ,
   targetPosition, 
   targetScale, 
   enableCustomColor = true, 
@@ -59,7 +61,9 @@ function Model({
   const doorOpenSpeed = 0.6;
 
   // Ref to track current Y rotation for smooth animation
+  const currentRotationX = useRef(rotation[0]);
   const currentRotationY = useRef(rotation[1]);
+  const currentRotationZ = useRef(rotation[2]);
   // Ref to track current Position for smooth animation
   const currentPosition = useRef(new THREE.Vector3(position[0], position[1], position[2]));
   // Ref to track current Scale
@@ -67,10 +71,10 @@ function Model({
   
   // Update ref when prop changes (if not targeting specific animation)
   useEffect(() => {
-     if (targetRotationY === undefined) {
-         currentRotationY.current = rotation[1];
-     }
-  }, [rotation, targetRotationY]);
+     if (targetRotationX === undefined) currentRotationX.current = rotation[0];
+     if (targetRotationY === undefined) currentRotationY.current = rotation[1];
+     if (targetRotationZ === undefined) currentRotationZ.current = rotation[2];
+  }, [rotation, targetRotationX, targetRotationY, targetRotationZ]);
 
   useEffect(() => {
     if (targetPosition === undefined) {
@@ -165,13 +169,15 @@ function Model({
 
     if (!modelReady) return;
     
-    // Smoothly animate rotation Y
-    // If targetRotationY is provided (from props via Stepper), use it. 
-    // Otherwise use the manual rotation from props
+    // Smoothly animate rotations for all axes
+    const targetX = targetRotationX !== undefined ? targetRotationX : rotation[0];
     const targetY = targetRotationY !== undefined ? targetRotationY : rotation[1];
+    const targetZ = targetRotationZ !== undefined ? targetRotationZ : rotation[2];
     
     // Smooth damping (adjust factor 2.0 for speed)
+    currentRotationX.current = THREE.MathUtils.damp(currentRotationX.current, targetX, 2, delta);
     currentRotationY.current = THREE.MathUtils.damp(currentRotationY.current, targetY, 2, delta);
+    currentRotationZ.current = THREE.MathUtils.damp(currentRotationZ.current, targetZ, 2, delta);
 
     if (groupRef.current) {
         // Determine target pos
@@ -192,9 +198,9 @@ function Model({
         currentPosition.current.lerp(targetPos, delta * movementSpeed);
 
         groupRef.current.position.copy(currentPosition.current);
-        groupRef.current.rotation.x = rotation[0];
-        groupRef.current.rotation.y = currentRotationY.current; // Apply animated Y
-        groupRef.current.rotation.z = rotation[2];
+        groupRef.current.rotation.x = currentRotationX.current;
+        groupRef.current.rotation.y = currentRotationY.current;
+        groupRef.current.rotation.z = currentRotationZ.current;
         
         // Apply uniform scale with smoothing
         const targetS = targetScale !== undefined ? targetScale : scale;
@@ -253,7 +259,9 @@ export default function BMWModel({
   height = '500px', 
   debugY = 0.8, 
   debugZ = 0, 
+  targetRotationX,
   targetRotationY, 
+  targetRotationZ,
   targetPosition, 
   targetScale, 
   enableCustomColor = true, 
@@ -460,7 +468,9 @@ export default function BMWModel({
             position={modelPos}
             rotation={modelRot}
             scale={modelScale}
+            targetRotationX={targetRotationX}
             targetRotationY={targetRotationY}
+            targetRotationZ={targetRotationZ}
             targetPosition={targetPosition}
             targetScale={targetScale}
             movementSpeed={movementSpeed}

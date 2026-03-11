@@ -7,6 +7,7 @@ import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
 import BMWModel from './components/Model3D/BMWModel';
+import BMWDebugPanel from './components/Model3D/BMWDebugPanel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
 import AdminPanel from './components/Admin/AdminPanel';
@@ -103,7 +104,9 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   
   const [hyperspeedOptions, setHyperspeedOptions] = useState(hyperspeedPresets.one);
+  const [bmwRotationX, setBmwRotationX] = useState(0);
   const [bmwRotationY, setBmwRotationY] = useState(1.47);
+  const [bmwRotationZ, setBmwRotationZ] = useState(0);
   const [bmwTargetPos, setBmwTargetPos] = useState(undefined); // undefined means use debug/default position
   const [bmwTargetScale, setBmwTargetScale] = useState(undefined);
   const [bmwMovementSpeed, setBmwMovementSpeed] = useState(4);
@@ -471,7 +474,9 @@ function App() {
             <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}>
               <BMWModel 
                 height="100%" 
+                targetRotationX={bmwRotationX}
                 targetRotationY={bmwRotationY}
+                targetRotationZ={bmwRotationZ}
                 targetPosition={bmwTargetPos}
                 targetScale={bmwTargetScale}
                 movementSpeed={bmwMovementSpeed}
@@ -531,10 +536,8 @@ function App() {
               onStepChange={(step) => {
                 // Determine if we are moving forward or backward
                 if (step === 4) {
-                   // Perfect frontal view: Face camera at 45deg (0.785 rad). 
-                   // Adding 2*PI (6.28) to 0.785 gives ~7.068.
-                   // This ensures a short ~90deg LEFT turn from the previous 5.47 rad, instead of a long RIGHT turn.
-                   setBmwRotationY(7.06858); 
+                   // 1.76 + 2*PI (6.28) = ~8.04 ensures LEFT rotation from 5.47
+                   setBmwRotationY(8.04); 
                    setBmwTargetPos([0, null, 0]); // Use null for Y to keep responsive height
                    setBmwTargetScale(undefined);
                 } else if (step === 3) {
@@ -555,11 +558,9 @@ function App() {
                 }
               }}
               onFinalStepCompleted={() => {
-                // Determine if we are moving forward or backward
-                // Move directly into the camera (position [6, 2, 6]) and beyond
-                // Adjusted Speed: 2.0 (was 0.8) for snappier exit
+                // Move straight out of frame (to the right) instead of towards camera
                 setBmwMovementSpeed(2.0);
-                setBmwTargetPos([12, null, 12]);
+                setBmwTargetPos([20, null, 0]); // Move far to the right, keep Z at 0
                 setBmwTargetScale(undefined); // Let natural perspective handle size
                 setHideContent(true); // Fade out content
                 
@@ -633,7 +634,19 @@ function App() {
               </Step>
             </Stepper>
             </div>
+
           </div>
+
+          {/* BMW Debug Panel - Outside content-box for pointer events */}
+          <BMWDebugPanel 
+            rotation={{ x: bmwRotationX, y: bmwRotationY, z: bmwRotationZ }}
+            onRotationChange={(newRotation) => {
+              setBmwRotationX(newRotation.x);
+              setBmwRotationY(newRotation.y);
+              setBmwRotationZ(newRotation.z);
+            }}
+          />
+
         </section>
       </main>
       
