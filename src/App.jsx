@@ -7,7 +7,6 @@ import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
 import Stepper, { Step } from './components/Stepper/Stepper';
 import BMWModel from './components/Model3D/BMWModel';
-import BMWDebugPanel from './components/Model3D/BMWDebugPanel';
 import Impressum from './components/Legal/Impressum';
 import Datenschutz from './components/Legal/Datenschutz';
 import AdminPanel from './components/Admin/AdminPanel';
@@ -176,15 +175,15 @@ function App() {
           setShowLightRays(false);
           setModelBrightMode(false);
           
-          // Light Rays nach 1 Sekunde aktivieren (3s fade in → fertig bei 4s)
+          // Light Rays nach 1 Sekunde aktivieren (1.5s fade in → fertig bei 2.5s)
           lightRaysTimeoutId = setTimeout(() => {
             setShowLightRays(true);
           }, 1000);
           
-          // Modell Helligkeit nach 3.5 Sekunden aktivieren (kurz vor Ende)
+          // Modell Helligkeit zeitgleich aktivieren für synchronen Effekt
           modelBrightTimeoutId = setTimeout(() => {
             setModelBrightMode(true);
-          }, 3500);
+          }, 1000);
         } else {
           // Sofort deaktivieren wenn Section verlassen wird
           if (lightRaysTimeoutId) {
@@ -278,7 +277,7 @@ function App() {
 
   if (showPhotoVideo) {
     return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto', scrollSnapType: 'y mandatory', display: 'flex', flexDirection: 'column' }}>
         <button 
           onClick={() => {
             setShowPhotoVideo(false);
@@ -636,16 +635,6 @@ function App() {
             </div>
 
           </div>
-
-          {/* BMW Debug Panel - Outside content-box for pointer events */}
-          <BMWDebugPanel 
-            rotation={{ x: bmwRotationX, y: bmwRotationY, z: bmwRotationZ }}
-            onRotationChange={(newRotation) => {
-              setBmwRotationX(newRotation.x);
-              setBmwRotationY(newRotation.y);
-              setBmwRotationZ(newRotation.z);
-            }}
-          />
 
         </section>
       </main>

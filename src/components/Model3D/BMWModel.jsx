@@ -58,7 +58,7 @@ function Model({
   const envMapIntensity = 3.0;
   const globalBrightness = 0.1;
   const wireframeMode = false;
-  const doorOpenSpeed = 0.6;
+  const doorOpenSpeed = 0.85;
 
   // Ref to track current Y rotation for smooth animation
   const currentRotationX = useRef(rotation[0]);
@@ -485,7 +485,7 @@ export default function BMWModel({
         <OrbitControls 
           enableZoom={false} // Disabled zoom to prevent scroll interference
           enablePan={false}  // Disabled pan for better UX
-          enableRotate={true}
+          enableRotate={false} // Disabled rotation to prevent mouse interaction
           minDistance={1}   // Allow closer zoom
           maxDistance={20}
           autoRotate={false}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+wimport { useState } from 'react';
 
 export default function BMWDebugPanel({ rotation, onRotationChange }) {
   const [isOpen, setIsOpen] = useState(false);

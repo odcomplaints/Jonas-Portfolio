@@ -355,8 +355,8 @@ const MagicBento = ({
     [
       { title: "Blender", subtitle: "3D Modeling" },
       { title: "Photoshop", subtitle: "Design" },
-      { title: "Premiere Pro", subtitle: "Video Edit" },
-      { title: "After Effects", subtitle: "Motion" }
+      { title: "Premiere", subtitle: "Video Edit" },
+      { title: "Adobe AE", subtitle: "Motion" }
     ],
     [
       { title: "Node.js", subtitle: "Backend" },
@@ -549,22 +549,23 @@ const MagicBento = ({
 
         {/* Hobbies (Small - Col 3): Span 1 col, 2 rows */}
          <BentoCard className="col-span-1 row-span-2">
+            <h3 className="bento-title">Meine Hobbys</h3>
             <div className="tech-grid" style={{ gridTemplateColumns: '1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: '0.5rem', height: '100%', marginBottom: 0 }}>
-               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'flex-start', padding: '0.5rem 0 0.5rem 1rem', alignItems: 'center', overflow: 'visible' }}>
                  <span style={{ fontSize: '0.8rem' }}>Coding</span>
-                 <span style={{ fontSize: '0.6rem' }}>💻</span>
+                 <span style={{ fontSize: '1.2rem', marginLeft: 'auto', transform: 'translateX(6rem)' }}>💻</span>
                </div>
-               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'flex-start', padding: '0.5rem 0 0.5rem 1rem', alignItems: 'center', overflow: 'visible' }}>
                  <span style={{ fontSize: '0.8rem' }}>Tätowieren</span>
-                 <span style={{ fontSize: '0.6rem' }}>✒️</span>
+                 <span style={{ fontSize: '1.2rem', marginLeft: 'auto', transform: 'translateX(6rem)' }}>✒️</span>
                </div>
-               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'flex-start', padding: '0.5rem 0 0.5rem 1rem', alignItems: 'center', overflow: 'visible' }}>
                  <span style={{ fontSize: '0.8rem' }}>Fotografie</span>
-                 <span style={{ fontSize: '0.6rem' }}>📸</span>
+                 <span style={{ fontSize: '1.2rem', marginLeft: 'auto', transform: 'translateX(6rem)' }}>📸</span>
                </div>
-               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '0.5rem 1rem', alignItems: 'center' }}>
+               <div className="tech-item" style={{ flexDirection: 'row', justifyContent: 'flex-start', padding: '0.5rem 0 0.5rem 1rem', alignItems: 'center', overflow: 'visible' }}>
                  <span style={{ fontSize: '0.8rem' }}>Calisthenics</span>
-                 <span style={{ fontSize: '0.6rem' }}>💪</span>
+                 <span style={{ fontSize: '1.2rem', marginLeft: 'auto', transform: 'translateX(6rem)' }}>💪</span>
                </div>
             </div>
          </BentoCard>
