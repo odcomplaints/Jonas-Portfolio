@@ -234,98 +234,6 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  if (showDesigns) {
-    if (selectedProject) {
-      return (
-        <ProjectDetail 
-          project={selectedProject} 
-          onBack={() => setSelectedProject(null)} 
-        />
-      );
-    }
-    return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999 }}>
-        <button 
-          onClick={() => {
-            setShowDesigns(false);
-            setSelectedProject(null);
-            requestAnimationFrame(() => {
-              const overviewSection = document.getElementById('overview');
-              if (overviewSection) {
-                const offsetTop = overviewSection.offsetTop;
-                window.scrollTo({ top: offsetTop, behavior: 'auto' });
-              }
-            });
-          }}
-          className="back-button-floating"
-          style={{ position: 'absolute' }} // Keep absolute for designs view
-        >
-          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
-        </button>
-        <div style={{ height: '100vh', width: '100vw' }}>
-          <InfiniteMenu 
-            items={designItems} 
-            onItemClick={(item) => {
-              if (item.title === 'Demnächst') return;
-              setSelectedProject(item);
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  if (showPhotoVideo) {
-    return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto', scrollSnapType: 'y mandatory', display: 'flex', flexDirection: 'column' }}>
-        <button 
-          onClick={() => {
-            setShowPhotoVideo(false);
-            requestAnimationFrame(() => {
-              const overviewSection = document.getElementById('overview');
-              if (overviewSection) {
-                const offsetTop = overviewSection.offsetTop;
-                window.scrollTo({ top: offsetTop, behavior: 'auto' });
-              }
-            });
-          }}
-          className="back-button-floating"
-          style={{ position: 'fixed' }} // Fix for scrollable content
-        >
-          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
-        </button>
-        <PhotoVideo />
-      </div>
-    );
-  }
-
-  if (showAbout) {
-    return (
-      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
-        <button 
-          onClick={() => {
-            setShowAbout(false);
-            requestAnimationFrame(() => {
-              const overviewSection = document.getElementById('overview');
-              if (overviewSection) {
-                const offsetTop = overviewSection.offsetTop;
-                window.scrollTo({ top: offsetTop, behavior: 'auto' });
-              }
-            });
-          }}
-          className="back-button-floating"
-          style={{ position: 'fixed' }} // Fix for scrollable content
-        >
-          <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
-        </button>
-        <div style={{ width: '100%', maxWidth: '1440px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
-          <h2 className="section-heading">Über Mich</h2>
-          <MagicBento />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <main ref={scrollContainerRef} className="scroll-container">
@@ -447,21 +355,40 @@ function App() {
                   text: 'Design & Code', 
                   image: project1Thumb, 
                   images: [project1Thumb, project2Thumb, project3Thumb, project4Thumb],
-                  onClick: () => setShowDesigns(true) 
+                  onClick: () => {
+                    // Haupt-Layout sofort auf #overview positionieren (unsichtbar im Hintergrund)
+                    const el = document.getElementById('overview');
+                    if (scrollContainerRef.current && el) {
+                      scrollContainerRef.current.scrollTo({ top: el.offsetTop, behavior: 'instant' });
+                    }
+                    setShowDesigns(true);
+                  }
                 },
                 { 
                   link: '#foto-video', 
                   text: 'Foto & Video', 
                   image: photoVideoImg, 
                   images: [photoVideoImg, photoVideoImg2, photoVideoImg3, photoVideoImg4],
-                  onClick: () => setShowPhotoVideo(true) 
+                  onClick: () => {
+                    const el = document.getElementById('overview');
+                    if (scrollContainerRef.current && el) {
+                      scrollContainerRef.current.scrollTo({ top: el.offsetTop, behavior: 'instant' });
+                    }
+                    setShowPhotoVideo(true);
+                  }
                 },
                 { 
                   link: '#about', 
                   text: 'Über Mich', 
                   image: profileImg, 
-                  images: [profileImg, profileImg, profileImg, profileImg], // Using same image for now as requested "4 different" might not be possible for profile, but structure is there. user can change later.
-                  onClick: () => setShowAbout(true)
+                  images: [profileImg, profileImg, profileImg, profileImg],
+                  onClick: () => {
+                    const el = document.getElementById('overview');
+                    if (scrollContainerRef.current && el) {
+                      scrollContainerRef.current.scrollTo({ top: el.offsetTop, behavior: 'instant' });
+                    }
+                    setShowAbout(true);
+                  }
                 }
               ]}
             />
@@ -642,6 +569,72 @@ function App() {
       {showImpressum && <Impressum onClose={() => setShowImpressum(false)} />}
       {showDatenschutz && <Datenschutz onClose={() => setShowDatenschutz(false)} />}
       {showAdmin && <AdminPanel projects={projects} onClose={() => setShowAdmin(false)} />}
+
+      {/* ── OVERLAYS (immer über dem Haupt-Layout, kein Unmount des Haupt-Layouts) ── */}
+
+      {/* ProjectDetail – liegt über dem Design-Overlay */}
+      {showDesigns && selectedProject && (
+        <ProjectDetail
+          project={selectedProject}
+          onBack={() => setSelectedProject(null)}
+        />
+      )}
+
+      {/* Design & Code */}
+      {showDesigns && !selectedProject && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999 }}>
+          <button
+            onClick={() => {
+              setShowDesigns(false);
+              setSelectedProject(null);
+            }}
+            className="back-button-floating"
+            style={{ position: 'absolute' }}
+          >
+            <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+          </button>
+          <div style={{ height: '100vh', width: '100vw' }}>
+            <InfiniteMenu
+              items={designItems}
+              onItemClick={(item) => {
+                if (item.title === 'Demnächst') return;
+                setSelectedProject(item);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Foto & Video */}
+      {showPhotoVideo && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto', scrollSnapType: 'y mandatory', display: 'flex', flexDirection: 'column' }}>
+          <button
+            onClick={() => setShowPhotoVideo(false)}
+            className="back-button-floating"
+            style={{ position: 'fixed' }}
+          >
+            <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+          </button>
+          <PhotoVideo />
+        </div>
+      )}
+
+      {/* Über Mich */}
+      {showAbout && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto' }}>
+          <button
+            onClick={() => setShowAbout(false)}
+            className="back-button-floating"
+            style={{ position: 'fixed' }}
+          >
+            <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span> Zurück
+          </button>
+          <div style={{ width: '100%', maxWidth: '1440px', margin: '0 auto', padding: '100px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
+            <h2 className="section-heading">Über Mich</h2>
+            <MagicBento />
+          </div>
+        </div>
+      )}
     </>
   )
 }

@@ -4,21 +4,9 @@ import DomeGallery from './DomeGallery';
 
 const PhotoVideo = () => {
   const [allImages, setAllImages] = useState([]);
-  const [videoSrc, setVideoSrc] = useState('');
+  const [videoLoaded, setVideoLoaded] = useState(false);
   const sectionRef = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !videoSrc) {
-          setVideoSrc('https://www.youtube.com/embed/5-nSdBQOE6g?autoplay=1&rel=0&modestbranding=1');
-        }
-      },
-      { threshold: 0.5 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, [videoSrc]);
+  const observerRef = useRef(null);
 
   useEffect(() => {
     const modules = import.meta.glob('../photography/*.{png,PNG,jpg,jpeg}', { eager: true });
@@ -26,11 +14,52 @@ const PhotoVideo = () => {
     setAllImages(images);
   }, []);
 
+  useEffect(() => {
+    // Warte kurz bis das DOM gerendert ist
+    const timer = setTimeout(() => {
+      const el = sectionRef.current;
+      if (!el) return;
+
+      observerRef.current = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setVideoLoaded(true);
+            // Einmal beobachtet, Observer stoppen
+            observerRef.current?.disconnect();
+          }
+        },
+        {
+          threshold: 0.3,
+          // Kein root → nutzt den viewport, funktioniert auch mit scroll-snap
+        }
+      );
+
+      observerRef.current.observe(el);
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      observerRef.current?.disconnect();
+    };
+  }, [allImages]); // Startet sobald Bilder geladen sind
+
   if (allImages.length === 0) return null;
+
+  const videoSrc = videoLoaded
+    ? 'https://www.youtube.com/embed/5-nSdBQOE6g?autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1'
+    : '';
 
   return (
     <>
-      <div style={{ width: '100vw', height: '100vh', background: '#0a0a0a', position: 'relative', scrollSnapAlign: 'start', flexShrink: 0 }}>
+      {/* Section 1: Dome Gallery */}
+      <div style={{
+        width: '100vw',
+        height: '100vh',
+        background: '#0a0a0a',
+        position: 'relative',
+        scrollSnapAlign: 'start',
+        flexShrink: 0
+      }}>
         <DomeGallery
           images={allImages}
           fit={0.55}
@@ -59,18 +88,43 @@ const PhotoVideo = () => {
           >↓</div>
         </div>
       </div>
+
+      {/* Section 2: YouTube Video */}
       <div
         id="photo-video-next"
         ref={sectionRef}
-        style={{ width: '100vw', height: '100vh', background: '#0a0a0a', scrollSnapAlign: 'start', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          width: '100vw',
+          height: '100vh',
+          background: '#0a0a0a',
+          scrollSnapAlign: 'start',
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+        }}
       >
-        {videoSrc && (
+        {videoLoaded ? (
           <iframe
             src={videoSrc}
-            style={{ width: '100%', height: '100%', border: 'none' }}
-            allow="autoplay; fullscreen"
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              display: 'block',
+            }}
+            allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
+            title="YouTube Video"
           />
+        ) : (
+          /* Placeholder während Section noch nicht sichtbar */
+          <div style={{
+            width: '100%',
+            height: '100%',
+            background: '#0a0a0a',
+          }} />
         )}
       </div>
     </>

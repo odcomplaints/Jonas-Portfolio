@@ -1,0 +1,47 @@
+.pixelated-image-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Kein border-radius hier – die BentoCard übernimmt das */
+  outline: none;
+}
+
+/* Das paddingTop-Spacer-Div brauchen wir nicht, da wir absolute füllen */
+.pixelated-image-card > div:first-child {
+  display: none;
+}
+
+.pixelated-image-card__default,
+.pixelated-image-card__active,
+.pixelated-image-card__pixels {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Standard-Inhalt (Profilbild) */
+.pixelated-image-card__default {
+  z-index: 1;
+}
+
+/* Hover-Inhalt */
+.pixelated-image-card__active {
+  z-index: 2;
+  display: none;
+}
+
+/* Pixel-Overlay läuft über allem */
+.pixelated-image-card__pixels {
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pixelated-image-card__pixel {
+  display: none;
+  position: absolute;
+}

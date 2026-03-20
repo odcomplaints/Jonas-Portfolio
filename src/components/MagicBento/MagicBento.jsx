@@ -2,7 +2,9 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
 import './MagicBento.css';
 import profileImg from '../photography/profilbild.jpg';
+import biometricImg from '../photography/Understanding-Biometric-Passports.png';
 import Model3DViewer, { models, defaultSettings } from './Model3DViewer';
+import PixelTransition from './PixelTransition';
 
 const DEFAULT_PARTICLE_COUNT = 8;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
@@ -430,9 +432,28 @@ const MagicBento = ({
       <div className="card-grid bento-section" ref={gridRef}>
         
         {/* ROW 1 */}
-        {/* Profile Pic: Span 1 col, 2 rows */}
-        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0 }} className="col-span-1 row-span-2">
-          <img src={profileImage} alt="Profile" className="profile-image" />
+        {/* Profile Pic: Span 1 col, 2 rows – mit PixelTransition Hover-Effekt */}
+        <BentoCard enableTilt={true} enableParticles={false} style={{ padding: 0, position: 'relative' }} className="col-span-1 row-span-2">
+          <PixelTransition
+            firstContent={
+              <img
+                src={profileImage}
+                alt="Profilbild"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            }
+            secondContent={
+              <img
+                src={biometricImg}
+                alt="Understanding Biometric Passports"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            }
+            gridSize={10}
+            pixelColor="#ffffff"
+            animationStepDuration={0.4}
+            once={false}
+          />
         </BentoCard>
 
         {/* Stack Grid (AI & Dev): Span 1 col, 2 rows */}
