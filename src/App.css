@@ -1,7 +1,9 @@
 :root {
   /* Primary Colors */
-  --primary-bg: #060010;
-  --primary-bg-darker: #030008;
+  --primary-bg: #000000;
+  --primary-bg-darker: #000000;
+  /* Overlay / gallery fade color should follow the primary background */
+  --overlay-blur-color: var(--primary-bg);
   
   /* Purple Theme Colors */
   --purple-primary: rgba(132, 0, 255, 1);
@@ -32,6 +34,7 @@
 [data-theme="light"] {
   --primary-bg: #ffffff;
   --primary-bg-darker: #f5f5f5;
+  --overlay-blur-color: var(--primary-bg);
   
   --bg-color: #ffffff;
   --text-main: #000000;
@@ -207,8 +210,8 @@ body {
   font-size: 3rem;
   margin-bottom: 1.5rem;
   font-family: monospace;
+  color: var(--text-main);
   text-align: center;
-  color: #fff;
   line-height: 1.2;
 }
 
@@ -579,16 +582,19 @@ input[type='number'], input[type='text'], input[type='range'] {
   top: 40px;
   left: 40px;
   z-index: 100;
-  padding: 12px 30px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  justify-content: center;
   font-family: monospace;
   font-size: 1.1rem;
   cursor: pointer;
-  background: rgba(30, 30, 30, 0.6);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #000;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
@@ -596,8 +602,8 @@ input[type='number'], input[type='text'], input[type='range'] {
 }
 
 .back-button-floating:hover {
-  background: rgba(50, 50, 50, 0.8);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(0, 0, 0, 0.6);
   transform: translateY(-2px);
 }
 
@@ -609,7 +615,8 @@ input[type='number'], input[type='text'], input[type='range'] {
   .back-button-floating {
     top: 20px;
     left: 20px;
-    padding: 10px 20px;
+    width: 44px;
+    height: 44px;
     font-size: 0.9rem;
   }
 }
@@ -805,3 +812,4 @@ input[type='number'], input[type='text'], input[type='range'] {
   mix-blend-mode: screen;
   animation: lightRaysFadeIn 1.5s ease-out forwards;
 }
+

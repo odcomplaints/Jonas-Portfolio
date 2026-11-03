@@ -36,8 +36,8 @@ export const hyperspeedPresets = {
       background: 0x000000,
       shoulderLines: 0x131318,
       brokenLines: 0x131318,
-      leftCars: [0xCC1E2C, 0xA31521, 0xFF0000], 
-      rightCars: [0x0066B1, 0x6F91C9, 0xFFFFFF],
+      leftCars: [0xB497CF, 0x8E6BBF, 0xB497CF], 
+      rightCars: [0x0066B1, 0x6F91C9, 0x0066B1],
       sticks: 0x0066B1
     }
   },

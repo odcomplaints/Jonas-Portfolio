@@ -66,14 +66,14 @@
   transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   cursor: pointer;
   z-index: 1;
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.03);
 
   /* For glow effect */
   --glow-x: 50%;
   --glow-y: 50%;
   --glow-intensity: 0;
   --glow-radius: 300px;
-  --glow-color: 255, 255, 255;
+  --glow-color: 0, 0, 0;
 }
 
 /* Border Glow Implementation */
@@ -135,7 +135,7 @@
 .bento-title {
   font-size: 1.32rem;
   font-weight: 700;
-  color: #fff;
+  color: #111;
   margin-bottom: 1.5rem;
   font-family: 'Space Mono', monospace;
   text-transform: uppercase;
@@ -180,7 +180,7 @@
 }
 
 .tech-item {
-  background: rgba(255, 255, 255, 0.03); 
+  background: rgba(0, 0, 0, 0.03); 
   border-radius: 0.7rem; 
   padding: 0.7rem 0.6rem;
   display: flex;
@@ -188,7 +188,7 @@
   justify-content: center;
   align-items: flex-start;
   transition: all 0.2s ease;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   animation: fadeInUp 0.5s ease-out;
   min-height: 0;
 }
@@ -199,14 +199,14 @@
 .tech-item:nth-child(4) { animation-delay: 0.3s; }
 
 .tech-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.3);
 }
 
 .tech-item span:first-child {
   font-weight: 700;
   font-size: 1rem;
-  color: #fff;
+  color: #111;
   font-family: 'Space Mono', monospace;
   margin-bottom: 0.25rem;
   white-space: nowrap;
@@ -218,7 +218,7 @@
 
 .tech-item span:last-child {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #555;
   font-family: 'Inter', sans-serif;
   white-space: nowrap;
   overflow: hidden;
@@ -241,12 +241,12 @@
   width: 9.6px;
   height: 9.6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease;
 }
 
 .dot.active {
-  background: #fff;
+  background: #000;
   transform: scale(1.1);
 }
 
@@ -271,7 +271,7 @@
   
   /* Scrollbar Styling */
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
 }
 
 .timeline::-webkit-scrollbar {
@@ -281,7 +281,7 @@
   background: transparent;
 }
 .timeline::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.1);
   border-radius: 4px;
 }
 
@@ -293,7 +293,7 @@
   
   /* Scrollbar Styling */
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
 }
 
 .scrollable-content::-webkit-scrollbar {
@@ -303,7 +303,7 @@
   background: transparent;
 }
 .scrollable-content::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.1);
   border-radius: 4px;
 }
 
@@ -314,7 +314,7 @@
   top: 10px;
   bottom: 10px;
   width: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .timeline-item {
@@ -328,7 +328,7 @@
   width: 10.8px;
   height: 10.8px;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 2px solid #000;
   background: var(--primary-bg-darker);
   z-index: 2;
   box-shadow: 0 0 10px rgba(0,0,0,0.5);
@@ -336,7 +336,7 @@
 
 .timeline-year {
   font-size: 0.84rem;
-  color: #94a3b8;
+  color: #555;
   margin-bottom: 0.24rem;
   font-family: 'Space Mono', monospace;
 }
@@ -344,14 +344,14 @@
 .timeline-title {
   font-size: 1.14rem;
   font-weight: 600;
-  color: #fff;
+  color: #111;
   margin-bottom: 0.12rem;
   font-family: 'Inter', sans-serif;
 }
 
 .timeline-subtitle {
   font-size: 0.96rem;
-  color: #ffffff;
+  color: #111;
   margin-bottom: 0.36rem;
   font-family: 'Space Mono', monospace;
 }
@@ -366,7 +366,7 @@
 /* About Text */
 .about-text {
   font-size: 1.26rem;
-  color: #d1d5db;
+  color: #111;
   line-height: 1.7;
   font-family: 'Inter', sans-serif;
   max-width: 95%;
@@ -381,7 +381,7 @@
 }
 
 .tool-badge {
-  background: rgba(255,255,255,0.03);
+  background: rgba(0, 0, 0, 0.03);
   border-radius: 0.9rem;
   padding: 0.72rem 1.2rem;
   display: flex;
@@ -389,17 +389,17 @@
   gap: 0.6rem;
   font-size: 1.02rem;
   font-weight: 500;
-  color: #e2e8f0;
+  color: #111;
   font-family: 'Inter', sans-serif;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   transition: all 0.2s ease;
 }
 
 .tool-badge:hover {
-  background: rgba(255,255,255,0.08);
-  border-color: rgba(255,255,255,0.2);
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.2);
   transform: translateY(-2px);
-  color: #fff;
+  color: #111;
 }
 
 .tool-badge .icon {
@@ -427,15 +427,15 @@
   justify-content: center;
   gap: 0.6rem;
   padding: 1.2rem;
-  background: rgba(255,255,255,0.02);
+  background: rgba(0, 0, 0, 0.02);
   border-radius: 0.9rem;
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
   text-align: center;
 }
 
 .hobby-item:hover {
-  background: rgba(255,255,255,0.06);
+  background: rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
 }
 
@@ -446,7 +446,7 @@
 
 .hobby-item span:last-child {
   font-size: 0.96rem;
-  color: #94a3b8;
+  color: #555;
   font-family: 'Space Mono', monospace;
 }
 

@@ -35,7 +35,15 @@ const Datenschutz = ({ onClose }) => {
         <p>Vercel ist nach dem &bdquo;EU-US Data Privacy Framework&ldquo; (DPF) zertifiziert. Das DPF ist ein &Uuml;bereinkommen zwischen der Europ&auml;ischen Union und den USA, das die Einhaltung europ&auml;ischer Datenschutzstandards bei Datenverarbeitungen in den USA gew&auml;hrleisten soll. Jedes nach dem DPF zertifizierte Unternehmen verpflichtet sich, diese Datenschutzstandards einzuhalten.</p>
         <p>Die Verwendung von Vercel erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wir haben ein berechtigtes Interesse an einer m&ouml;glichst zuverl&auml;ssigen Darstellung unserer Website. Sofern eine entsprechende Einwilligung abgefragt wurde, erfolgt die Verarbeitung ausschlie&szlig;lich auf Grundlage von Art. 6 Abs. 1 lit. a DSGVO und &sect; 25 Abs. 1 TTDSG, soweit die Einwilligung die Speicherung von Cookies oder den Zugriff auf Informationen im Endger&auml;t des Nutzers (z.&nbsp;B. Device-Fingerprinting) im Sinne des TTDSG umfasst. Die Einwilligung ist jederzeit widerrufbar.</p>
 
-        <h2>3. Allgemeine Hinweise und Pflichtinformationen</h2>
+        <h2>3. Externe Dienste und Kontaktaufnahme</h2>
+        <h3>Google Fonts</h3>
+        <p>Diese Seite l&auml;dt Schriftarten von Google Fonts (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dabei wird Ihre IP-Adresse an Google &uuml;bermittelt. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO (einheitliche und ansprechende Darstellung).</p>
+        <h3>YouTube (erweiterter Datenschutzmodus)</h3>
+        <p>Auf einer Projektseite ist ein YouTube-Video eingebettet, das &uuml;ber youtube-nocookie.com geladen wird. Beim Aufruf dieser Projektseite wird Ihre IP-Adresse an YouTube (Google) &uuml;bermittelt. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
+        <h3>Kontaktformular</h3>
+        <p>Das Kontaktformular sendet keine Daten an einen Server. Es &ouml;ffnet Ihr E-Mail-Programm mit einer vorbereiteten Nachricht. Erst mit dem Versand dieser E-Mail erhalte ich Ihre Angaben. Ich verwende sie ausschlie&szlig;lich zur Bearbeitung Ihrer Anfrage.</p>
+
+        <h2>4. Allgemeine Hinweise und Pflichtinformationen</h2>
 
         <h3>Hinweis zur verantwortlichen Stelle</h3>
         <p>Die verantwortliche Stelle f&uuml;r die Datenverarbeitung auf dieser Website ist:</p>

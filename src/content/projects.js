@@ -1,142 +1,322 @@
 // Import project thumbnails
 import project1Thumb from '../components/InfinitMenu/projects/1/thumbnail.png';
-import project2Thumb from '../components/InfinitMenu/projects/2/thumbnail.png';
+import project2Thumb from '../components/InfinitMenu/projects/2/thumbnail-transparent.png';
 import project3Thumb from '../components/InfinitMenu/projects/3/thumbnail.png';
 import project4Thumb from '../components/InfinitMenu/projects/4/thumbnail.png';
 import project5Thumb from '../components/InfinitMenu/projects/5/thumbnail.png';
 import project6Thumb from '../components/InfinitMenu/projects/6/thumbnail.png';
 import project7Thumb from '../components/InfinitMenu/projects/7/thumbnail.png';
-import project8Thumb from '../components/InfinitMenu/projects/8/thumbnail.png';
 import project9Thumb from '../components/InfinitMenu/projects/9/thumbnail.png';
 import project10Thumb from '../components/InfinitMenu/projects/10/thumbnail.png';
 import project11Thumb from '../components/InfinitMenu/projects/11/thumbnail.png';
 import project12Thumb from '../components/InfinitMenu/projects/12/thumbnail.png';
-import project13Thumb from '../components/InfinitMenu/projects/13/thumbnail.png';
+import project13Thumb from '../components/InfinitMenu/projects/thumbnailv8-1600x900.png';
+import shotHome from '../components/InfinitMenu/projects/2/shot-home.jpg';
+import shotHomeWork from '../components/InfinitMenu/projects/2/shot-home-work.jpg';
+import shotHomeProcess from '../components/InfinitMenu/projects/2/shot-home-process.jpg';
+import shotWork from '../components/InfinitMenu/projects/2/shot-work.jpg';
+import shotBooking from '../components/InfinitMenu/projects/2/shot-booking.jpg';
+import shotShop from '../components/InfinitMenu/projects/2/shot-shop.jpg';
+import shotShopGrid from '../components/InfinitMenu/projects/2/shot-shop-grid.jpg';
+import shotProduct from '../components/InfinitMenu/projects/2/shot-product.jpg';
+import shotAbout from '../components/InfinitMenu/projects/2/shot-about.jpg';
+import shotMobileHome from '../components/InfinitMenu/projects/2/shot-mobile-home.jpg';
+import shotMobileShop from '../components/InfinitMenu/projects/2/shot-mobile-shop.jpg';
+import shotMobileBooking from '../components/InfinitMenu/projects/2/shot-mobile-booking.jpg';
 
 // Import components if needed
 import Project9 from '../components/InfinitMenu/projects/4/Project9';
-import Project7 from '../components/InfinitMenu/projects/7/Project7';
-// Import project thumbnails
-// (Make sure to import your images at the top of src/content/projects.js)
 
-// Import project thumbnails
-// (Make sure to import your images at the top of src/content/projects.js)
-// Import project thumbnails
-// (Make sure to import your images at the top of src/content/projects.js)
-
+import plutoSurface from '../components/InfinitMenu/projects/7/pluto-surface.webp';
+import plutoImages from '../components/InfinitMenu/projects/7/pluto-images.webp';
+import plutoCharon from '../components/InfinitMenu/projects/7/charon.webp';
+import plutoKuiper from '../components/InfinitMenu/projects/7/kuiperbelt.webp';
+import plutoHorizons from '../components/InfinitMenu/projects/7/new-horizons.webp';
+import plutoDwarfs from '../components/InfinitMenu/projects/7/dwarf-planets.webp';
+import plutoDiscoveryStory from '../components/InfinitMenu/projects/7/pluto-discovery-story.webp';
+import plutoKuiperStory from '../components/InfinitMenu/projects/7/pluto-kuiper-story.webp';
+import plutoKuiperStudy from '../components/InfinitMenu/projects/7/pluto-kuiper-study.webp';
+import plutoNewHorizonsStory from '../components/InfinitMenu/projects/7/pluto-new-horizons-story.webp';
+import plutoSurfaceStory from '../components/InfinitMenu/projects/7/pluto-on-the-surface.webp';
+import plutoIntro from '../components/InfinitMenu/projects/7/pluto-intro.mp4';
+import praxis1 from '../components/InfinitMenu/projects/13/praxis-1.jpg';
+import praxis2 from '../components/InfinitMenu/projects/13/praxis-2.jpg';
+import praxis3 from '../components/InfinitMenu/projects/13/praxis-3.jpg';
+import praxis4 from '../components/InfinitMenu/projects/13/praxis-4.jpg';
+import praxisChair from '../components/InfinitMenu/projects/13/stuhl-3d.png';
+import watchface2 from '../components/watchfaces/Magentic2.png';
+import watchface3 from '../components/watchfaces/Magentic3.png';
+import watchfaceDemo2 from '../components/watchfaces/watchface_2.mov';
+import watchfaceDemo3 from '../components/watchfaces/watchface_3.mov';
+import patternPreview from '../components/pattern/pattern-preview.svg';
 export const projects = [
   {
-    "image": "/src/components/InfinitMenu/projects/1/thumbnail.png",
-    "title": "Watchfaces",
-    "description": "blabla  mit p5.js + matter.js",
+    "image": project1Thumb,
+    "hideStack": true,
+    "title": "Magentic Watchfaces",
+    "description": "Interaktive, physikalisch animierte Ziffernblätter für die Apple Watch, entstanden mit p5.js und matter.js.",
     "tags": [
       "Code",
       "Physics",
       "Web App"
     ],
-    "details": "Im Rahmen des Kurses **Programmiertes Entwerfen** haben wir interaktive und animierte Ziffernblätter für eine Smart Watch entwickelt. Ziel war es, trotz technischer Einschränkungen wie begrenzter Rechenleistung und reduzierter grafischer Möglichkeiten, kreative und funktionale Watch Faces zu gestalten. Die dabei entstandenen Entwürfe verbinden visuelle Gestaltung mit physikalischer Simulation und eröffnen neue Perspektiven auf Zeitdarstellung und Interaktion."
-  },
-  {
-    "image": "/src/components/InfinitMenu/projects/2/thumbnail.png",
-    "title": "Palazzi",
-    "description": "Mein Eigener Online Shop Second hand",
-    "tags": [
-      "Svelte",
-      "Web",
-      "Framework"
+    "facts": [
+      { "value": "p5.js", "label": "Zeichnen & Animation" },
+      { "value": "matter.js", "label": "Physik-Engine" },
+      { "value": "Smart Watch", "label": "Zielgerät" }
     ],
-    "details": "Mein Eigener Online Shop Second hand junge ich bin zu krass"
+    "localVideos": [
+      { "src": watchfaceDemo2, "variant": 2, "title": "Watchface 2", "poster": watchface2, "text": "Im zweiten Watchface wird ein Netz dargestellt. Dazu kommen drei unterschiedlich große Punkte, die auf Kreisbahnen wie Uhrzeiger ihre Runden drehen und die aktuelle Stunde, Minute und Sekunde abstrakt zeigen.\n\nZusätzlich verbinden Trapeze die verschiedenen Punkte miteinander. So entsteht bei jeder Zeigerstellung ein neues, individuelles Dreieck.\n\nBei jeder halben Umdrehung wird das Netz kurz losgelassen und danach wieder aufgegriffen. Dadurch entsteht ein Effekt, der an ein aufgespanntes Textil erinnert." },
+      { "src": watchfaceDemo3, "variant": 3, "title": "Watchface 3", "poster": watchface3, "text": "Unser drittes Watchface stellt die Uhrzeit auf besonders abstrakte Weise dar. Anstelle von klassischen Ziffern oder Zeigern kommen hier Ellipsen in verschiedenen Größen und Farben zum Einsatz. Die weißen Ellipsen stehen für die Stunden, die schwarzen Ellipsen zeigen die Minuten, und die pinken Ellipsen repräsentieren die Sekunden.\n\nDas Ablesen der Uhrzeit erfordert dabei einen kleinen Moment der Konzentration, da dieses Watchface den höchsten Grad an Abstraktion in unserer Serie besitzt. Durch die ungewöhnliche Darstellung wird der Blick auf die Uhr zu einem bewussteren und fast schon spielerischen Akt.\n\nAls zusätzliches Highlight bietet dieses Watchface Partikeleffekte, die für eine lebendige und dynamische Optik sorgen. Außerdem gibt es eine Magnet-Funktion, die sich an- und ausschalten lässt und dem Nutzer eine weitere interaktive Möglichkeit bietet, das Zifferblatt individuell zu gestalten." }
+    ],
+    "watchfaces": [
+      { "variant": 2 },
+      { "variant": 3 }
+    ],
+    "details": "Im Rahmen des Kurses Programmiertes Entwerfen haben wir interaktive und animierte Ziffernblätter für eine Smart Watch entwickelt. Ziel war es, trotz technischer Einschränkungen wie begrenzter Rechenleistung und reduzierter grafischer Möglichkeiten, kreative und funktionale Watch Faces zu gestalten. Die dabei entstandenen Entwürfe verbinden visuelle Gestaltung mit physikalischer Simulation und eröffnen neue Perspektiven auf Zeitdarstellung und Interaktion.\n\nMagentic Watchfaces entstand im Kurs IG1 Programmiertes Entwerfen im Sommersemester 2025 als Teamprojekt mit Theo Hönig, Jonas Geiger und Luzian Häbe. p5.js übernimmt Zeichnung und Animation, matter.js die physikalische Simulation."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/3/thumbnail.png",
+    "image": project2Thumb,
+    "title": "OD Complaints",
+    "description": "Tattoo-Studio und Second-Hand-Shop in einem: Buchung mit Anzahlung, Stripe-Checkout und 75+ Streetwear-Unikate.",
+    "link": "https://odcomplaints.com",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Stripe",
+      "WebGL"
+    ],
+    "facts": [
+      { "value": "13", "label": "Seiten & Routen" },
+      { "value": "75+", "label": "Shop-Produkte" },
+      { "value": "7", "label": "Serverless-APIs" },
+      { "value": "24", "label": "Flash-Designs" },
+      { "value": "2", "label": "Sprachen DE/EN" }
+    ],
+    "features": [
+      { "title": "Buchung mit Anzahlung", "text": "Terminanfrage mit Motiv, Körperstelle und Größe. Eine Anzahlung von 50 € sichert den Termin und wird auf den Endpreis angerechnet. Bezahlt wird per Stripe, Apple Pay oder Google Pay." },
+      { "title": "Verfügbarkeits-Kalender", "text": "Der eigene Date-Picker liest den Uni-Kalender als ICS-Feed ein und sperrt belegte Tage automatisch, damit nur freie Termine buchbar sind." },
+      { "title": "Shop mit 75+ Unikaten", "text": "Second-Hand-Streetwear von BAPE über Supreme bis Trikots: Kategorien, Suche, Filter, Favoriten, Warenkorb und Produktseiten mit Zoom-Bild." },
+      { "title": "Automatisch ausverkauft", "text": "Ein Stripe-Webhook markiert gekaufte Unikate über Upstash Redis sofort als ausverkauft, ohne dass ich etwas pflegen muss." },
+      { "title": "Bestell-E-Mails", "text": "Nach jeder Zahlung gehen über Resend eine Bestätigung an den Kunden und eine Benachrichtigung an mich. Tracking-Nummern verschicke ich per Admin-Panel." },
+      { "title": "WebGL-Atmosphäre", "text": "Der Hintergrund ist ein Fire-Eye-Shader (ogl), dazu kommen ein Warp-Text, Specular-Buttons, Click-Sparks, ein 3D-Karussell und ein Moodboard aus Flashes." },
+      { "title": "Zweisprachig", "text": "Die komplette Oberfläche gibt es auf Deutsch und Englisch, umschaltbar über einen Globus-Button." },
+      { "title": "Admin-Bereich", "text": "Ein passwortgeschützter Bereich, in dem ich Versandbestätigungen mit Tracking-Link per Klick als gebrandete E-Mail an Kunden verschicke." },
+      { "title": "Rechtssicher & SEO", "text": "Impressum, Datenschutz, Sitemap, robots.txt und Meta-Tags pro Seite über react-helmet-async." }
+    ],
+    "design": {
+      "tagline": "Consumed by desire. Unmoved by reality.",
+      "intro": "Die Marke lebt von Besessenheit und Wahn. Alles ist schwarz, roh und in einem einzigen Rot gehalten. Ein feines rotes Raster, das Auge als Symbol und eine antike Serifenschrift in Versalien geben der Seite den Ton eines Tattoo-Studios, nicht eines Shops von der Stange.",
+      "colors": [
+        { "name": "Void", "hex": "#0A0A0A", "role": "Hintergrund" },
+        { "name": "Regret Red", "hex": "#FF3939", "role": "Akzent, Headlines" },
+        { "name": "Evil Eye", "hex": "#FF6F37", "role": "WebGL-Auge" },
+        { "name": "Bone", "hex": "#F5F5F5", "role": "Hover, Kontrast" },
+        { "name": "Ash", "hex": "#A3A3A3", "role": "Fließtext" },
+        { "name": "Soot", "hex": "#171717", "role": "Flächen, Felder" }
+      ],
+      "fonts": [
+        { "name": "Optimus Princeps", "role": "Brand-Schrift, immer in Versalien", "sample": "Get your next regret", "family": "OD Optimus" },
+        { "name": "Geist", "role": "UI-Sans für Formulare und Details", "sample": "Booking, 50 EUR deposit", "family": "Inter, sans-serif" }
+      ],
+      "principles": [
+        { "title": "Ein Akzent", "text": "Nur Überschriften und Buttons tragen das Rot. Text bleibt neutral, damit Kontrast und Lesbarkeit stimmen." },
+        { "title": "Rotes Raster", "text": "Ein 96-px-Raster aus feinen roten Linien liegt unscharf über dem Schwarz und erinnert an Tattoo-Vorlagen." },
+        { "title": "Roh statt glatt", "text": "Eckige Buttons, dünne Rahmen und keine Schatten. Bewegung gibt es nur dezent bei Hover und im WebGL-Hintergrund." },
+        { "title": "Mobile first", "text": "Besucher kommen über Instagram. Layout, Touch-Ziele und Bilder sind zuerst für das Handy entworfen." }
+      ]
+    },
+    "gallery": [
+      { "src": shotHome, "caption": "Startseite: Fire-Eye-Hintergrund und Call-to-Action" },
+      { "src": shotHomeWork, "caption": "Latest Work als Akkordeon-Galerie" },
+      { "src": shotWork, "caption": "Work-Archiv" },
+      { "src": shotBooking, "caption": "Buchung mit Anzahlung, Apple Pay und Google Pay" },
+      { "src": shotShop, "caption": "Shop mit Kategorien und Hero" },
+      { "src": shotShopGrid, "caption": "Produktraster mit Favoriten" },
+      { "src": shotProduct, "caption": "Produktseite mit Details und Warenkorb" },
+      { "src": shotAbout, "caption": "About und Identity Core" },
+      { "src": shotHomeProcess, "caption": "Ablauf und Studio-Philosophie" },
+      { "src": shotMobileHome, "caption": "Startseite mobil", "device": "mobile" },
+      { "src": shotMobileShop, "caption": "Shop mobil", "device": "mobile" },
+      { "src": shotMobileBooking, "caption": "Buchung mobil", "device": "mobile" }
+    ],
+    "details": "OD Complaints ist die Website und der Online-Shop eines Tattoo-Studios in einem. Die Seite verbindet Portfolio, Terminbuchung und Second-Hand-Streetwear-Shop unter einer dunklen, rohen Markenwelt. Besucher kommen vor allem über Instagram, deshalb ist alles mobile-first gebaut.\n\nDie Marke dreht sich um Besessenheit und Wahn: „Consumed by desire. Unmoved by reality.“ Dieser Ton zieht sich durch Texte, Rot-Schwarz-Farbwelt, Serifenschrift und den WebGL-Hintergrund.\n\nBuchung: Wer tätowiert werden möchte, füllt Kontakt, Motiv, Körperstelle und Größe aus und wählt einen freien Tag. Die Anzahlung läuft über Stripe Checkout, Apple Pay und Google Pay. Die Verfügbarkeit stammt aus einem Kalender-Feed, der über eine Serverless-Funktion gelesen wird.\n\nShop: Über 75 Unikate in Kategorien wie Hoodies, Jacken, Trikots, High Fashion und Schmuck. Jedes Stück gibt es nur einmal. Nach dem Kauf setzt ein Stripe-Webhook es automatisch auf ausverkauft und verschickt Bestätigungen an Kunde und Studio.\n\nTechnik: React 19, TypeScript, Vite und Tailwind CSS 4, Routing mit React Router, Animationen mit Motion und GSAP, WebGL mit ogl und three.js. Das Backend besteht aus sieben Serverless-Funktionen auf Vercel und Cloudflare Pages. Dazu kommen Stripe, Resend und Upstash Redis."
+  },
+  {
+    "image": project3Thumb,
     "title": "Data Visualisation",
-    "description": "An interactive data visualization dashboard. Making complex data accessible and beautiful.",
+    "description": "Interaktiver 3D-Globus, der Handelsrouten als fließende Bögen sichtbar macht.",
     "tags": [
       "Data Viz",
       "Dashboard",
       "Interactive"
     ],
-    "details": "Project Gamma transforms raw logistical data into an immersive visual story about New Zealand's trade routes. The goal was to make dry statistical data engaging for a general audience.\n    \n    Using WebGL and D3.js, we created a 3D globe where trade routes are visualized as flowing arcs. The thickness and color of the arcs represent trade volume and commodity type, respectively. This allows users to intuitively grasp the magnitude and direction of economic flows.\n    \n    Challenges:\n    - Performance: Rendering thousands of data points in real-time required heavy optimization. We used instanced mesh rendering in Three.js to keep the frame rate at a smooth 60fps on average devices.\n    - Data Cleaning: The raw dataset contained inconsistencies which had to be normalized before visualization. A custom Python script was written to preprocess the data.\n    \n    Interactive Elements:\n    Filters allow users to isolate specific industries (e.g., Dairy, Timber, Technology). When a specific port is clicked, the camera smoothly zooms in, and a detailed breakdown of imports and exports for that location is displayed in a sidebar overlays.\n    \n    The backend is built on Python (Flask), serving aggregated JSON data to the frontend. This separation of concerns allows the dataset to be updated independently of the visualization logic."
-  },
-  {
-    "image": "/src/components/InfinitMenu/projects/4/thumbnail.png",
-    "title": "Germany Algo Visualization",
-    "description": "Interactive visualization of Germany using Poisson Disc Sampling and D3.",
-    "tags": [
-      "D3.js",
-      "Three.js",
-      "Visualization"
+    "facts": [
+      { "value": "3D", "label": "Globus mit Handelsrouten" },
+      { "value": "D3.js", "label": "Datenaufbereitung" },
+      { "value": "Three.js", "label": "WebGL-Rendering" }
     ],
-    "details": "This project is a deep dive into algorithmic map generation and visualization. The core visual is generated using Poisson Disc Sampling, an algorithm that distributes points tightly but randomly, creating a pleasing organic distribution often used in computer graphics for object placement.\n    \n    In this context, we used it to represent population density and key nodes across the map of Germany. The visualization is not just a static map but a living, breathing entity.\n    \n    Technical Highlights:\n    - Poisson Disc Sampling: Implemented from scratch in JavaScript to have full control over the minimum distance parameters, allowing for variable density based on regional data.\n    - D3.js Integration: Used for the underlying geographic projections (Mercator) and to calculate the SVG paths for the administrative boundaries.\n    - Animation Loop: A custom animation loop handles the \"growth\" of the points, making the map appear to be drawn in real-time.\n    \n    The visualization also supports different viewing modes:\n    1. Density Mode: Points are colored based on local population density representing urban vs. rural areas.\n    2. Network Mode: A Delaunay triangulation is performed on the points to simulate a connectivity graph, representing infrastructure or digital connections.\n    \n    This project demonstrates the power of combining mathematical algorithms with creative coding to verify geographical data in a novel way."
+    "features": [
+      { "title": "Handelsrouten als Bögen", "text": "Dicke und Farbe der Bögen zeigen Handelsvolumen und Warengruppe." },
+      { "title": "Filter nach Branche", "text": "Nutzer isolieren einzelne Industrien wie Milchprodukte, Holz oder Technologie." },
+      { "title": "Zoom auf Häfen", "text": "Ein Klick fährt die Kamera heran und zeigt Importe und Exporte im Seitenpanel." },
+      { "title": "Performantes Rendering", "text": "Instanced Meshes halten tausende Datenpunkte flüssig." }
+    ],
+    "details": "Ziel:\nTrockene Handelsstatistik soll für ein breites Publikum verständlich und spannend werden. Die Visualisierung erzählt die Handelsrouten Neuseelands als Geschichte.\n\nUmsetzung:\nAuf einem 3D-Globus (WebGL, Three.js, D3.js) werden Handelsrouten als fließende Bögen dargestellt. Dicke und Farbe der Bögen zeigen Handelsvolumen und Warengruppe, so lassen sich Größenordnung und Richtung der Warenströme intuitiv erfassen.\n\nInteraktion:\nFilter isolieren einzelne Branchen wie Milchprodukte, Holz oder Technologie. Ein Klick auf einen Hafen zoomt die Kamera heran und zeigt Importe und Exporte in einem Seitenpanel.\n\nHerausforderungen:\nTausende Datenpunkte in Echtzeit verlangten Optimierung. Instanced Meshes in Three.js halten die Bildrate flüssig. Die Rohdaten waren uneinheitlich und wurden vorab mit einem Python-Skript bereinigt.\n\nTechnik:\nFrontend mit Three.js und D3.js, Datenaufbereitung in Python (Flask liefert aggregierte JSON-Daten). So lässt sich der Datensatz unabhängig von der Visualisierung aktualisieren."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/5/thumbnail.png",
+    "image": project4Thumb,
+    "component": Project9,
+    "title": "Germany Algo Visualization",
+    "description": "Generative Deutschlandkarte: Der Bridson-Algorithmus (Poisson Disc Sampling) verteilt gleichmäßig zufällige Punkte innerhalb der Landesgrenzen.",
+    "tags": [
+      "JavaScript",
+      "Algorithmus",
+      "Generative Art",
+      "SVG"
+    ],
+    "facts": [
+      { "value": "O(n)", "label": "Laufzeit des Algorithmus" },
+      { "value": "SVG", "label": "Karte als Vektorpfad" },
+      { "value": "Poisson", "label": "Disc Sampling" }
+    ],
+    "features": [
+      { "title": "Bridson-Algorithmus", "text": "Punkte halten einen Mindestabstand ein und wirken trotzdem organisch, nicht wie ein starres Raster." },
+      { "title": "Deutschlandkarte als Maske", "text": "Der Umriss Deutschlands wird als SVG-Pfad eingelesen. Nur Punkte innerhalb der Grenzen werden gesetzt." },
+      { "title": "Live-Aufbau", "text": "Die Punkte entstehen nacheinander, man sieht dem Algorithmus beim Wachsen zu." }
+    ],
+    "details": "Algorithmus:\nPoisson Disc Sampling nach Robert Bridson erzeugt Punktverteilungen mit garantiertem Mindestabstand in linearer Laufzeit. Das Ergebnis wirkt natürlich und wird in der Computergrafik etwa für das Platzieren von Objekten genutzt.\n\nUmsetzung:\nAls Grundlage diente ein Observable-Notebook zum Bridson-Algorithmus. Ich habe es mit dem Umriss von Deutschland (SVG-Pfad) kombiniert, sodass die Punkte die Form des Landes füllen."
+  },
+  {
+    "image": project5Thumb,
     "title": "The Opioid Epidemic",
-    "description": "An interactive data visualization dashboard regarding the Opioid crisis. Analysis and Storytelling.",
+    "video": "https://www.youtube-nocookie.com/embed/5-nSdBQOE6g?rel=0&modestbranding=1&playsinline=1",
+    "description": "Datenjournalismus als Scrollytelling: Die Opioid-Krise in interaktiven Karten und Diagrammen.",
     "tags": [
       "Social Impact",
       "Data Journalism",
       "Storytelling"
     ],
-    "details": "Project Epsilon serves as a digital piece of investigative journalism. It tracks the timeline and spread of the opioid epidemic, providing a sobering look at the statistics through interactive charts and heatmaps.\n    \n    The narrative structure is \"Scrollytelling\" – as the user scrolls down, the background visualization updates to reflect the time period being discussed in the text. This keeps the reader engaged and ensures that the data is always contextualized.\n    \n    Data Sources:\n    We aggregated data from the CDC, WHO, and various state health departments. The data was unified into a consistent time-series format used to drive the visualizations.\n    \n    Visual Design:\n    - Color Psychology: We used a muted, serious color palette. Highlights are used sparingly to draw attention to critical turning points in the crisis.\n    - Map Visualizations: Choropleth maps show the infection rate by county, allowing users to zoom into their local areas (Data permitting).\n    \n    Tech Stack:\n    - Svelte: Chosen for its performance and ease of creating reactive visualizations.\n    - LayerCake: A Svelte graphics library that simplified the creation of responsive charts.\n    - Mapbox GL JS: For the detailed geographic maps.\n    \n    The project aims to raise awareness and provide a resource for researchers and policymakers to visualize the impact of interventions over time."
+    "facts": [
+      { "value": "Scrolly", "label": "Scrollytelling" },
+      { "value": "Svelte", "label": "Framework" },
+      { "value": "Karte", "label": "Choropleth nach Landkreis" }
+    ],
+    "features": [
+      { "title": "Scrollytelling", "text": "Beim Scrollen passt sich die Visualisierung dem erzählten Zeitraum an." },
+      { "title": "Interaktive Karten", "text": "Choropleth-Karten zeigen die Betroffenheit regional und lassen sich zoomen." },
+      { "title": "Zurückhaltende Farben", "text": "Eine gedeckte Palette, Akzente nur an kritischen Wendepunkten." },
+      { "title": "Erklärvideo", "text": "Ein eingebettetes Video führt in das Thema ein." }
+    ],
+    "details": "Im Rahmen des Kurses „Dreidimensionale Grundlagen im medialen Raum“ bei Prof. Franklin Hernandez-Castro setzten wir uns mit der Gestaltung und Visualisierung komplexer Datensätze im digitalen Raum auseinander. Ziel des Kurses war es nicht, Daten lediglich technisch korrekt darzustellen, sondern durch visuelle und interaktive Gestaltung ein tieferes Verständnis beim Publikum zu erzeugen. Besonders wichtig war dabei, einen Aha-Moment zu erzeugen. Einen Moment, in dem Betrachter:innen nicht nur Zahlen sehen, sondern Zusammenhänge begreifen und emotional mit dem Thema in Verbindung treten.\\n\\nIdeenfindung:\\nFür unser Hauptprojekt entschieden wir uns für die Opioid-Epidemie in den USA als zentrales Thema. Diese Wahl war sowohl inhaltlich als auch datenbezogen begründet. Einerseits handelt es sich um eine der gravierendsten Gesundheitskrisen der letzten Jahrzehnte mit tiefgreifenden sozialen, politischen und wirtschaftlichen Dimensionen. Andererseits stellt die Opioid-Krise ein Beispiel dar, bei dem große Mengen öffentlich zugänglicher Daten existieren, insbesondere über das Centers for Disease Control and Prevention (CDC). Da in Europa strenge Datenschutzrichtlinien den freien Zugriff auf vergleichbare Gesundheitsdaten erschweren, war der US-Datensatz besonders geeignet für unser Vorhaben.\\n\\nWährend der Konzeptphase beschäftigten wir uns intensiv mit möglichen Darstellungsformen. In mehreren Runden fertigten wir Skizzen und Zeichnungen an, testeten unterschiedliche Metaphern und Bildideen und diskutierten deren Wirkung. Die Darstellung sollte nicht nur informieren, sondern auch erschüttern und ein Gefühl der Dringlichkeit hervorrufen.\\n\\nDarstellung:\\nUnser Ziel war es, die Entwicklung der drogenbedingten Todesfälle von 1999 bis 2023 über alle 50 Bundesstaaten hinweg darzustellen. Dafür entschieden wir uns für eine interaktive Karte der USA mit drei Ebenen.\\n\\nHeat Map:\\nHier wird die Sterberate pro 100 000 dargestellt, also wie viele Menschen aus einer Gruppe von 100 000 Menschen an einem Drogentod sterben, genauer gesagt an einer Überdosis mit Opioiden. Je höher die Zahl, desto roter der Bundesstaat. Es ist verblüffend, wie hoch manche dieser Zahlen sind, wenn man sie vergleicht mit der Sterberate bei z. B. Auto-Unfällen.\\n\\nSpike Map:\\nHier werden die absoluten jährlichen Zahlen der Drogentoten genommen, da die Sterberate manchmal wenig aussagekräftig ist, wenn z. B. ein Bundesstaat (z. B. Kalifornien) sehr viele Einwohner hat und die Massen an Drogentoten durch die schiere Anzahl der dort lebenden Menschen nicht mehr herausstechen.\\n\\nWord Cloud:\\nDie Zahlen sind zwar schrecklich hoch und schockieren, aber es fehlt Kontext, um wirklich das Gefühl zu haben, weitreichend informiert zu werden. Das Konzept der Word Cloud fanden wir sehr interessant und konnten schließlich eine Kombination aus kartografischer Datenvisualisierung und zusätzlicher kontextueller Ebene erstellen. Diese dritte Ebene ist eine weitere Karte der USA, beinhaltet aber eine Ansammlung zentraler Begriffe rund um das Thema Opioide wie z. B. Sucht, OxyContin, Naloxon, Big Pharma und Lobbyismus.\\n\\nDie Word Cloud ist interaktiv gestaltet: Beim Anklicken eines Begriffs öffnet sich ein Fenster mit einem kurzen erklärenden Text. Dadurch können Nutzer:innen selbstständig tiefer in das Thema eintauchen und sowohl die medizinischen als auch die politischen und gesellschaftlichen Hintergründe der Krise verstehen.\\n\\nFazit:\\nRückblickend hat das Projekt gezeigt, wie wirkungsvoll Datenvisualisierung als Mittel der gesellschaftlichen Kommunikation sein kann. Durch die Kombination aus kartografischer Darstellung, zeitlicher Entwicklung und kontextueller Information gelang es uns, ein vielschichtiges Bild der Opioid-Epidemie zu vermitteln, das über reine Statistik hinausgeht. Die Visualisierung machte nicht nur das Ausmaß der Krise sichtbar, sondern eröffnete auch einen Raum für Reflexion über die Ursachen und Folgen dieser Entwicklung.\\n\\nBesonders deutlich wurde für uns, dass Gestaltung nie neutral ist: Jede Entscheidung – von der Wahl der Darstellung über Farbgebung bis hin zur Interaktivität – beeinflusst, wie ein Thema wahrgenommen und interpretiert wird. In diesem Sinne war das Projekt nicht nur eine technische oder ästhetische Übung, sondern auch eine Auseinandersetzung mit Verantwortung in der visuellen Kommunikation.\\n\\nDie Verbindung aus Heat Map, Spike Map und Word Cloud erwies sich als wirkungsvolles Mittel, um sowohl emotionale Betroffenheit als auch analytisches Verständnis zu fördern. Damit erfüllte das Projekt das zentrale Ziel des Kurses: Daten nicht nur darzustellen, sondern erfahrbar zu machen – und beim Publikum jenen Aha-Moment zu erzeugen, in dem aus Zahlen ein begreifbares gesellschaftliches Problem wird."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/6/thumbnail.png",
+    "image": project6Thumb,
     "title": "Private Messenger Server",
-    "description": "An innovative mobile application for secure communication. End-to-end encryption and zero-knowledge architecture.",
+    "description": "Ein sicherer Chat mit Ende-zu-Ende-Verschlüsselung als installierbare Web-App.",
     "tags": [
       "Mobile",
       "Security",
       "Socket.io"
     ],
-    "details": "In an age of surveillance, Project Zeta offers a sanctuary for private conversation. This is a fully functional chat application built with security as the primary feature, not an afterthought.\n    \n    Security Architecture:\n    - End-to-End Encryption (E2EE): Using the Signal Protocol, messages are encrypted on the sender's device and only decrypted on the recipient's device. The server never sees the plaintext.\n    - Zero-Knowledge Proofs: User authentication is handled without transmitting passwords, ensuring that even a server breach does not compromise user credentials.\n    \n    Real-time Communication:\n    Socket.io was used to establish persistent WebSocket connections for instant message delivery. We implemented a custom acknowledgement protocol to handle message delivery status (Sent, Delivered, Read) even in poor network conditions.\n    \n    The client is a Progressive Web App (PWA) capable of being installed on mobile devices. It includes offline support, caching recent messages locally in an encrypted IndexedDB store.\n    \n    Development Challenges:\n    Managing the encryption keys securely in the browser environment was the biggest hurdle. We utilized the Web Crypto API for high-performance cryptographic operations.\n    \n    This project is open-source, inviting the community to audit the code, reflecting our belief that security through obscurity is no security at all."
+    "facts": [
+      { "value": "E2EE", "label": "Ende-zu-Ende-verschlüsselt" },
+      { "value": "PWA", "label": "installierbar" },
+      { "value": "Socket.io", "label": "Echtzeit" }
+    ],
+    "features": [
+      { "title": "Ende-zu-Ende-Verschlüsselung", "text": "Nachrichten werden nur auf den Geräten ver- und entschlüsselt, der Server sieht keinen Klartext." },
+      { "title": "Echtzeit-Zustellung", "text": "WebSockets liefern Nachrichten sofort, mit Status Gesendet, Zugestellt und Gelesen." },
+      { "title": "Offline-fähig", "text": "Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher." },
+      { "title": "Als App installierbar", "text": "Die Progressive Web App läuft auch auf dem Handy-Homescreen." }
+    ],
+    "details": "Idee:\nPrivate Kommunikation, bei der Sicherheit die Hauptfunktion ist und kein Nachgedanke. Ein voll funktionsfähiger Chat.\n\nSicherheit:\nNachrichten werden auf dem Gerät des Senders verschlüsselt und nur beim Empfänger entschlüsselt (Ende-zu-Ende, nach dem Signal-Protokoll). Der Server sieht nie Klartext. Die Anmeldung kommt ohne Übertragung von Passwörtern aus, damit auch ein Serverangriff keine Zugangsdaten preisgibt.\n\nEchtzeit:\nSocket.io hält dauerhafte WebSocket-Verbindungen und liefert Nachrichten sofort aus, inklusive Status Gesendet, Zugestellt und Gelesen, auch bei schlechtem Netz.\n\nClient:\nEine Progressive Web App, installierbar auf dem Handy, mit Offline-Unterstützung. Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher.\n\nHerausforderung:\nSchlüssel im Browser sicher zu verwalten war die größte Hürde. Gelöst mit der Web Crypto API."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/7/thumbnail.png",
+    "image": project7Thumb,
     "title": "Projekt 134340",
-    "description": "Projekt 134340: A custom E-commerce solution built from scratch.",
+    "description": "Pluto: The Fallen King. Eine interaktive Scrollytelling-Seite über den Zwergplaneten.",
+    "link": "https://pluto-neu-p88w.vercel.app/",
     "tags": [
-      "D3.js",
+      "Three.js",
       "React",
-      "Data Vis"
+      "GSAP",
+      "Scrollytelling"
     ],
-    "details": "Project 134340 (\"My Own Shop\") is a bespoke e-commerce platform designed for high-end customizable products. Unlike standard Shopify templates, this solution offers a completely unique checkout flow and product configurator.\n    \n    The Configurator:\n    Using React and HTML5 Canvas, users can visualize their custom products in 2D and pseudo-3D in real-time. Changes to colors, materials, and sizes are instantly reflected.\n    \n    Backend & Inventory:\n    A Node.js/Express backend manages the complex inventory logic. Since each product is custom, the inventory system tracks raw materials rather than finished goods. A custom algorithm calculates the estimated shipping date based on current fabrication queue depth.\n    \n    Payment Integration:\n    Stripe Connect is integrated for handling payments, including support for split payments and multiple currencies.\n    \n    Analytics:\n    We built a custom dashboard for the shop owner that visualizes sales funnels and user drop-off points using D3.js. This insight allows for continuous optimization of the user experience.\n    \n    The name \"134340\" refers to the asteroid designation of Pluto, symbolizing the exploration of the edge of what's possible in standard web commerce."
+    "facts": [
+      { "value": "2.374 km", "label": "Pluto-Durchmesser" },
+      { "value": "248 Jahre", "label": "Umlaufzeit" },
+      { "value": "−229 °C", "label": "Mitteltemperatur" },
+      { "value": "5", "label": "Monde im System" },
+      { "value": "2015", "label": "New-Horizons-Vorbeiflug" },
+      { "value": "9,5 Jahre", "label": "Reisezeit von New Horizons" }
+    ],
+    "features": [
+      { "title": "Eine Reise durch die Zeit", "text": "Die Kapitel führen von Tombaughs Entdeckung 1930 über Plutos Herabstufung bis zum Vorbeiflug von New Horizons im Jahr 2015." },
+      { "title": "Pluto und Charon", "text": "Das Doppelsystem wird über Größenverhältnisse, Umlauf und Gezeitenbindung erklärt: Charon macht etwa zwölf Prozent der Masse Plutos aus." },
+      { "title": "Die Monde im Blick", "text": "Eine eigene Station zeigt Styx, Nix, Kerberos und Hydra – Monde, die das Hubble-Weltraumteleskop ab 2005 entdeckte." },
+      { "title": "Warum ein Zwergplanet?", "text": "Die drei Kriterien der Internationalen Astronomischen Union machen nachvollziehbar, warum Pluto 2006 seinen Planetenstatus verlor." },
+      { "title": "Der Vorbeiflug", "text": "Nach neun Jahren Reise passierte New Horizons Pluto in rund 12.500 Kilometern Abstand und enthüllte eine überraschend aktive Eiswelt." },
+      { "title": "Vom Kuipergürtel bis zur Oberfläche", "text": "Zusätzliche Studien verbinden die Scrollytelling-Geschichte mit interaktiven Ansichten des Kuipergürtels und hochauflösenden Pluto-Bildern." }
+    ],
+    "localVideo": plutoIntro,
+    "gallery": [
+      { "src": plutoSurfaceStory, "caption": "Pluto-Kapitel mit der Tombaugh-Regio" },
+      { "src": plutoDiscoveryStory, "caption": "Die Entdeckung: Fotoplatten und Blinkkomparator" },
+      { "src": plutoNewHorizonsStory, "caption": "Das Kapitel über New Horizons" },
+      { "src": plutoKuiperStory, "caption": "Einblick in die Kuipergürtel-Asteroiden" },
+      { "src": plutoKuiperStudy, "caption": "Kuipergürtel-Visualisierung aus der ergänzenden Studie" },
+      { "src": plutoSurface, "caption": "Plutos Oberfläche mit der Tombaugh Regio" },
+      { "src": plutoImages, "caption": "Die ersten hochauflösenden Bilder von New Horizons" },
+      { "src": plutoCharon, "caption": "Pluto und Charon als Doppelsystem" },
+      { "src": plutoHorizons, "caption": "Die Sonde New Horizons" },
+      { "src": plutoKuiper, "caption": "Der Kuipergürtel jenseits von Neptun" },
+      { "src": plutoDwarfs, "caption": "Zwergplaneten im Vergleich" }
+    ],
+    "details": "Pluto trägt die Kleinplaneten-Nummer 134340. „Pluto: The Fallen King“ erzählt die Geschichte einer fernen Eiswelt – von ihrer Entdeckung als neunter Planet bis zu ihrer Neuklassifizierung als Zwergplanet.\n\n1930 entdeckte Clyde Tombaugh am Lowell Observatory einen wandernden Lichtpunkt auf zwei Fotoplatten. Ein Zeiss-Blinkkomparator machte die minimale Bewegung sichtbar; am 13. März wurde die Entdeckung öffentlich bekannt gegeben. 2006 definierte die Internationale Astronomische Union den Planetenstatus neu: Pluto erfüllt die Kriterien für eine Sonnenumlaufbahn und eine annähernd runde Form, teilt seine Umlaufbahn aber mit vielen anderen Körpern des Kuipergürtels.\n\nDie Reise von New Horizons begann 2006. Nach rund 9,5 Jahren erreichte die Sonde Pluto und passierte ihn am 14. Juli 2015 in etwa 12.500 Kilometern Abstand. Die Bilder zeigten eine aktive Oberfläche mit der herzförmigen, von Stickstoffeis geprägten Sputnik Planitia, Wassereisbergen und einer vielschichtigen Atmosphäre.\n\nDie Geschichte führt außerdem zu Charon und den vier kleinen Monden Styx, Nix, Kerberos und Hydra. Die ergänzenden Kuipergürtel-Studien erweitern das Scrollytelling um interaktive Visualisierungen. Technisch verbindet das Projekt React und Vite mit GSAP-Scrollanimationen, 3D-Szenen und einer zusätzlichen Svelte-Studie."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/8/thumbnail.png",
-    "title": "Project: My Own Shop",
-    "description": "Component Library",
-    "tags": [
-      "D3.js",
-      "React",
-      "Data Vis"
-    ],
-    "details": "Component Library - A collection of custom-built components for modern web applications."
-  },
-  {
-    "image": "/src/components/InfinitMenu/projects/9/thumbnail.png",
+    "image": project9Thumb,
     "title": "Component Library",
-    "description": "A cool Library with a lot of Components i build myself",
+    "description": "Eine Bibliothek eigener Komponenten für Web-Projekte.",
     "tags": [
-      "D3.js",
       "React",
-      "Data Vis"
+      "Komponenten",
+      "UI"
     ],
-    "details": "A cool Library with a lot of Components i build myself - Custom components designed for flexibility and performance."
+    "facts": [
+      { "value": "React", "label": "Komponenten" },
+      { "value": "Props", "label": "Konfigurierbar" }
+    ],
+    "features": [
+      { "title": "Selbst gebaut", "text": "Alle Komponenten sind von mir entwickelt und nicht aus einem Baukasten übernommen." },
+      { "title": "Flexibel", "text": "Props steuern Farben, Größen und Verhalten, so lassen sich Komponenten in jedem Projekt wiederverwenden." },
+      { "title": "Performant", "text": "Animationen und Rendering sind auf flüssige 60 FPS ausgelegt." }
+    ],
+    "details": "Eine Sammlung eigener Komponenten für Web-Projekte, gebaut mit Fokus auf Flexibilität und Performance. Viele der Bausteine sind in meinen anderen Projekten und in diesem Portfolio im Einsatz."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/10/thumbnail.png",
+    "image": project10Thumb,
     "title": "Data ViZ",
-    "description": "Crazy looking bar chart",
+    "description": "Ein Balkendiagramm, das Daten ungewöhnlich und auffällig inszeniert.",
     "tags": [
       "D3.js",
       "React",
       "Data Vis"
     ],
-    "details": "Crazy looking bar chart - An innovative approach to data visualization with stunning visual effects."
+    "facts": [
+      { "value": "D3.js", "label": "Skalen & Daten" },
+      { "value": "React", "label": "Rendering" }
+    ],
+    "features": [
+      { "title": "Ungewöhnliches Balkendiagramm", "text": "Statt trockener Rechtecke setzt die Visualisierung auf auffällige Formen und Effekte." },
+      { "title": "Daten bleiben lesbar", "text": "Trotz der Optik lassen sich Werte klar vergleichen." },
+      { "title": "Animierte Übergänge", "text": "Änderungen der Daten werden weich animiert." }
+    ],
+    "details": "Ein Experiment, wie weit sich ein klassisches Balkendiagramm gestalterisch treiben lässt, ohne die Aussage der Daten zu verlieren. Gebaut mit D3.js für Skalen und Daten und React fürs Rendering."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/11/thumbnail.png",
+    "image": project11Thumb,
     "title": "Pi-Hole AD-Block",
     "description": "Pi-Hole AD-Block System filtert Werbungs anfragen sauber aus dem Heimnetz",
     "tags": [
@@ -144,10 +324,21 @@ export const projects = [
       "Raspberry Pi",
       "DNS"
     ],
+    "facts": [
+      { "value": "DNS", "label": "Filter auf Netzwerkebene" },
+      { "value": "Alle", "label": "Geräte im Heimnetz" },
+      { "value": "0", "label": "Software auf Endgeräten" }
+    ],
+    "features": [
+      { "title": "DNS-Sinkhole", "text": "Anfragen an Werbe- und Tracking-Domains werden beantwortet, ohne dass etwas geladen wird." },
+      { "title": "Für das ganze Netz", "text": "Handy, Laptop, TV und Smart-Home-Geräte profitieren automatisch." },
+      { "title": "Läuft auf dem Raspberry Pi", "text": "Sparsam im Verbrauch, rund um die Uhr im Betrieb." },
+      { "title": "Web-Dashboard", "text": "Statistiken zu Anfragen und blockierten Domains lassen sich im Browser einsehen." }
+    ],
     "details": "Ein leistungsstarkes Pi-Hole AD-Block System, das als DNS-Filter in meinem Heimnetzwerk läuft. Diese Lösung blockiert Werbung und Tracking auf Netzwerkebene für alle verbundenen Geräte, bevor sie überhaupt geladen werden. Implementiert auf einem Raspberry Pi bietet es eine netzwerkweite Lösung ohne zusätzliche Software auf einzelnen Geräten."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/12/thumbnail.png",
+    "image": project12Thumb,
     "title": "Raspberry Pi Heim Server",
     "description": "Localer Tunnel zugriff auf Heimserver über Raspberry Pi",
     "tags": [
@@ -155,17 +346,100 @@ export const projects = [
       "Raspberry Pi",
       "Tunneling"
     ],
+    "facts": [
+      { "value": "24/7", "label": "Selbst gehosteter Betrieb" },
+      { "value": "Tunnel", "label": "Sicherer Fernzugriff" },
+      { "value": "Lokal", "label": "Daten bleiben im Heimnetz" }
+    ],
+    "features": [
+      { "title": "Fernzugriff per Tunnel", "text": "Dienste sind von überall erreichbar, ohne Ports im Router zu öffnen." },
+      { "title": "Self-Hosting", "text": "Eigene Anwendungen und Dateien laufen auf eigener Hardware." },
+      { "title": "Datenhoheit", "text": "Die Daten verlassen das eigene Netzwerk nicht." },
+      { "title": "Stromsparend", "text": "Ein Raspberry Pi läuft dauerhaft mit minimalem Verbrauch." }
+    ],
     "details": "Ein dedizierter Raspberry Pi Heim Server mit sicherem Remote-Zugang durch Tunneling-Technologie. Dieser Server ermöglicht den Zugriff auf lokale Dienste von überall auf der Welt, während die Daten sicher im eigenen Netzwerk bleiben. Perfekt für Self-Hosting von Anwendungen und Dateien."
   },
   {
-    "image": "/src/components/InfinitMenu/projects/13/thumbnail.png",
+    "image": project13Thumb,
     "title": "Dentist Website",
-    "description": "Professionelle Website für eine Zahnarztpraxis mit Terminbuchungssystem",
+    "description": "Moderne Website für eine Zahnarztpraxis: schnell, barrierearm, SEO-optimiert und mit 3D-Zahnarztstuhl.",
     "tags": [
-      "Web Design",
       "React",
-      "Business"
+      "Vite",
+      "Tailwind",
+      "Three.js",
+      "SEO"
     ],
-    "details": "Eine moderne, benutzerfreundliche Website für eine Zahnarztpraxis. Die Seite bietet umfassende Informationen über die Praxis, das Team und die angebotenen Leistungen. Ein integriertes Terminbuchungssystem ermöglicht es Patienten, bequem online Termine zu vereinbaren."
+    "facts": [
+      { "value": "6", "label": "Leistungs-Detailseiten" },
+      { "value": "React 18", "label": "mit Vite & Tailwind" },
+      { "value": "3D", "label": "Zahnarztstuhl & Werkzeuge" },
+      { "value": "DSGVO", "label": "2-Klick-Karte" }
+    ],
+    "features": [
+      { "title": "Leistungsübersicht", "text": "Parodontologie, Zahnerhalt, Prophylaxe, Zahnersatz, Funktionsdiagnostik und Angstpatienten mit eigenen Detailseiten." },
+      { "title": "Praxis- & Teamvorstellung", "text": "Eigene Bereiche für die Ärztin, Praxisräume und Spezialisierungen schaffen Vertrauen, bevor jemand anruft." },
+      { "title": "FAQ & Praxisinfos", "text": "Öffnungszeiten, Anfahrt, Parken und Barrierefreiheit (Fahrstuhl, Eingang, Parkplatz, WC) sind klar beantwortet." },
+      { "title": "Magic Bento & Galerie", "text": "Leistungen erscheinen als interaktive Bento-Karten, Praxisfotos in einer kreisförmigen 3D-Galerie." },
+      { "title": "Dark-Mode-Toggle", "text": "Besucher können zwischen hellem und dunklem Erscheinungsbild wechseln." },
+      { "title": "Kontaktbereich", "text": "Kontaktformular und Anfahrt an einem Ort, mobil mit großen Touch-Flächen." },
+      { "title": "SEO & Schema.org", "text": "Strukturierte Daten und Meta-Tags per react-helmet-async für gute Auffindbarkeit." },
+      { "title": "DSGVO-konforme Karte", "text": "Google Maps wird erst nach einem bewussten Klick geladen." },
+      { "title": "Animationen", "text": "Animierte Texte und Scroll-Reveals sorgen für einen lebendigen, aber ruhigen Auftritt." },
+      { "title": "3D-Zahnarztstuhl", "text": "Ein interaktives 3D-Modell als Blickfang." },
+      { "title": "Performance", "text": "Code-Splitting und Lazy Loading halten die Ladezeiten kurz." }
+    ],
+    "gallery": [
+      { "src": praxis1, "caption": "Praxis" },
+      { "src": praxis2, "caption": "Behandlungsraum" },
+      { "src": praxis3, "caption": "Empfang" },
+      { "src": praxis4, "caption": "Details" },
+      { "src": praxisChair, "caption": "3D-Zahnarztstuhl" }
+    ],
+    "design": {
+      "tagline": "Klar, warm, vertrauenerweckend",
+      "intro": "Eine reduzierte Farbwelt mit einer einzigen Akzentfarbe, großzügigem Weißraum und freundlicher Typografie (Poppins für Überschriften, Inter für Text).",
+      "colors": [
+        { "name": "Akzent", "hex": "#ef4444", "role": "Buttons, Highlights" },
+        { "name": "Soft", "hex": "#f87171", "role": "Hover, Akzent" },
+        { "name": "Tint", "hex": "#fee2e2", "role": "Flächen" },
+        { "name": "Deep", "hex": "#7f1d1d", "role": "Überschriften, Kontrast" }
+      ],
+      "fonts": [
+        { "name": "Poppins", "role": "Überschriften" },
+        { "name": "Inter", "role": "Fließtext" }
+      ],
+      "principles": [
+        { "title": "Vertrauen zuerst", "text": "Ärztin, Räume und Leistungen stehen früh im Blick." },
+        { "title": "Barrierearm", "text": "Gute Kontraste, klare Struktur und große Klickflächen." },
+        { "title": "Mobile first", "text": "Die meisten Patienten suchen die Praxis per Handy." }
+      ]
+    },
+    "details": "Ziel:\nEine Praxis-Website, die Patienten schnell informiert und Vertrauen aufbaut, mit klarer Struktur und gutem Mobile-Erlebnis. Umgesetzt für die Praxis von Dr. Cornea in Schwäbisch Gmünd mit Schwerpunkt Parodontologie und Zahnerhalt.\n\nAufbau:\nStartseite mit Hero, Praxisvorstellung, Leistungen, Praxisinfos mit FAQ und Kontakt. Jede Leistung hat eine eigene Unterseite über React Router (/leistungen/:serviceId).\n\nSichtbarkeit:\nMeta-Tags und Schema.org-Daten pro Seite machen die Praxis in der lokalen Suche auffindbar. Karten werden erst nach Einwilligung geladen.\n\nTechnik:\nReact 18, Vite, Tailwind CSS, React Router, react-helmet-async und Lucide Icons. Der 3D-Stuhl und die Zahnarztwerkzeuge nutzen Three.js.\n\nAusbaustufe:\nMit DentHub existiert ein Next.js-Prototyp mit Online-Terminbuchung, KI-Chatbot, Anamnese-Formularen und Dashboard für die Praxis."
+  },
+  {
+    "image": patternPreview,
+    "title": "Pattern Studies",
+    "description": "Vier generative SVG-Parkettierungen, deren Raster, Versatz und Farbwelt sich live verändern lassen.",
+    "tags": [
+      "Svelte",
+      "SVG",
+      "Generative Art",
+      "Creative Coding"
+    ],
+    "facts": [
+      { "value": "04", "label": "Pattern-Varianten" },
+      { "value": "08", "label": "Farbpaletten" },
+      { "value": "20 px", "label": "SVG-Tiefenversatz" },
+      { "value": "Live", "label": "Interaktive Parameter" }
+    ],
+    "features": [
+      { "title": "Vier eigenständige Muster", "text": "Vier Svelte-Kompositionen untersuchen Kachelung, Spiegelung, Rotation und unterschiedliche Tile-Größen." },
+      { "title": "Raster in Bewegung", "text": "Tile Count, Versatz, Rotation und Skalierung verändern die Geometrie unmittelbar." },
+      { "title": "Farbwelten", "text": "Acht kuratierte Paletten reichen von Moonlight und Forest bis Neon Party und Cosmic Candy; Farben lassen sich zusätzlich anpassen." },
+      { "title": "Parallelogramm als Ausgangspunkt", "text": "Die erste Studie wiederholt eine einzelne SVG-Grundform zu einer lückenlosen Parkettierung." },
+      { "title": "Vektorbasiert mit Tiefe", "text": "Versetzte Schattenflächen erzeugen einen einfachen 3D-Eindruck, ohne die Muster aus dem SVG-Rendering herauszunehmen." }
+    ],
+    "details": "Pattern Studies ist eine Sammlung generativer Parkettierungen aus dem Kurs Programmiertes Entwerfen. Eine erste Studie wiederholt ein Parallelogramm auf einem SVG-Raster; vier weitere Varianten erweitern das Prinzip mit Spiegelung, Rotation und variierenden Tile-Größen.\n\nInteraktion: Über Regler lassen sich Kachelanzahl, Versatz, Rotation, Größe und Skalierung verändern. In der ersten Variante verschiebt ein Tiefenregler zusätzlich die Schattenebene. Die Komposition aktualisiert sich direkt im Browser.\n\nFarbe: Acht Paletten – darunter Moonlight, Senegal, Forest, Miami, Amber Glow, Neon Party, Electric Sunset und Cosmic Candy – können ausgewählt und mit eigenen Farben kombiniert werden. Die erste Version erzeugt Farbverläufe mit chroma.js.\n\nTechnik: Svelte rendert die Muster als SVG. Die Tile-Logik hält die Fläche auch bei unterschiedlichen Größen gefüllt."
   }
 ];

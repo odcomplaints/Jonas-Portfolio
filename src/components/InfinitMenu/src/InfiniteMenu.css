@@ -197,3 +197,29 @@
     transition: opacity 0.5s ease 0.75s, transform 0.5s ease 0.75s, visibility 0s 0.75s;
 }
 
+
+.infinite-menu-container { transition: opacity 0.4s ease; }
+/* returning from a project: the other discs fade in together with the flying thumbnail */
+[data-morph="close"] .infinite-menu-container { transition: opacity 0.8s cubic-bezier(.65,0,.25,1); }
+.infinite-menu-container.leaving { opacity: 0; pointer-events: none; }
+
+.scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.5s ease;
+}
+.scroll-hint.inactive { opacity: 0; pointer-events: none; }
+.scroll-hint.active { opacity: 0.7; }
+.scroll-hint-arrow { font-size: 1.2rem; animation: scrollHintBounce 1.6s ease-in-out infinite; }
+@keyframes scrollHintBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }

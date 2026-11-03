@@ -55,6 +55,7 @@ uniform sampler2D uTex;
 uniform int uItemCount;
 uniform int uAtlasSize;
 uniform int uSlotMapping[42];
+uniform int uHiddenInstance;
 
 out vec4 outColor;
 
@@ -63,6 +64,7 @@ in float vAlpha;
 flat in int vInstanceId;
 
 void main() {
+    if (vInstanceId == uHiddenInstance) discard;
     int mappedIndex = uSlotMapping[vInstanceId];
     int itemIndex = mappedIndex;
     
@@ -641,6 +643,8 @@ class InfiniteGridMenu {
   smoothRotationVelocity = 0;
   scaleFactor = 1.0;
   movementActive = false;
+  hideActive = false;
+  activeInstance = -1;
 
   constructor(canvas, items, onActiveItemChange, onMovementChange, onInit = null, scale = 1.0) {
     this.canvas = canvas;
@@ -709,7 +713,8 @@ class InfiniteGridMenu {
       uFrames: gl.getUniformLocation(this.discProgram, 'uFrames'),
       uItemCount: gl.getUniformLocation(this.discProgram, 'uItemCount'),
       uAtlasSize: gl.getUniformLocation(this.discProgram, 'uAtlasSize'),
-      uSlotMapping: gl.getUniformLocation(this.discProgram, 'uSlotMapping')
+      uSlotMapping: gl.getUniformLocation(this.discProgram, 'uSlotMapping'),
+      uHiddenInstance: gl.getUniformLocation(this.discProgram, 'uHiddenInstance')
     };
 
     this.discGeo = new DiscGeometry(56, 1);
@@ -788,13 +793,18 @@ class InfiniteGridMenu {
     ).then(loadedItems => {
       const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
       
-      // Find max dimension to match native resolution
-      let maxDim = 0;
+      // Find max dimension to match native resolution - but cap it to 1024 for performance!
+      // High-res thumbnails are the main cause of lag and high GPU memory usage.
+      let nativeMaxDim = 0;
       loadedItems.forEach(({ img }) => {
-          maxDim = Math.max(maxDim, img.width || 0, img.height || 0);
+          nativeMaxDim = Math.max(nativeMaxDim, img.width || 0, img.height || 0);
       });
+      
+      // We cap the cell size to 1024px max. 512px would even be faster and enough for thumbnails!
+      let maxDim = Math.min(nativeMaxDim, 1024);
+      
       // Fallback default
-      if (maxDim === 0) maxDim = 1024;
+      if (maxDim === 0) maxDim = 512;
 
       // Ensure we don't exceed GPU texture limits
       let cellSize = maxDim;
@@ -817,6 +827,8 @@ class InfiniteGridMenu {
         // If image aspect ratio != 1, it will stretch to fill square. 
         // (User asked for "native resolution" which we honor by using maxDim, 
         // but aspect ratio handling is separate - assuming filling the slot is desired for full texture usage)
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, cellSize, cellSize);
         ctx.drawImage(img, x, y, cellSize, cellSize);
 
         // --- NUMMERIERUNG HINZUFÜGEN (Debug entfernt) ---
@@ -896,7 +908,7 @@ class InfiniteGridMenu {
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
 
-    gl.clearColor(0, 0, 0, 0);
+    gl.clearColor(1, 1, 1, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     gl.uniformMatrix4fv(this.discLocations.uWorldMatrix, false, this.worldMatrix);
@@ -917,6 +929,7 @@ class InfiniteGridMenu {
     );
 
     gl.uniform1i(this.discLocations.uItemCount, this.items.length);
+    gl.uniform1i(this.discLocations.uHiddenInstance, this.hideActive ? this.activeInstance : -1);
     gl.uniform1i(this.discLocations.uAtlasSize, this.atlasSize);
     
     if (this.discLocations.uSlotMapping) {
@@ -1021,6 +1034,7 @@ class InfiniteGridMenu {
 
     if (!this.control.isPointerDown) {
       const nearestVertexIndex = this.#findNearestVertexIndex();
+      this.activeInstance = nearestVertexIndex;
       // Use the slot mapping to determine the item index
       const itemIndex = this.slotMapping ? this.slotMapping[nearestVertexIndex] : (nearestVertexIndex % Math.max(1, this.items.length));
       
@@ -1068,12 +1082,45 @@ const defaultItems = [
   }
 ];
 
-export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
+export default function InfiniteMenu({ items = [], scale = 1.0, onOpen, leaving = false, controlRef }) {
   const canvasRef = useRef(null);
+  const containerRef = useRef(null);
   const [activeItem, setActiveItem] = useState(null);
   const [isMoving, setIsMoving] = useState(false);
   const [debugMode, setDebugMode] = useState(false);
   const debugOverlayRef = useRef(null);
+  const stateRef = useRef({});
+  const sketchRef = useRef(null);
+  stateRef.current = { activeItem, leaving, onOpen };
+
+  // Screen rect of the front-facing thumbnail disc
+  const getDiscRect = () => {
+    const box = containerRef.current.getBoundingClientRect();
+    const d = Math.min(box.width, box.height) * 0.695;
+    return { left: box.left + (box.width - d) / 2, top: box.top + (box.height - d) / 2, width: d, height: d };
+  };
+
+  if (controlRef) controlRef.current = {
+    getDiscRect,
+    setDiscHidden: hidden => { if (sketchRef.current) sketchRef.current.hideActive = hidden; }
+  };
+
+  // Scrolling down (or clicking) on a project opens its detail page
+  const startLeave = () => {
+    const { activeItem: item, leaving: busy, onOpen: open } = stateRef.current;
+    if (busy || !item || !item.title || item.title === 'Demnächst' || !open) return;
+    open(item, getDiscRect());
+  };
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = e => {
+      if (e.deltaY > 20) startLeave();
+    };
+    el.addEventListener('wheel', onWheel, { passive: true });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1130,6 +1177,7 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
         sketch.resize();
       }
     };
+    sketchRef.current = sketch;
 
     window.addEventListener('resize', handleResize);
     handleResize();
@@ -1140,21 +1188,14 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
     };
   }, [items, scale]);
 
+  const handleScrollOpen = startLeave;
+
   const handleButtonClick = () => {
-    console.log("Button clicked", activeItem);
-    if (onItemClick) {
-      onItemClick(activeItem);
-    } else if (activeItem?.link) {
-      if (activeItem.link.startsWith('http')) {
-        window.open(activeItem.link, '_blank');
-      } else {
-        console.log('Internal route:', activeItem.link);
-      }
-    }
+    startLeave();
   };
 
   return (
-    <div className="infinite-menu-container">
+    <div ref={containerRef} className={`infinite-menu-container${leaving ? ' leaving' : ''}`}>
       <canvas id="infinite-grid-menu-canvas" ref={canvasRef} />
       
       <div 
@@ -1202,6 +1243,13 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onItemClick }) {
               </div>
             )}
           </div>
+
+          {activeItem.title !== 'Demnächst' && (
+            <div className={`scroll-hint ${isMoving ? 'inactive' : 'active'}`} onClick={handleScrollOpen}>
+              <span>Scrollen für mehr Info</span>
+              <span className="scroll-hint-arrow">&#x2193;</span>
+            </div>
+          )}
         </>
       )}
     </div>

@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(5, 5, 10, 0.95);
+  background: rgba(0, 0, 0, 0.97);
   backdrop-filter: blur(8px);
   z-index: 10000;
   display: flex;
@@ -28,7 +28,7 @@
   min-height: auto; /* Allow content to dictate height */
   padding: 100px 2rem 60px;
   margin: 0 auto;
-  color: #e0e0e0;
+  color: #222;
   font-family: 'Inter', sans-serif;
   position: relative;
 }
@@ -38,12 +38,12 @@
   font-family: 'Anton', sans-serif;
   font-size: 4rem;
   margin-bottom: 3rem;
-  color: #fff;
+  color: #000;
   text-transform: uppercase;
   letter-spacing: 2px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
   padding-bottom: 1rem;
-  background: linear-gradient(90deg, #fff, #aaa);
+  background: linear-gradient(90deg, #000, #555);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
@@ -55,12 +55,12 @@
   font-size: 1.5rem;
   margin-top: 3rem;
   margin-bottom: 1rem;
-  color: #fff;
+  color: #000;
   text-transform: uppercase;
   letter-spacing: 1px;
   position: relative;
   padding-left: 1rem;
-  border-left: 2px solid #fff;
+  border-left: 2px solid #000;
 }
 
 .legal-content h3 {
@@ -68,34 +68,34 @@
   font-size: 1.1rem;
   margin-top: 2rem;
   margin-bottom: 0.5rem;
-  color: #ccc;
+  color: #333;
   font-weight: 600;
 }
 
 .legal-content p {
   line-height: 1.7;
   margin-bottom: 1.25rem;
-  color: #b0b0b0;
+  color: #444;
   font-size: 1rem;
 }
 
 .legal-content strong {
-  color: #fff;
+  color: #000;
   font-weight: 600;
 }
 
 /* Links */
 .legal-content a {
-  color: #fff;
+  color: #000;
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
   transition: all 0.2s ease;
 }
 
 .legal-content a:hover {
-  border-bottom-color: #fff;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
+  border-bottom-color: #000;
+  color: #000;
+  background: rgba(0, 0, 0, 0.05);
 }
 
 /* Close Button */
@@ -105,10 +105,10 @@
   right: 30px;
   width: 50px;
   height: 50px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 50%;
-  color: #fff;
+  color: #000;
   font-size: 1.5rem;
   display: flex;
   align-items: center;
@@ -120,10 +120,10 @@
 }
 
 .legal-close:hover {
-  background: #fff;
-  color: #000;
+  background: #000;
+  color: #fff;
   transform: rotate(90deg) scale(1.1);
-  border-color: #fff;
+  border-color: #000;
 }
 
 /* Scrollbar styling for the overlay */
@@ -136,13 +136,13 @@
 }
 
 .legal-overlay::-webkit-scrollbar-thumb {
-  background: #333;
+  background: #bbb;
   border-radius: 4px;
   border: 2px solid var(--primary-bg);
 }
 
 .legal-overlay::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #888;
 }
 
 /* Responsive */
