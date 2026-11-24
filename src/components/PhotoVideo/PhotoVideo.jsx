@@ -16,9 +16,8 @@ const PhotoVideo = () => {
   return (
     <>
       {/* Section 1: Dome Gallery */}
-      <div style={{
-        width: '100vw',
-        height: '100vh',
+      <div className="full-viewport-height" style={{
+        width: '100%',
         background: 'var(--primary-bg)',
         position: 'relative',
         scrollSnapAlign: 'start',

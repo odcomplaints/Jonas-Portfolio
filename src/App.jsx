@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Hyperspeed, { hyperspeedPresets } from './components/Hyperspeed/Hyperspeed';
 import Typewriter from './components/Typewriter/Typewriter';
+import TechText from './components/TechText/TechText';
 import FlowingMenu from './components/FlowingMenu/FlowingMenu';
 import MagicBento from './components/MagicBento/MagicBento';
 import PhotoVideo from './components/PhotoVideo/PhotoVideo';
@@ -26,20 +27,27 @@ import photoVideoImg3 from './components/photography/IMG_1887.png';
 import photoVideoImg4 from './components/photography/IMG_6562.png';
 
 import './assets/fonts/fonts.css';
-import './assets/glitch.css';
 import './App.css'
 
-const fontList = [
-  "'Courier New', monospace", 
-  "'Inter', sans-serif",
-  "'Playfair Display', serif",
-  "'Space Mono', monospace",
-  "'Righteous', cursive",
-  "'Permanent Marker', cursive",
-  "'Abril Fatface', cursive",
-  "'Anton', sans-serif", 
-  "'Pacifico', cursive"
+const techTextPresets = [
+  { labels: false },
+  {
+    reveal: 'area', reach: 240, softness: 0.85, lineStyle: 'solid',
+    strokeWidth: 1, specks: 0, labels: false, intro: 'type', introDuration: 1.4
+  },
+  {
+    fontFamily: '"Geist Mono", monospace', fontWeight: 500, letterSpacing: -0.02,
+    dashLength: 2, dashGap: 2, strokeWidth: 1,
+    specks: 32, labels: false, intro: 'assemble', introDuration: 2.2
+  },
+  {
+    fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 400,
+    letterSpacing: -0.03, lineStyle: 'solid', strokeWidth: 1.25, specks: 6,
+    bounce: 0.75, labels: true, intro: 'metrics', introDuration: 2.8, guides: true
+  }
 ];
+
+const greetingCycleDuration = 6000;
 
 const greetings = [
   "Hallo",      // German
@@ -59,7 +67,7 @@ const introductions = [
   "저는 Jonas 입니다"     // Korean
 ];
 
-import { projects } from './content/projects';
+import { projects } from './content/project-settings';
 
 // SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
 const emptyImage = `data:image/svg+xml;base64,${btoa(`
@@ -70,6 +78,7 @@ const emptyImage = `data:image/svg+xml;base64,${btoa(`
 
 const comingSoonItem = {
   image: emptyImage,
+  placeholder: true,
   link: '',
   title: 'Demnächst',
   description: 'Weitere Projekte sind auf dem Weg!'
@@ -77,13 +86,25 @@ const comingSoonItem = {
 
 const designItemsRaw = projects;
 
-const designItems = [...designItemsRaw, ...Array(42 - designItemsRaw.length).fill(comingSoonItem)];
+const designItems = [...designItemsRaw, ...Array(Math.max(0, 42 - designItemsRaw.length)).fill(comingSoonItem)];
 
 function App() {
   const [showDesigns, setShowDesigns] = useState(false);
-  const [currentFontIndex, setCurrentFontIndex] = useState(0);
-  const [currentGreetingIndex, setCurrentGreetingIndex] = useState(0);
-  const [isGlitching, setIsGlitching] = useState(false);
+  const [greetingCycle, setGreetingCycle] = useState(0);
+  const currentGreetingIndex = greetingCycle % greetings.length;
+  const currentPreset = techTextPresets[greetingCycle % techTextPresets.length];
+  const greetingSweepGroup = useMemo(
+    () => ({
+      cycle: greetingCycle,
+      startedAt: null,
+      ready: [false, false],
+      pointer: null,
+      duration: greetingCycleDuration,
+      completed: false,
+      onComplete: () => setGreetingCycle((prev) => prev + 1)
+    }),
+    [greetingCycle]
+  );
   const [isWarping, setIsWarping] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showPhotoVideo, setShowPhotoVideo] = useState(false);
@@ -106,29 +127,30 @@ function App() {
   };
 
   // One shared thumbnail layer flies between the menu disc and the detail hero
-  const flyThumbnail = (image, discRect, heroRect, toHero, onDone) => {
+  const flyThumbnail = (item, discRect, heroRect, toHero, onDone) => {
     const root = document.documentElement;
     const natural = new Image();
-    natural.src = image;
+    natural.src = item.image;
     const iw = natural.naturalWidth || 1;
     const ih = natural.naturalHeight || 1;
     // The disc stretches the image over a square; the hero shows it uncropped (contain)
     const stretchSize = (r) => `${r.width}px ${r.height}px`;
-    const coverSize = (r) => {
-      const k = Math.min(r.width / iw, r.height / ih);
+    const coverSize = (r, scale = 1) => {
+      const k = Math.min(r.width / iw, r.height / ih) * scale;
       return `${iw * k}px ${ih * k}px`;
     };
     const frame = (r, size, radius) => ({
       left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
       backgroundSize: size, borderRadius: radius
     });
-    const disc = (r) => frame(r, stretchSize(r), '50%');
+    const disc = (r) => frame(r, item.thumbnailFit === 'contain' ? coverSize(r, 0.68) : stretchSize(r), '50%');
     const hero = (r) => frame(r, coverSize(r), '0px');
 
     const el = document.createElement('div');
     Object.assign(el.style, {
       position: 'fixed', zIndex: 10050, pointerEvents: 'none', overflow: 'hidden',
-      backgroundImage: `url(${image})`, backgroundRepeat: 'no-repeat',
+      backgroundImage: `url(${item.image})`, backgroundRepeat: 'no-repeat',
+      backgroundColor: item.thumbnailFit === 'contain' ? '#fff' : 'transparent',
       backgroundPosition: 'center', willChange: 'left, top, width, height'
     });
     const first = toHero ? disc(discRect) : hero(heroRect);
@@ -168,7 +190,7 @@ function App() {
   };
 
   const openProject = (item, discRect) => {
-    if (morphBusy.current || item.title === 'Demnächst') return;
+    if (morphBusy.current || item.placeholder) return;
     morphBusy.current = true;
     morphItem.current = item;
     const rectOf = (sel) => document.querySelector(sel)?.getBoundingClientRect();
@@ -183,7 +205,7 @@ function App() {
       return;
     }
     flyText(textFrom);
-    flyThumbnail(item.image, discRect, hero.getBoundingClientRect(), true, endMorph);
+    flyThumbnail(item, discRect, hero.getBoundingClientRect(), true, endMorph);
   };
 
   const closeProject = () => {
@@ -205,7 +227,7 @@ function App() {
       return;
     }
     menuCtl.current.setDiscHidden(true);
-    flyThumbnail(selectedProject.image, menuCtl.current.getDiscRect(), box, false, finish);
+    flyThumbnail(selectedProject, menuCtl.current.getDiscRect(), box, false, finish);
   };
   
   const [hyperspeedOptions] = useState(hyperspeedPresets.one);
@@ -213,11 +235,15 @@ function App() {
 
   const aboutFitRef = useRef(null);
 
-  // Scales the about page to fit the viewport so it never needs a scrollbar
+  // Keep the desktop composition fitted; smaller viewports scroll instead.
   useEffect(() => {
     const el = aboutFitRef.current;
     if (!showAbout || !el) return;
     const fit = () => {
+      if (window.matchMedia('(max-width: 1024px), (max-height: 700px)').matches) {
+        el.style.transform = '';
+        return;
+      }
       const scale = Math.min(1, (window.innerHeight - 40) / el.offsetHeight, window.innerWidth / el.offsetWidth);
       el.style.transform = `scale(${scale})`;
     };
@@ -303,18 +329,12 @@ function App() {
   ];
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIsGlitching(true);
-      setTimeout(() => {
-        setCurrentFontIndex((prev) => (prev + 1) % fontList.length);
-        setCurrentGreetingIndex((prev) => (prev + 1) % greetings.length);
-      }, 150); // Change font & text exactly in the middle of the glitch
-      setTimeout(() => {
-        setIsGlitching(false);
-      }, 300); // Stop glitch after 300ms
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timeout = setTimeout(() => {
+      setGreetingCycle((prev) => prev + 1);
+    }, greetingCycleDuration * (reducedMotion ? 1 : 3));
+    return () => clearTimeout(timeout);
+  }, [greetingCycle]);
 
   return (
     <>
@@ -366,17 +386,11 @@ function App() {
           
           <div className="content-box" style={{ opacity: isWarping ? 0 : 1, transition: 'opacity 0.3s ease' }}>
             <div className="text-container">
-              <h1 
-                className={`title-hallo ${isGlitching ? 'glitch-active' : ''}`}
-                style={{ fontFamily: fontList[currentFontIndex] }} // Removed transition for instant switch during glitch
-              >
-                {greetings[currentGreetingIndex]}
+              <h1 className="title-hallo" onMouseDown={(event) => event.stopPropagation()}>
+                <TechText key={`greeting-${greetingCycle}`} {...currentPreset} text={greetings[currentGreetingIndex]} align="left" fontSize={100} sweepGroup={greetingSweepGroup} sweepIndex={0} />
               </h1>
-              <h2 
-                className={`title-sub`}
-                style={{ fontFamily: fontList[currentFontIndex] }}
-              >
-                <Typewriter text={introductions[currentGreetingIndex]} delay={70} />
+              <h2 className="title-sub" onMouseDown={(event) => event.stopPropagation()}>
+                <TechText key={`introduction-${greetingCycle}`} {...currentPreset} text={introductions[currentGreetingIndex]} align="left" fontSize={70} sweepGroup={greetingSweepGroup} sweepIndex={1} />
               </h2>
               <p className="description-text">
                 <Typewriter 
@@ -397,6 +411,7 @@ function App() {
             <div className="footer-left">
               <span onClick={() => setShowImpressum(true)} style={{ cursor: 'pointer' }}>Impressum</span>
               <span onClick={() => setShowDatenschutz(true)} style={{ cursor: 'pointer' }}>Datenschutzerklärung</span>
+              {import.meta.env.DEV && <a href="/admin" style={{ color: 'inherit' }}>Admin</a>}
             </div>
             <div className="footer-center">
               <div className="scroll-indicator">↓</div>
@@ -409,7 +424,7 @@ function App() {
           </footer>
         </section>
         <section className="section" id="overview">
-          <div style={{ height: '60vh', width: '100%', position: 'relative' }}>
+          <div className="overview-menu">
             <FlowingMenu
               textColor="#000000"
               bgColor="#ffffff"
@@ -474,7 +489,7 @@ function App() {
 
       {/* Design & Code (bleibt unter dem Projekt gemountet, damit die Auswahl beim Zurückscrollen erhalten bleibt) */}
       {showDesigns && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999 }}>
+        <div className="full-viewport-height" style={{ position: 'fixed', top: 0, left: 0, width: '100%', background: 'var(--primary-bg)', zIndex: 9999 }}>
           <button
             onClick={() => {
               setShowDesigns(false);
@@ -502,7 +517,7 @@ function App() {
             ))}
           </div>
           {viewMode === 'spin' ? (
-            <div style={{ height: '100vh', width: '100vw' }}>
+            <div className="full-viewport-height" style={{ width: '100%' }}>
               <InfiniteMenu
                 items={designItems}
                 leaving={menuLeaving}
@@ -518,7 +533,7 @@ function App() {
 
       {/* Foto & Video */}
       {showPhotoVideo && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto', scrollSnapType: 'y mandatory', display: 'flex', flexDirection: 'column' }}>
+        <div className="full-viewport-height" style={{ position: 'fixed', top: 0, left: 0, width: '100%', background: 'var(--primary-bg)', zIndex: 9999, overflowY: 'auto', scrollSnapType: 'y mandatory', display: 'flex', flexDirection: 'column' }}>
           <button
             onClick={() => setShowPhotoVideo(false)}
             className="back-button-floating" aria-label="Zurück"
@@ -532,7 +547,7 @@ function App() {
 
       {/* Über Mich */}
       {showAbout && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--primary-bg)', zIndex: 9999, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="about-overlay">
           <button
             onClick={() => setShowAbout(false)}
             className="back-button-floating" aria-label="Zurück"
@@ -540,7 +555,7 @@ function App() {
           >
             <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>←</span>
           </button>
-          <div ref={aboutFitRef} className="about-fit" style={{ width: '100%', maxWidth: '1440px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+          <div ref={aboutFitRef} className="about-fit">
             <h2 className="section-heading">Über Mich</h2>
             <MagicBento />
           </div>

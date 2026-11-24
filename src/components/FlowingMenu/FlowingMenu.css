@@ -120,5 +120,9 @@
   .marquee span {
     font-size: 1.5rem;
   }
+
+  .marquee {
+    visibility: hidden;
+  }
 }
 

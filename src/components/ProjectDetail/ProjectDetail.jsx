@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './ProjectDetail.css';
-import { projects as allProjects } from '../../content/projects';
+import { projects as allProjects } from '../../content/project-settings';
 
 const featureLayouts = {
   'Magentic Watchfaces': 'watchfaces',
@@ -57,11 +57,11 @@ const splitDetailSections = (details) => {
 
 const formatPlainText = (value) => value.replace(/\*\*/g, '').replace(/\*/g, '');
 
-const getRelatedProjects = (project) => {
+const getRelatedProjects = (project, projects) => {
   const projectTags = project.tags || [];
 
-  return allProjects
-    .filter((item) => item.title !== project.title)
+  return projects
+    .filter((item) => item.id !== project.id)
     .map((item) => {
       const sharedTags = (item.tags || []).filter((tag) => projectTags.includes(tag)).length;
       return { ...item, sharedTags };
@@ -70,7 +70,7 @@ const getRelatedProjects = (project) => {
     .slice(0, 3);
 };
 
-const ProjectDetail = ({ project, onBack, onSelectProject }) => {
+const ProjectDetail = ({ project, onBack, onSelectProject, relatedItems = allProjects }) => {
   const [debugMode, setDebugMode] = useState(false);
   const [transform, setTransform] = useState({ x: 0, y: -20, scale: 1 });
 
@@ -140,11 +140,11 @@ const ProjectDetail = ({ project, onBack, onSelectProject }) => {
 
   const ProjectComponent = project.component;
   const detailSections = splitDetailSections(project.details);
-  const relatedProjects = getRelatedProjects(project);
+  const relatedProjects = getRelatedProjects(project, relatedItems);
   const hasMedia = Boolean(ProjectComponent || project.image);
   const facts = project.facts || [];
   const features = project.features || [];
-  const featureLayout = featureLayouts[project.title] || 'default';
+  const featureLayout = featureLayouts[project.layoutKey || project.title] || 'default';
   const design = project.design;
   const desktopShots = (project.gallery || []).filter((shot) => shot.device !== 'mobile');
   const mobileShots = (project.gallery || []).filter((shot) => shot.device === 'mobile');
@@ -359,6 +359,22 @@ const ProjectDetail = ({ project, onBack, onSelectProject }) => {
           </section>
         )}
 
+        {project.story?.length > 0 && (
+          <section className="project-story">
+            {project.story.map((block, index) => (
+              <article className="project-story-block" key={`${index}-${block.title || block.text.slice(0, 20)}`}>
+                {block.title && <h2 className="project-story-title">{block.title}</h2>}
+                {block.text.split('\n').map((line) => (
+                  <p key={line.slice(0, 24)} className="detail-text">{line}</p>
+                ))}
+                {block.images?.map((src) => (
+                  <img key={src} src={src} alt={block.title || project.title} className="project-story-image" loading="lazy" />
+                ))}
+              </article>
+            ))}
+          </section>
+        )}
+
         {features.length > 0 && (
           <section className={`project-section feature-section feature-section--${featureLayout}`}>
             <div className="section-head">
@@ -495,7 +511,7 @@ const ProjectDetail = ({ project, onBack, onSelectProject }) => {
                   onClick={() => handleRelatedProjectClick(item)}
                 >
                   <div className="related-image-wrap">
-                    <img src={item.image} alt={item.title} className="related-image" />
+                    <img src={item.image} alt={item.title} className={`related-image${item.thumbnailFit === 'contain' ? ' is-contained' : ''}`} />
                   </div>
                   <div className="related-copy">
                     <h3>{item.title}</h3>

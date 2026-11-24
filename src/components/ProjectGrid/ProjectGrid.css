@@ -50,6 +50,16 @@
   display: block;
 }
 
+.project-grid-thumb.is-contained {
+  background: #fff;
+}
+
+.project-grid-thumb.is-contained img {
+  box-sizing: border-box;
+  padding: 16%;
+  object-fit: contain;
+}
+
 .project-grid-card:hover .project-grid-thumb {
   transform: scale(1.04);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
@@ -108,5 +118,10 @@
 @media (max-width: 768px) {
   .view-toggle {
     top: 20px;
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 1.5rem 1rem;
   }
 }

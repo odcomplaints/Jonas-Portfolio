@@ -2,7 +2,7 @@ import { useState } from 'react';
 import OrbitImages from '../OrbitImages/OrbitImages';
 import './Contact.css';
 
-import { projects } from '../../content/projects';
+import { projects } from '../../content/project-settings';
 
 const orbitImages = [...new Set(projects.map((p) => p.image).filter(Boolean))];
 const CONTACT_MAIL = 'jonas.geiger.26@gmail.com';

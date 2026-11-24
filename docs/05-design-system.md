@@ -51,7 +51,7 @@
 |---|---|---|
 | Body (global) | `system-ui, Avenir, Helvetica, Arial, sans-serif` | `index.css` |
 | UI-/App-Text | `-apple-system, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif` | `App.css` |
-| Landing-Begrüßung (rotiert alle 3 s) | Courier New, Inter 900, Playfair Display 900 italic, Space Mono 700, Righteous, Permanent Marker, Abril Fatface, Anton, Pacifico | `assets/fonts/fonts.css` (Google Fonts via `@import`) |
+| Landing-Begrüßung (wechselt nach jedem Durchlauf) | TechText-Presets Vector, Lens, Mono und Serif | `components/TechText/TechText.jsx` |
 | Monospace-Details | `monospace`, `Courier New` | `App.css` |
 | OD-Complaints-Brand | Optimus Princeps (lokal: `assets/fonts/OptimusPrinceps.woff2`, in Versalien) + Geist/Inter für UI | Projekt-Eintrag 2 |
 
@@ -60,8 +60,8 @@ Begrüßungen (6 Sprachen): Hallo, 你好, Hello, Ciao, こんにちは, 안녕�
 ## Effekte & Animationen
 | Effekt | Wo | Datei |
 |---|---|---|
-| Glitch beim Wechsel | Landing-Titel | `assets/glitch.css` |
-| Typewriter | Landing, Warp-Text | `Typewriter.jsx` |
+| TechText mit wechselnden Presets und einer gemeinsamen Auswahl über beide Zeilen | Landing-Begrüßung und Vorstellung | `components/TechText/TechText.jsx` |
+| Typewriter | Landing-Beschreibung, Warp-Text | `Typewriter.jsx` |
 | Warp (Maus halten) | Landing | `App.jsx` + Hyperspeed |
 | Staggered Panels | Sidebar | StaggeredMenu |
 | Marquee on hover | Übersicht | FlowingMenu |
@@ -73,7 +73,8 @@ Begrüßungen (6 Sprachen): Hallo, 你好, Hello, Ciao, こんにちは, 안녕�
 | Orbit (Herz) | Kontakt | OrbitImages |
 
 ## Layout-Regeln
-- Hauptseite: `.scroll-container` mit Scroll-Snap, jede Etappe = 100 vh.
+- Hauptseite: Scroll-Snap zwischen den Bildschirm-Etappen, auch auf mobilen Geräten. Bis 1024 px Breite oder bei geringer Höhe können längere Abschnitte über die Bildschirmhöhe hinauswachsen; Kontakt und Footer fließen untereinander.
+- Über mich: Desktop-Komposition wird eingepasst; bis 1024 px Breite oder 700 px Höhe ist das Overlay scrollbar und die Karten bleiben lesbar.
 - ProjectDetail: Grid 5fr / 6fr (Bild links, Titel rechts), unter 900 px einspaltig.
 - Hero-Bild: quadratisch (`is-square`) bei Bildern, 16:9 bei Komponenten.
 - Toggle `spin | grid`: runder Button oben mittig im Design-Overlay.

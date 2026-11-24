@@ -8,8 +8,8 @@ import project6Thumb from '../components/InfinitMenu/projects/6/thumbnail.png';
 import project7Thumb from '../components/InfinitMenu/projects/7/thumbnail.png';
 import project9Thumb from '../components/InfinitMenu/projects/9/thumbnail.png';
 import project10Thumb from '../components/InfinitMenu/projects/10/thumbnail.png';
-import project11Thumb from '../components/InfinitMenu/projects/11/thumbnail.png';
-import project12Thumb from '../components/InfinitMenu/projects/12/thumbnail.png';
+import project11Thumb from '../components/InfinitMenu/projects/Pi-hole_vector_logo.svg.webp';
+import project12Thumb from '../components/InfinitMenu/projects/Raspberry_Pi_Logo.svg';
 import project13Thumb from '../components/InfinitMenu/projects/thumbnailv8-1600x900.png';
 import shotHome from '../components/InfinitMenu/projects/2/shot-home.jpg';
 import shotHomeWork from '../components/InfinitMenu/projects/2/shot-home-work.jpg';
@@ -27,6 +27,8 @@ import shotMobileBooking from '../components/InfinitMenu/projects/2/shot-mobile-
 // Import components if needed
 import Project9 from '../components/InfinitMenu/projects/4/Project9';
 
+import plutoInterface from '../components/InfinitMenu/projects/7/interface-1-1095x.png';
+import plutoResearch from '../components/InfinitMenu/projects/7/recherche-1095x.jpg';
 import plutoSurface from '../components/InfinitMenu/projects/7/pluto-surface.webp';
 import plutoImages from '../components/InfinitMenu/projects/7/pluto-images.webp';
 import plutoCharon from '../components/InfinitMenu/projects/7/charon.webp';
@@ -39,6 +41,15 @@ import plutoKuiperStudy from '../components/InfinitMenu/projects/7/pluto-kuiper-
 import plutoNewHorizonsStory from '../components/InfinitMenu/projects/7/pluto-new-horizons-story.webp';
 import plutoSurfaceStory from '../components/InfinitMenu/projects/7/pluto-on-the-surface.webp';
 import plutoIntro from '../components/InfinitMenu/projects/7/pluto-intro.mp4';
+import caseUsers from '../components/InfinitMenu/projects/13/skrtskrti-1095x.png';
+import caseProblem from '../components/InfinitMenu/projects/13/group-16-1095x.png';
+import caseResearch from '../components/InfinitMenu/projects/13/group-23-1095x.png';
+import casePersonas from '../components/InfinitMenu/projects/13/group-19-1095x.png';
+import caseCanvas from '../components/InfinitMenu/projects/13/group-15-1-1095x.png';
+import caseAdjectives from '../components/InfinitMenu/projects/13/group-25-1095x.png';
+import casePrinciples from '../components/InfinitMenu/projects/13/group-21-1095x.png';
+import caseMoodboard from '../components/InfinitMenu/projects/13/group-24-1095x.png';
+import caseResult from '../components/InfinitMenu/projects/13/image-6-1095x.png';
 import praxis1 from '../components/InfinitMenu/projects/13/praxis-1.jpg';
 import praxis2 from '../components/InfinitMenu/projects/13/praxis-2.jpg';
 import praxis3 from '../components/InfinitMenu/projects/13/praxis-3.jpg';
@@ -49,6 +60,7 @@ import watchface3 from '../components/watchfaces/Magentic3.png';
 import watchfaceDemo2 from '../components/watchfaces/watchface_2.mov';
 import watchfaceDemo3 from '../components/watchfaces/watchface_3.mov';
 import patternPreview from '../components/pattern/pattern-preview.svg';
+import cipherCraftThumb from '../assets/pwprojekt-hero.png';
 export const projects = [
   {
     "image": project1Thumb,
@@ -251,13 +263,13 @@ export const projects = [
       { "value": "2015", "label": "New-Horizons-Vorbeiflug" },
       { "value": "9,5 Jahre", "label": "Reisezeit von New Horizons" }
     ],
-    "features": [
-      { "title": "Eine Reise durch die Zeit", "text": "Die Kapitel führen von Tombaughs Entdeckung 1930 über Plutos Herabstufung bis zum Vorbeiflug von New Horizons im Jahr 2015." },
-      { "title": "Pluto und Charon", "text": "Das Doppelsystem wird über Größenverhältnisse, Umlauf und Gezeitenbindung erklärt: Charon macht etwa zwölf Prozent der Masse Plutos aus." },
-      { "title": "Die Monde im Blick", "text": "Eine eigene Station zeigt Styx, Nix, Kerberos und Hydra – Monde, die das Hubble-Weltraumteleskop ab 2005 entdeckte." },
-      { "title": "Warum ein Zwergplanet?", "text": "Die drei Kriterien der Internationalen Astronomischen Union machen nachvollziehbar, warum Pluto 2006 seinen Planetenstatus verlor." },
-      { "title": "Der Vorbeiflug", "text": "Nach neun Jahren Reise passierte New Horizons Pluto in rund 12.500 Kilometern Abstand und enthüllte eine überraschend aktive Eiswelt." },
-      { "title": "Vom Kuipergürtel bis zur Oberfläche", "text": "Zusätzliche Studien verbinden die Scrollytelling-Geschichte mit interaktiven Ansichten des Kuipergürtels und hochauflösenden Pluto-Bildern." }
+    "story": [
+      { "title": "Vision", "text": "Unsere Vision war es, Pluto nicht nur als wissenschaftliches Objekt zu vermitteln, sondern als erlebbare Umgebung. Wir wollten einen Raum schaffen, in dem Besucher:innen in den Kosmos „eintreten“ können und Wissenschaft emotional wie spielerisch erfahrbar wird." },
+      { "title": "Skizzen / Raumkonzept", "text": "In unseren Entwurfsskizzen war es uns wichtig, dass das Interface das Thema Pluto nicht nur darstellt, sondern auch haptisch erfahrbar macht. Zentrale Idee war eine große Kugel, die Pluto verkörpert und wie ein überdimensionaler Trackball zur Navigation genutzt werden kann. Dieses physische Interface soll im Zentrum eines immersiv konzipierten Raums stehen, der Besucher:innen visuell und räumlich in eine Weltraumatmosphäre versetzt." },
+      { "title": "Physisches Interface", "text": "Ausgehend von der Erkenntnis, dass Charon – Plutos größter Mond – etwa halb so groß ist wie der Planet selbst, entstand die Idee einer computermaus-ähnlichen Steuerung. Mit vier kugelförmigen Lenkrollen hielten wir die Kugel, die Pluto darstellt, schwebend in Position. Darunter haben wir die Unterseite einer optischen Computermaus montiert. Charon wurde an ein Hebelsystem geschraubt, das die linke Maustaste derselben Maus betätigte. So entstand ein einfaches, aber wirkungsvolles Interface: Eine Art Trackball zur Navigation sowie ein zweites Element als Trigger für Interaktionen.", "images": [plutoInterface] },
+      { "title": "Recherche", "text": "Die Fülle an Informationen über Pluto war verblüffend. Viele Podcasts und YouTube-Videos waren voll mit interessanten Fakten und Anekdoten. Auch in der Bücherei gab es viele Möglichkeiten, Informationen zusammenzutragen, aber oft waren die Bücher nicht auf dem aktuellen Stand.", "images": [plutoResearch] },
+      { "title": "Technische Umsetzung", "text": "Pluto 3D-Exploration\nKonzept & Technik: Ziel war eine immersive Web-Anwendung zur Erkundung von Pluto, umgesetzt mit Three.js und Threlte.\nErgebnis: Eine stabile, performante Anwendung, die Pluto ästhetisch und informativ in den Mittelpunkt stellt." },
+      { "title": "Unser Exponat", "text": "Durch die Kombination von kuratiertem Erzählstrang, explorativen Deep-Dives und immersiver 3D-Umgebung gelingt es, Pluto sowohl inhaltlich als auch räumlich erlebbar zu machen. Wir haben den Fokus bewusst auf Detailtiefe und Atmosphäre gelegt, um die Aufmerksamkeit der Besucher:innen zu lenken und gleichzeitig die Inhalte verständlich zu vermitteln. Die technische Umsetzung mit modernen Web-Technologien ermöglicht eine interaktive Erfahrung, die Lernen, Entdecken und spielerische Elemente miteinander verbindet. So entsteht ein Ausstellungskonzept, das Pluto nicht nur als wissenschaftliches Objekt zeigt, sondern als zugängliche, erlebbare Welt." }
     ],
     "localVideo": plutoIntro,
     "gallery": [
@@ -272,8 +284,7 @@ export const projects = [
       { "src": plutoHorizons, "caption": "Die Sonde New Horizons" },
       { "src": plutoKuiper, "caption": "Der Kuipergürtel jenseits von Neptun" },
       { "src": plutoDwarfs, "caption": "Zwergplaneten im Vergleich" }
-    ],
-    "details": "Pluto trägt die Kleinplaneten-Nummer 134340. „Pluto: The Fallen King“ erzählt die Geschichte einer fernen Eiswelt – von ihrer Entdeckung als neunter Planet bis zu ihrer Neuklassifizierung als Zwergplanet.\n\n1930 entdeckte Clyde Tombaugh am Lowell Observatory einen wandernden Lichtpunkt auf zwei Fotoplatten. Ein Zeiss-Blinkkomparator machte die minimale Bewegung sichtbar; am 13. März wurde die Entdeckung öffentlich bekannt gegeben. 2006 definierte die Internationale Astronomische Union den Planetenstatus neu: Pluto erfüllt die Kriterien für eine Sonnenumlaufbahn und eine annähernd runde Form, teilt seine Umlaufbahn aber mit vielen anderen Körpern des Kuipergürtels.\n\nDie Reise von New Horizons begann 2006. Nach rund 9,5 Jahren erreichte die Sonde Pluto und passierte ihn am 14. Juli 2015 in etwa 12.500 Kilometern Abstand. Die Bilder zeigten eine aktive Oberfläche mit der herzförmigen, von Stickstoffeis geprägten Sputnik Planitia, Wassereisbergen und einer vielschichtigen Atmosphäre.\n\nDie Geschichte führt außerdem zu Charon und den vier kleinen Monden Styx, Nix, Kerberos und Hydra. Die ergänzenden Kuipergürtel-Studien erweitern das Scrollytelling um interaktive Visualisierungen. Technisch verbindet das Projekt React und Vite mit GSAP-Scrollanimationen, 3D-Szenen und einer zusätzlichen Svelte-Studie."
+    ]
   },
   {
     "image": project9Thumb,
@@ -317,6 +328,7 @@ export const projects = [
   },
   {
     "image": project11Thumb,
+    "thumbnailFit": "contain",
     "title": "Pi-Hole AD-Block",
     "description": "Pi-Hole AD-Block System filtert Werbungs anfragen sauber aus dem Heimnetz",
     "tags": [
@@ -339,6 +351,7 @@ export const projects = [
   },
   {
     "image": project12Thumb,
+    "thumbnailFit": "contain",
     "title": "Raspberry Pi Heim Server",
     "description": "Localer Tunnel zugriff auf Heimserver über Raspberry Pi",
     "tags": [
@@ -376,18 +389,16 @@ export const projects = [
       { "value": "3D", "label": "Zahnarztstuhl & Werkzeuge" },
       { "value": "DSGVO", "label": "2-Klick-Karte" }
     ],
-    "features": [
-      { "title": "Leistungsübersicht", "text": "Parodontologie, Zahnerhalt, Prophylaxe, Zahnersatz, Funktionsdiagnostik und Angstpatienten mit eigenen Detailseiten." },
-      { "title": "Praxis- & Teamvorstellung", "text": "Eigene Bereiche für die Ärztin, Praxisräume und Spezialisierungen schaffen Vertrauen, bevor jemand anruft." },
-      { "title": "FAQ & Praxisinfos", "text": "Öffnungszeiten, Anfahrt, Parken und Barrierefreiheit (Fahrstuhl, Eingang, Parkplatz, WC) sind klar beantwortet." },
-      { "title": "Magic Bento & Galerie", "text": "Leistungen erscheinen als interaktive Bento-Karten, Praxisfotos in einer kreisförmigen 3D-Galerie." },
-      { "title": "Dark-Mode-Toggle", "text": "Besucher können zwischen hellem und dunklem Erscheinungsbild wechseln." },
-      { "title": "Kontaktbereich", "text": "Kontaktformular und Anfahrt an einem Ort, mobil mit großen Touch-Flächen." },
-      { "title": "SEO & Schema.org", "text": "Strukturierte Daten und Meta-Tags per react-helmet-async für gute Auffindbarkeit." },
-      { "title": "DSGVO-konforme Karte", "text": "Google Maps wird erst nach einem bewussten Klick geladen." },
-      { "title": "Animationen", "text": "Animierte Texte und Scroll-Reveals sorgen für einen lebendigen, aber ruhigen Auftritt." },
-      { "title": "3D-Zahnarztstuhl", "text": "Ein interaktives 3D-Modell als Blickfang." },
-      { "title": "Performance", "text": "Code-Splitting und Lazy Loading halten die Ladezeiten kurz." }
+    "story": [
+      { "title": "Problem", "text": "Die Anamnese lief bisher komplett auf Papier – und das hat im Alltag einige Probleme mit sich gebracht. Die Formulare waren nicht mehr aktuell und kaum vorsortiert, was das Erfassen der Daten unnötig umständlich gemacht hat. Dazu kam das Risiko, dass wichtige gesundheitliche Faktoren mal übersehen werden – und genau das macht es dem Zahnarzt oder der Zahnärztin schwer, eine sichere und gut durchdachte Behandlung zu planen.", "images": [caseProblem] },
+      { "title": "Research", "text": "Damit mein Redesign auf einer soliden Basis steht, habe ich mir selbst ein paar Fragebögen zusammengestellt und ausgedruckt. Damit wollte ich herausfinden, was Patient:innen bei einer Anamnese wirklich wichtig ist – und was gleichzeitig für die Praxis in diesem Ablauf zählt.", "images": [caseResearch] },
+      { "title": "Nutzer:in", "text": "Beim Umstieg von der Papier-Anamnese auf eine digitale Lösung hatte ich vor allem drei Nutzergruppen im Kopf, an denen ich mich konsequent orientiert habe: Neupatient:innen, die ihre Daten zum ersten Mal komplett eingeben und deshalb von einer klaren, Schritt-für-Schritt-Führung profitieren; Bestandspatient:innen, die ihre bereits gespeicherten Angaben schnell checken und bei Bedarf aktualisieren wollen; und Kinder bzw. Minderjährige, bei denen es auf eine altersgerechte Aufbereitung ankommt – und natürlich darauf, die Eltern bzw. gesetzlichen Vertreter:innen mit einzubinden.", "images": [caseUsers, casePersonas] },
+      { "title": "Value Proposition Canvas", "text": "Mit dem Value Proposition Canvas ist mir schnell klar geworden, worum es im Kern geht: Der bisher ziemlich mühsame Papierkram rund um Anamnese, Dokumentation und Aufklärung soll durch eine intuitive digitale Lösung mit passenden User Flows abgelöst werden. So lassen sich die eigentlichen Ziele erreichen – nämlich Zeit sparen, das Praxisteam entlasten, die Bürokratie schlanker machen und am Ende für zufriedenere Patient:innen und mehr Vertrauen sorgen.", "images": [caseCanvas] },
+      { "title": "Entwicklungsprozess", "text": "Bei der Entwicklung bin ich Schritt für Schritt vorgegangen. Los ging es mit einer offenen Ideation-Phase, in der ich erst einmal möglichst viele Ideen gesammelt habe. Diese habe ich dann in schnellen Scribbles festgehalten, anschließend über eine durchdachte Informationsarchitektur (IA) sinnvoll strukturiert und das Ganze schließlich in konkreten Wireframes ausgearbeitet – so entstand nach und nach ein tragfähiges Grundgerüst für die digitale Anamnese." },
+      { "title": "Design Principles & UI Design", "text": "Auch bei den Design Principles und beim UI-Design bin ich strukturiert vorgegangen:\nDen Anfang machte eine Sammlung von Adjektiven, die das gewünschte Erscheinungsbild auf den Punkt bringen sollten: intuitiv, schnell, vertrauen, gesundheit, reduziert und anbietend.", "images": [caseAdjectives] },
+      { "text": "Im nächsten Schritt habe ich diese Eigenschaften mit den ganz konkreten Bedürfnissen meiner Personas abgeglichen – zum Beispiel dem Zeitmangel und der geringen Frustrationstoleranz, der Unsicherheit im Umgang mit komplexen Interfaces (auch mal bei nachlassender Sehkraft) und der berechtigten Sorge um sensible Daten.\nAus diesem Abgleich haben sich am Ende vier zentrale Design Principles ergeben:", "images": [casePrinciples] },
+      { "title": "Moodboard und Ergebnis", "text": "Ergänzend habe ich ein Moodboard erstellt, um die gewünschte Wirkung und Stimmung der Lösung schon früh greifbar zu machen. Dort habe ich verschiedene visuelle Eindrücke zu Farben, Bildsprache, Typografie und Gesamtstimmung zusammengetragen und miteinander in Beziehung gesetzt, bis ein stimmiges Gesamtbild entstanden ist. Das Moodboard hat mir dann eine klare gestalterische Richtung gegeben, die als Grundlage für alle weiteren Design- und UI-Entscheidungen gedient hat – damit die fertige Anamnese-Lösung durchgehend intuitiv, vertrauenswürdig und angenehm reduziert wirkt.", "images": [caseMoodboard] },
+      { "text": "Als Ergebnis ist eine durchdachte Digitale Anamnese entstanden, die eine strukturierte, vollständige und rechtssichere Erfassung der Patientendaten ermöglicht. Darüber hinaus bietet das Konzept noch deutliches Potenzial, um in Zukunft weiter ausgebaut und noch spezifischer auf einzelne Behandlungsfälle zugeschnitten zu werden.", "images": [caseResult] }
     ],
     "gallery": [
       { "src": praxis1, "caption": "Praxis" },
@@ -414,8 +425,7 @@ export const projects = [
         { "title": "Barrierearm", "text": "Gute Kontraste, klare Struktur und große Klickflächen." },
         { "title": "Mobile first", "text": "Die meisten Patienten suchen die Praxis per Handy." }
       ]
-    },
-    "details": "Ziel:\nEine Praxis-Website, die Patienten schnell informiert und Vertrauen aufbaut, mit klarer Struktur und gutem Mobile-Erlebnis. Umgesetzt für die Praxis von Dr. Cornea in Schwäbisch Gmünd mit Schwerpunkt Parodontologie und Zahnerhalt.\n\nAufbau:\nStartseite mit Hero, Praxisvorstellung, Leistungen, Praxisinfos mit FAQ und Kontakt. Jede Leistung hat eine eigene Unterseite über React Router (/leistungen/:serviceId).\n\nSichtbarkeit:\nMeta-Tags und Schema.org-Daten pro Seite machen die Praxis in der lokalen Suche auffindbar. Karten werden erst nach Einwilligung geladen.\n\nTechnik:\nReact 18, Vite, Tailwind CSS, React Router, react-helmet-async und Lucide Icons. Der 3D-Stuhl und die Zahnarztwerkzeuge nutzen Three.js.\n\nAusbaustufe:\nMit DentHub existiert ein Next.js-Prototyp mit Online-Terminbuchung, KI-Chatbot, Anamnese-Formularen und Dashboard für die Praxis."
+    }
   },
   {
     "image": patternPreview,
@@ -441,5 +451,29 @@ export const projects = [
       { "title": "Vektorbasiert mit Tiefe", "text": "Versetzte Schattenflächen erzeugen einen einfachen 3D-Eindruck, ohne die Muster aus dem SVG-Rendering herauszunehmen." }
     ],
     "details": "Pattern Studies ist eine Sammlung generativer Parkettierungen aus dem Kurs Programmiertes Entwerfen. Eine erste Studie wiederholt ein Parallelogramm auf einem SVG-Raster; vier weitere Varianten erweitern das Prinzip mit Spiegelung, Rotation und variierenden Tile-Größen.\n\nInteraktion: Über Regler lassen sich Kachelanzahl, Versatz, Rotation, Größe und Skalierung verändern. In der ersten Variante verschiebt ein Tiefenregler zusätzlich die Schattenebene. Die Komposition aktualisiert sich direkt im Browser.\n\nFarbe: Acht Paletten – darunter Moonlight, Senegal, Forest, Miami, Amber Glow, Neon Party, Electric Sunset und Cosmic Candy – können ausgewählt und mit eigenen Farben kombiniert werden. Die erste Version erzeugt Farbverläufe mit chroma.js.\n\nTechnik: Svelte rendert die Muster als SVG. Die Tile-Logik hält die Fläche auch bei unterschiedlichen Größen gefüllt."
+  },
+  {
+    "image": cipherCraftThumb,
+    "title": "Cipher Craft",
+    "description": "Ein interaktiver Passwort-Generator mit anpassbaren Zeichenklassen, Stärkeanalyse und lokaler Verarbeitung im Browser.",
+    "link": "/projects/cipher-craft/",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Web Crypto API",
+      "Security"
+    ],
+    "facts": [
+      { "value": "Web Crypto", "label": "Zufallsquelle" },
+      { "value": "Lokal", "label": "Verarbeitung" },
+      { "value": "Live", "label": "Stärkeanalyse" }
+    ],
+    "features": [
+      { "title": "Passwort nach Wunsch", "text": "Länge und verwendete Zeichenklassen lassen sich direkt im Generator konfigurieren." },
+      { "title": "Stärke auf einen Blick", "text": "Eine Live-Analyse zeigt die geschätzte Entropie und ordnet die Passwortstärke ein." },
+      { "title": "Im Browser erzeugt", "text": "Die Anwendung nutzt die Web Crypto API und verarbeitet Passwörter lokal, ohne sie an einen Server zu senden." },
+      { "title": "Direkt kopieren", "text": "Das generierte Passwort lässt sich mit einem Klick in die Zwischenablage übernehmen." }
+    ],
+    "details": "Cipher Craft ist ein interaktiver Passwort-Generator. Die Zeichenklassen und Länge des Passworts lassen sich anpassen; eine Live-Anzeige ordnet die Stärke ein und gibt Rückmeldung zur geschätzten Entropie.\n\nDie Zufallswerte werden über die Web Crypto API des Browsers bezogen. Die Generierung und Analyse laufen lokal im Browser; das Passwort wird nicht an einen Server übertragen. Mit der Kopierfunktion lässt es sich direkt in die Zwischenablage übernehmen.\n\nTechnik: React, TypeScript und Vite. Die Anwendung ist als eigenständige Demo in das Portfolio eingebunden."
   }
 ];

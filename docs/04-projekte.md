@@ -1,6 +1,6 @@
 # 04 – Projekte
 
-Datenquelle: [`src/content/projects.js`](../src/content/projects.js) (Array `projects`, Reihenfolge = Reihenfolge in Spin/Grid/Orbit). Thumbnails: `src/components/InfinitMenu/projects/<Nr>/thumbnail.png`.
+Datenquellen: [`src/content/projects.js`](../src/content/projects.js) für die ursprünglichen Projekte und [`src/content/project-settings.json`](../src/content/project-settings.json) für Änderungen aus dem lokalen Admin-Panel. Sichtbarkeit und Reihenfolge gelten für Spin, Grid, Orbit und verwandte Projekte. Die ursprünglichen Thumbnail-Pfade stehen in den Bild-Imports.
 
 ## Übersicht
 
@@ -63,7 +63,7 @@ E2EE-Messenger (Signal-Protokoll, Socket.io, PWA, IndexedDB). *Platzhalter-Text,
 Kurzeinträge mit generischen Features.
 
 ### 10 / 11 – Pi-Hole, Raspberry Pi Server
-Heimnetz-Projekte (DNS-Filter, Tunnel-Fernzugriff).
+Heimnetz-Projekte (DNS-Filter, Tunnel-Fernzugriff). Thumbnails: `Pi-hole_vector_logo.svg.webp` und `Raspberry_Pi_Logo.svg`; beide werden in den Projektübersichten vollständig eingepasst.
 
 ### 12 – Dentist Website
 Praxis-Website (React 18, Vite, Tailwind, Router, Helmet, Lucide, Three.js): Leistungsseiten, SEO/Schema.org, DSGVO-2-Klick-Karte, FAQ, Magic Bento, Dark-Mode, 3D-Stuhl. Galerie `projects/13/praxis-1..4.jpg`, `stuhl-3d.png`. Praxisdaten (Adresse, Telefon) bewusst nicht übernommen. Ausbaustufe DentHub (Next.js, KI-Chatbot, Terminbuchung).

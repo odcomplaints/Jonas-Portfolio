@@ -5,7 +5,7 @@ const ProjectGrid = ({ items, leaving, onOpen }) => (
     <div className="project-grid">
       {items.map((item) => (
         <button
-          key={item.title}
+          key={item.id}
           type="button"
           className="project-grid-card"
           onClick={(event) => {
@@ -14,7 +14,7 @@ const ProjectGrid = ({ items, leaving, onOpen }) => (
             onOpen(item, { left: r.left, top: r.top, width: r.width, height: r.height });
           }}
         >
-          <span className="project-grid-thumb">
+          <span className={`project-grid-thumb${item.thumbnailFit === 'contain' ? ' is-contained' : ''}`}>
             <img src={item.image} alt={item.title} draggable="false" />
           </span>
           <span className="project-grid-title">{item.title}</span>

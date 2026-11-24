@@ -733,24 +733,13 @@ class InfiniteGridMenu {
     this.instancePositions = this.icoGeo.vertices.map(v => v.position);
     this.DISC_INSTANCE_COUNT = this.icoGeo.vertices.length;
     
-    // --- Slot Mapping ---
     this.slotMapping = new Int32Array(this.DISC_INSTANCE_COUNT);
-    
-    // Initialize all slots to use the "empty" items (assuming items 10-41 are empty)
-    // We start mapping empty slots from index 10 onwards (since we now have 10 projects: 0-9)
-    let emptyIndex = 10;
-    for (let i = 0; i < this.DISC_INSTANCE_COUNT; i++) {
-        this.slotMapping[i] = emptyIndex;
-        emptyIndex++;
-        if (emptyIndex >= this.items.length) emptyIndex = 10; // Wrap around if needed
-    }
-
-    // User specified slots for the 10 projects
-    const activeSlots = [28, 39, 6, 31, 19, 7, 29, 8, 20, 40]; // Projects 0-9 mapped to specific slots
-    activeSlots.forEach((slot, projectIndex) => {
-        if (slot < this.DISC_INSTANCE_COUNT) {
-            this.slotMapping[slot] = projectIndex; // Map to project 0-9
-        }
+    const preferredSlots = [28, 39, 6, 31, 19, 7, 29, 8, 20, 40]
+      .filter((slot) => slot < this.DISC_INSTANCE_COUNT);
+    const slots = [...preferredSlots, ...Array.from({ length: this.DISC_INSTANCE_COUNT }, (_, i) => i)
+      .filter((slot) => !preferredSlots.includes(slot))];
+    slots.forEach((slot, index) => {
+      this.slotMapping[slot] = index % this.items.length;
     });
 
     this.#initDiscInstances(this.DISC_INSTANCE_COUNT);
@@ -822,14 +811,16 @@ class InfiniteGridMenu {
         const x = (index % this.atlasSize) * cellSize;
         const y = Math.floor(index / this.atlasSize) * cellSize;
         
-        // Draw image covering the slot
-        // Just draw it filling the cell. 
-        // If image aspect ratio != 1, it will stretch to fill square. 
-        // (User asked for "native resolution" which we honor by using maxDim, 
-        // but aspect ratio handling is separate - assuming filling the slot is desired for full texture usage)
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x, y, cellSize, cellSize);
-        ctx.drawImage(img, x, y, cellSize, cellSize);
+        if (this.items[index].thumbnailFit === 'contain' && img.width && img.height) {
+          const scale = Math.min(cellSize * 0.68 / img.width, cellSize * 0.68 / img.height);
+          const width = img.width * scale;
+          const height = img.height * scale;
+          ctx.drawImage(img, x + (cellSize - width) / 2, y + (cellSize - height) / 2, width, height);
+        } else {
+          ctx.drawImage(img, x, y, cellSize, cellSize);
+        }
 
         // --- NUMMERIERUNG HINZUFÜGEN (Debug entfernt) ---
         // ctx.fillStyle = "red";
@@ -1108,7 +1099,7 @@ export default function InfiniteMenu({ items = [], scale = 1.0, onOpen, leaving 
   // Scrolling down (or clicking) on a project opens its detail page
   const startLeave = () => {
     const { activeItem: item, leaving: busy, onOpen: open } = stateRef.current;
-    if (busy || !item || !item.title || item.title === 'Demnächst' || !open) return;
+    if (busy || !item || !item.title || item.placeholder || !open) return;
     open(item, getDiscRect());
   };
 

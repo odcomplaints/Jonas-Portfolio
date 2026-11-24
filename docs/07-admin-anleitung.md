@@ -1,20 +1,25 @@
 # 07 – Admin-Anleitung
 
-## Projekt hinzufügen
-1. Thumbnail (quadratisch PNG) nach `src/components/InfinitMenu/projects/<neue Nr>/thumbnail.png` legen. Weitere Bilder daneben ablegen.
-2. In [`src/content/projects.js`](../src/content/projects.js) oben importieren:
-   ```js
-   import project14Thumb from '../components/InfinitMenu/projects/14/thumbnail.png';
-   import shotX from '../components/InfinitMenu/projects/14/shot-x.jpg';
-   ```
-3. Neues Objekt ans Array hängen (Reihenfolge = Anzeigereihenfolge). **Für `image` den Import verwenden, nicht den String-Pfad** (siehe [08](./08-offene-punkte.md), Punkt 1).
-4. `npm run dev` → Design & Code öffnen, prüfen. Dann `npm run build`.
+## Lokales Admin-Panel
+
+1. Im Projektordner `npm run dev` starten und die vom Terminal angezeigte lokale Adresse mit `/admin` öffnen, z. B. `http://localhost:5173/admin`. Auf der Desktop-Startseite führt im Entwicklungsmodus auch der Link **Admin** dorthin.
+2. Projekte suchen, bearbeiten, sortieren und über **Auf der Website sichtbar** ein- oder ausblenden. Die Vorschau zeigt auch ungespeicherte Änderungen.
+3. Neue Projekte beginnen ausgeblendet und benötigen einen eindeutigen Titel und ein Thumbnail. Bilder und Galerie lassen sich als PNG, JPEG oder WebP bis 5 MB hochladen; Galerieeinträge können sortiert und entfernt werden.
+4. **Änderungen speichern** schreibt die Einstellungen nach [`src/content/project-settings.json`](../src/content/project-settings.json). Hochgeladene Bilder werden sofort unter `public/admin-media/` abgelegt, auch wenn danach nicht gespeichert wird.
+5. Einstellungen und hochgeladene Bilder mit dem Projekt sichern bzw. beim Deployment mitnehmen. Anschließend `npm run build` ausführen und die Website neu veröffentlichen. Änderungen sind nicht automatisch online.
+
+Das Panel und seine Schreib-API sind nur im lokalen Vite-Entwicklungsserver verfügbar, nicht im Produktions-Build. Es gibt keinen Login; andere lokale Programme und Nutzer desselben Rechners können darauf zugreifen. Den Entwicklungsserver nicht als öffentliches Admin-System betreiben. Ausgeblendete oder entfernte Projekte sind keine vertraulichen Daten und können weiterhin in Quelldateien oder im Build enthalten sein.
+
+Ausgeblendete Projekte erscheinen weder in Grid und Spin noch im Kontakt-Orbit oder unter „Weitere Projekte“. Das Spin-Menü unterstützt höchstens 42 sichtbare Projekte. Löschen entfernt den Eintrag aus der Website, löscht aber keine Bilddateien; nicht mehr benötigte hochgeladene Bilder können nach Prüfung ihrer Verwendung manuell entfernt werden.
+
+Bei gleichzeitig geöffneten Admin-Tabs wird ein Konflikt beim Speichern gemeldet; dann die Seite neu laden und Änderungen erneut vornehmen. Für eine Sicherung vor größeren Änderungen `project-settings.json` und `public/admin-media/` kopieren. Spezielle Projektinhalte wie Story, Design, lokale Videos und interaktive Komponenten bleiben beim Bearbeiten erhalten, werden aber weiterhin im Code gepflegt.
 
 ## Datenformat eines Projekts
 
 ```js
 {
   "image": project14Thumb,              // Pflicht
+  "thumbnailFit": "contain",           // optional: Logo vollständig in der Vorschau einpassen
   "title": "Name",                      // Pflicht
   "description": "Ein Satz",            // Lead unter Titel
   "link": "https://…",                  // optional: aktiviert Button + CTA „… ist online"
@@ -38,16 +43,9 @@
 
 Alle Felder außer `image`/`title` sind optional – fehlende Abschnitte werden einfach nicht angezeigt.
 
-## Projekt ändern / entfernen
-- Texte: Eintrag in `projects.js` bearbeiten.
-- Entfernen: Objekt löschen. Folgende Stellen aktualisieren sich automatisch (Spin, Grid, Orbit, „Weitere Projekte").
-- Thumbnail tauschen: Datei ersetzen oder Import-Pfad ändern.
+## Projekte im Code pflegen
 
-## Admin-Panel (UI)
-1. Auf der Landing-Seite unten links neben „Datenschutzerklärung" den fast unsichtbaren Link **Admin** klicken.
-2. Editierbar sind nur: Title, Description, Tags, Details, Link; dazu „Add New Project" und „Remove Project".
-3. **Generate Code** gibt `export const projects = [...]` als JSON aus, das du **manuell** in `projects.js` einfügst. Achtung: Es ist reines JSON – Bild-Imports (`image`, `gallery[].src`) werden zu aufgelösten URL-Strings und die `import`-Zeilen fehlen. `facts`, `features`, `gallery`, `design`, `video` bleiben zwar erhalten, sind aber nicht editierbar. Bei komplexen Einträgen deshalb **direkt `projects.js` bearbeiten** und das Panel höchstens als Ansicht nutzen.
-4. Es gibt **keinen Passwortschutz**; geschützt ist nur durch Unauffälligkeit.
+[`src/content/projects.js`](../src/content/projects.js) enthält die ursprünglichen Projekte und ihre importierten Medien. Das Panel speichert bearbeitbare Felder und die Reihenfolge separat in `project-settings.json`; gespeicherte Werte überschreiben die entsprechenden Angaben aus `projects.js`. Neue Basiseinträge erscheinen am Ende. Die ursprünglichen Titel dienen als interne Zuordnung und dürfen nach einer Speicherung nicht direkt in `projects.js` geändert werden. Titel stattdessen im Panel ändern. Original-Galeriebilder werden anhand ihrer Position in der ursprünglichen Galerie zugeordnet; diese Reihenfolge im Code nach einer Speicherung nicht verändern.
 
 ## Häufige Anpassungen
 
