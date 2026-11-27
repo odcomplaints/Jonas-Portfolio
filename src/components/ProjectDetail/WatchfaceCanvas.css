@@ -1,0 +1,62 @@
+.watchface-back-button {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  padding: 8px 18px;
+  border: 1px solid #121212;
+  border-radius: 999px;
+  background: #fff;
+  color: #121212;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.watchface-back-button:hover {
+  background: #121212;
+  color: #fff;
+}
+
+.watchface-fullpage-frame {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 92vh);
+  height: min(92vw, 92vh);
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 24px;
+  background: #f5f5f4;
+  box-shadow: 0 20px 60px rgba(18, 18, 18, 0.18);
+}
+
+.watchface-canvas-card {
+  min-width: 0;
+}
+
+.watchface-canvas-card h3 {
+  margin: 0 0 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--pd-title);
+}
+
+.watchface-canvas-frame {
+  object-fit: cover;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 20px;
+  background: #f5f5f4;
+  box-shadow: 0 16px 40px rgba(18, 18, 18, 0.1);
+}
+
+.watchface-canvas-card p {
+  margin: 10px 0 0;
+  color: var(--pd-text-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+}

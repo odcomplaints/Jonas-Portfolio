@@ -1,0 +1,240 @@
+/*.pv-container {*/
+/*  height: 100vh;*/
+/*  overflow-y: auto;*/
+/*}*/
+
+.photo-video-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+}
+
+.reveal-section {
+  display: block; /* Ensure they have space */
+}
+
+/* Intro Section */
+.pv-intro {
+  margin-bottom: 6rem;
+  text-align: left;
+}
+
+.pv-title {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  font-family: 'Space Mono', monospace;
+  background: linear-gradient(180deg, #fff, #666);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pv-subtitle {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #666;
+  margin-bottom: 1rem;
+  font-family: 'Space Mono', monospace;
+}
+
+.pv-description {
+  max-width: 600px;
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #ccc;
+  font-weight: 300;
+}
+
+/* City / Travel Section */
+.pv-travel-section {
+  margin-bottom: 8rem;
+  overflow: hidden;
+}
+
+.city-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.city-card {
+  flex: 1;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 9/16;
+  transition: transform 0.4s ease;
+}
+
+.city-card:hover {
+  transform: translateY(-10px);
+}
+
+.city-image-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.city-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.city-card:hover .city-image {
+  transform: scale(1.1);
+}
+
+.city-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+}
+
+.city-name {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-family: 'Space Mono', monospace;
+  display: block;
+}
+
+/* Photo Sections (Sport/Fashion) */
+.pv-section {
+  margin-bottom: 8rem;
+}
+
+.pv-section-title {
+  font-size: 2.5rem;
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 1rem;
+  color: #fff;
+  border-left: 4px solid #fff;
+  padding-left: 1rem;
+}
+
+.pv-section-desc {
+  font-size: 1rem;
+  color: #999;
+  margin-bottom: 3rem;
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+/* Grids */
+.pv-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.pv-image-card {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111;
+  aspect-ratio: 4/5;
+  transition: transform 0.3s ease;
+}
+
+.pv-image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.pv-image-card:hover img {
+  opacity: 0.8;
+}
+
+.pv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+}
+
+/* Gear Grid */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.gear-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.gear-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.gear-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #fff;
+}
+
+.gear-role {
+  font-size: 0.8rem;
+  color: #666;
+  font-family: 'Space Mono', monospace;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .photo-video-container {
+    padding: 2rem 1.5rem;
+  }
+
+  .pv-title {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .pv-subtitle {
+     font-size: 0.85rem;
+  }
+  
+  .pv-description {
+     font-size: 0.95rem;
+     line-height: 1.5;
+  }
+
+  .pv-grid-2, .city-grid {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .city-card {
+    aspect-ratio: 16/9;
+  }
+  
+  .gear-name {
+    font-size: 1rem;
+  }
+
+  .gear-role {
+    font-size: 0.7rem;
+  }
+}
+
