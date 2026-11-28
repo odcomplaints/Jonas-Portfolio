@@ -1,107 +1,135 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './ProjectDetail.css';
 import { projects as allProjects } from '../../content/projects';
 
-const featureLayouts = {
-  'Magentic Watchfaces': 'watchfaces',
-  'OD Complaints': 'od-complaints',
-  'Data Visualisation': 'data-visualisation',
-  'Germany Algo Visualization': 'germany-algo',
-  'The Opioid Epidemic': 'opioid-epidemic',
-  'Private Messenger Server': 'messenger',
-  'Projekt 134340': 'pluto',
-  'Component Library': 'component-library',
-  'Data ViZ': 'data-viz',
-  'Pi-Hole AD-Block': 'pi-hole',
-  'Raspberry Pi Heim Server': 'home-server',
-  'Dentist Website': 'dentist',
-  'Pattern Studies': 'pattern-study',
+// **fett** und [Text](URL) im Fließtext; alles andere bleibt reiner Text
+const renderInline = (text) => {
+  const parts = [];
+  const pattern = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  let match;
+  while ((match = pattern.exec(text))) {
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    if (match[1]) parts.push(<strong key={match.index}>{match[1]}</strong>);
+    else parts.push(<a key={match.index} href={match[3]} target="_blank" rel="noopener noreferrer">{match[2]}</a>);
+    last = pattern.lastIndex;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
 };
 
-const chunkShots = (shots, size) => {
-  const groups = [];
-  for (let i = 0; i < shots.length; i += size) groups.push(shots.slice(i, i + size));
-  return groups;
+const Paragraphs = ({ text, className }) =>
+  text.split(/\n\s*\n/).map((p, i) => (
+    <p key={i} className={className}>{renderInline(p.replace(/\n/g, ' '))}</p>
+  ));
+
+const toEmbedUrl = (src) => {
+  const yt = src.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/))([\w-]{6,})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const vimeo = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return src;
 };
 
-const ImageAccordion = ({ shots }) => {
-  const [active, setActive] = useState(0);
+const MediaBlock = ({ block, title, onOpen }) => {
+  if (block.type === 'embed') {
+    return (
+      <figure className="pd-media pd-media--embed">
+        <iframe src={toEmbedUrl(block.src)} title={block.caption || `${title} Video`} loading="lazy"
+          allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+        {block.caption && <figcaption>{block.caption}</figcaption>}
+      </figure>
+    );
+  }
+  if (block.type === 'video') {
+    return (
+      <figure className="pd-media">
+        <video src={block.src} controls playsInline preload="metadata" />
+        {block.caption && <figcaption>{block.caption}</figcaption>}
+      </figure>
+    );
+  }
   return (
-    <div className="image-accordion">
-      {shots.map((shot, index) => (
-        <button
-          key={shot.src}
-          type="button"
-          className={`accordion-item${index === active ? ' is-active' : ''}`}
-          onMouseEnter={() => setActive(index)}
-          onFocus={() => setActive(index)}
-          onClick={() => setActive(index)}
-          aria-label={shot.caption}
-        >
-          <img src={shot.src} alt={shot.caption} loading="lazy" />
-          <span className="accordion-caption">{shot.caption}</span>
-        </button>
-      ))}
+    <figure className="pd-media">
+      <button type="button" className="pd-media-zoom" onClick={onOpen} aria-label="Bild vergrößern">
+        <img src={block.src} alt={block.caption || title} loading="lazy" />
+      </button>
+      {block.caption && <figcaption>{block.caption}</figcaption>}
+    </figure>
+  );
+};
+
+const Lightbox = ({ images, index, onClose, onStep }) => {
+  const touchX = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onStep(1);
+      if (e.key === 'ArrowLeft') onStep(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, onStep]);
+
+  const image = images[index];
+  return (
+    <div
+      className="pd-lightbox"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) > 50) onStep(dx < 0 ? 1 : -1);
+      }}
+    >
+      <img src={image.src} alt={image.caption || ''} onClick={(e) => e.stopPropagation()} />
+      {images.length > 1 && (
+        <>
+          <button type="button" className="pd-lightbox-nav is-prev" aria-label="Vorheriges Bild"
+            onClick={(e) => { e.stopPropagation(); onStep(-1); }}>←</button>
+          <button type="button" className="pd-lightbox-nav is-next" aria-label="Nächstes Bild"
+            onClick={(e) => { e.stopPropagation(); onStep(1); }}>→</button>
+          <span className="pd-lightbox-count">{index + 1} / {images.length}</span>
+        </>
+      )}
+      <button type="button" className="pd-lightbox-close" aria-label="Schließen" onClick={onClose}>✕</button>
     </div>
   );
 };
 
-const splitDetailSections = (details) => {
-  if (!details) return [];
-
-  return details
-    .split(/\n\s*\n/)
-    .map((section) => section.trim())
-    .filter(Boolean);
-};
-
-const formatPlainText = (value) => value.replace(/\*\*/g, '').replace(/\*/g, '');
-
 const getRelatedProjects = (project, projects) => {
-  const projectTags = project.tags || [];
-
+  const own = project.tags || [];
   return projects
     .filter((item) => item.id !== project.id)
-    .map((item) => {
-      const sharedTags = (item.tags || []).filter((tag) => projectTags.includes(tag)).length;
-      return { ...item, sharedTags };
-    })
-    .sort((a, b) => b.sharedTags - a.sharedTags)
-    .slice(0, 3);
+    .map((item, i) => ({ item, i, shared: (item.tags || []).filter((tag) => own.includes(tag)).length }))
+    .sort((a, b) => b.shared - a.shared || a.i - b.i)
+    .slice(0, 3)
+    .map(({ item }) => item);
+};
+
+const MetaItem = ({ label, value }) => {
+  const text = Array.isArray(value) ? value.join(', ') : value;
+  if (!text) return null;
+  return (
+    <div className="pd-meta-item">
+      <span className="pd-label">{label}</span>
+      <span className="pd-meta-value">{text}</span>
+    </div>
+  );
 };
 
 const ProjectDetail = ({ project, onBack, onSelectProject, relatedItems = allProjects }) => {
-  const [debugMode, setDebugMode] = useState(false);
-  const [transform, setTransform] = useState({ x: 0, y: -20, scale: 1 });
-
-  if (!project) {
-    return <div className="project-detail-error">Error: No project selected</div>;
-  }
-
-  useEffect(() => {
-    const handler = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
-        e.preventDefault();
-        setDebugMode((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, []);
-
-  useEffect(() => {
-    const body = document.querySelector('.project-body');
-    if (body) {
-      body.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`;
-      body.style.transformOrigin = 'top left';
-    }
-  }, [transform]);
-
   const containerRef = useRef(null);
   const onBackRef = useRef(onBack);
-  onBackRef.current = onBack;
+  const [lightbox, setLightbox] = useState(null);
 
-  // Keep the whole hero inside the first screen so a morph into it is never cut off
+  useEffect(() => { onBackRef.current = onBack; });
+
+  // Keep the hero inside the first screen so the thumbnail morph lands fully visible
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -110,7 +138,7 @@ const ProjectDetail = ({ project, onBack, onSelectProject, relatedItems = allPro
       if (!hero) return;
       let top = 0;
       for (let n = hero; n && n !== el; n = n.offsetParent) top += n.offsetTop;
-      el.style.setProperty('--hero-fit-h', `${Math.max(240, window.innerHeight - top - 32)}px`);
+      el.style.setProperty('--hero-fit-h', `${Math.max(220, window.innerHeight - top - 24)}px`);
     };
     fit();
     window.addEventListener('resize', fit);
@@ -122,13 +150,9 @@ const ProjectDetail = ({ project, onBack, onSelectProject, relatedItems = allPro
     const el = containerRef.current;
     if (!el) return;
     let lastAway = performance.now();
-    const onScroll = () => {
-      if (el.scrollTop > 0) lastAway = performance.now();
-    };
+    const onScroll = () => { if (el.scrollTop > 0) lastAway = performance.now(); };
     const onWheel = (e) => {
-      if (e.deltaY < -20 && el.scrollTop <= 0 && performance.now() - lastAway > 400) {
-        onBackRef.current?.();
-      }
+      if (e.deltaY < -20 && el.scrollTop <= 0 && performance.now() - lastAway > 400) onBackRef.current?.();
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('wheel', onWheel, { passive: true });
@@ -138,391 +162,133 @@ const ProjectDetail = ({ project, onBack, onSelectProject, relatedItems = allPro
     };
   }, []);
 
-  const ProjectComponent = project.component;
-  const detailSections = splitDetailSections(project.details);
-  const relatedProjects = getRelatedProjects(project, relatedItems);
-  const hasMedia = Boolean(ProjectComponent || project.image);
-  const facts = project.facts || [];
-  const features = project.features || [];
-  const featureLayout = featureLayouts[project.layoutKey || project.title] || 'default';
-  const design = project.design;
-  const desktopShots = (project.gallery || []).filter((shot) => shot.device !== 'mobile');
-  const mobileShots = (project.gallery || []).filter((shot) => shot.device === 'mobile');
-  const tagLine = (project.tags || []).join(' · ');
+  const sections = project?.sections || [];
+  const gallery = (project?.gallery || []).filter((shot) => shot.type !== 'video');
+  // Every image on the page can be opened in the lightbox, in page order
+  const zoomable = [
+    ...sections.flatMap((s) => s.blocks.filter((b) => b.type === 'image')),
+    ...gallery
+  ];
+  const openImage = (src) => setLightbox({ project: project?.id, images: zoomable, index: zoomable.findIndex((img) => img.src === src) });
+  const stepLightbox = (dir) => {
+    setLightbox((lb) => lb && { ...lb, index: (lb.index + dir + lb.images.length) % lb.images.length });
+  };
+  const closeLightbox = () => setLightbox(null);
 
-  const handleRelatedProjectClick = (nextProject) => {
-    if (!onSelectProject) return;
+  if (!project) return null;
 
-    onSelectProject(nextProject);
-    requestAnimationFrame(() => {
-      const detailContainer = document.querySelector('.project-detail-container');
-      detailContainer?.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+  const related = getRelatedProjects(project, relatedItems);
+  const hasMeta = project.course || project.semester || project.team?.length || project.supervisors?.length;
+  const hasCredits = project.team?.length || project.supervisors?.length || project.tags?.length;
+  const heroSrc = project.hero || project.image;
+  const activeImage = lightbox?.project === project.id ? lightbox.images[lightbox.index] : null;
+
+  const handleRelated = (next) => {
+    onSelectProject?.(next);
+    requestAnimationFrame(() => containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' }));
   };
 
   return (
     <div className="project-detail-container" ref={containerRef}>
-      {debugMode && (
-        <div className="debug-panel">
-          <div className="debug-header">
-            <span>DEBUG</span>
-            <button onClick={() => setDebugMode(false)}>✕</button>
-          </div>
-          <div className="debug-controls">
-            <div className="debug-input-group">
-              <label>X Offset:</label>
-              <input
-                type="number"
-                step="1"
-                value={transform.x}
-                onChange={(e) => setTransform({ ...transform, x: parseInt(e.target.value) })}
-              />
-              <span>{transform.x}px</span>
-            </div>
-
-            <div className="debug-input-group">
-              <label>Y Offset:</label>
-              <input
-                type="number"
-                step="1"
-                value={transform.y}
-                onChange={(e) => setTransform({ ...transform, y: parseInt(e.target.value) })}
-              />
-              <span>{transform.y}px</span>
-            </div>
-
-            <div className="debug-input-group">
-              <label>Scale:</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0.5"
-                max="2"
-                value={transform.scale}
-                onChange={(e) => setTransform({ ...transform, scale: parseFloat(e.target.value) })}
-              />
-              <span>{(transform.scale * 100).toFixed(0)}%</span>
-            </div>
-
-            <button className="debug-reset-btn" onClick={() => setTransform({ x: 0, y: -20, scale: 1 })}>
-              Reset
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="project-detail-shell">
         <header className="project-topbar">
-          <button className="back-button" aria-label="Zurück" onClick={onBack}>
-            ←
-          </button>
-
-          {tagLine && (
-            <span className="project-topbar-tagline">{tagLine}</span>
-          )}
+          <button className="pd-back" aria-label="Zurück" onClick={onBack}>←</button>
         </header>
 
-        <article className="project-article-header">
-          <span className="project-kicker">Projekt</span>
-          <h1 className="project-detail-title">{project.title}</h1>
-          {project.description && (
-            <p className="project-detail-lead">{project.description}</p>
-          )}
-        </article>
+        {hasMeta ? (
+          <div className="pd-meta">
+            <MetaItem label="Kurs" value={project.course} />
+            <MetaItem label="Semester" value={project.semester} />
+            <MetaItem label="Team" value={project.team} />
+            <MetaItem label="Betreuung" value={project.supervisors} />
+          </div>
+        ) : null}
 
-        {hasMedia && (
-          <figure className={`project-hero-media${ProjectComponent ? '' : ' is-square'}`}>
-            {ProjectComponent ? (
-              <div className="interactive-component-wrapper">
-                <ProjectComponent />
-              </div>
-            ) : (
-              <img src={project.image} alt={project.title} className="project-image" />
-            )}
+        <h1 className="project-detail-title">{project.title}</h1>
+
+        {heroSrc && (
+          <figure className={`project-hero-media${project.thumbnailFit === 'contain' && heroSrc === project.image ? ' is-contain' : ''}`}>
+            <img src={heroSrc} alt={project.title} />
           </figure>
         )}
 
-        <aside className="project-meta-strip">
-          {project.tags && project.tags.length > 0 && !project.hideStack && (
-            <div className="meta-strip-item">
-              <span className="meta-strip-label">Stack</span>
-              <div className="meta-strip-tags">
-                {project.tags.map((tag, index) => (
-                  <span key={`${tag}-${index}`} className="tag">{tag}</span>
-                ))}
-              </div>
-            </div>
-          )}
-          {project.link && (
-            <div className="meta-strip-item">
-              <span className="meta-strip-label">Live</span>
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-detail-link-button"
-              >
-                Zur Website <span className="arrow">↗</span>
-              </a>
-            </div>
-          )}
-        </aside>
+        {project.description && (
+          <div className="project-detail-lead">
+            <Paragraphs text={project.description} />
+          </div>
+        )}
 
-        {facts.length > 0 && (
-          <section className="project-facts">
-            {facts.map((fact) => (
-              <div key={fact.label} className="fact">
-                <span className="fact-value">{fact.value}</span>
-                <span className="fact-label">{fact.label}</span>
-              </div>
+        {sections.length > 0 && (
+          <div className="pd-sections">
+            {sections.map((section, si) => (
+              <section className="pd-section" key={`${si}-${section.heading}`}>
+                {section.heading && <h2 className="pd-section-title">{section.heading}</h2>}
+                {section.blocks.map((block, bi) =>
+                  block.type === 'text' ? (
+                    <Paragraphs key={bi} text={block.text} className="pd-text" />
+                  ) : (
+                    <MediaBlock key={bi} block={block} title={project.title} onOpen={() => openImage(block.src)} />
+                  )
+                )}
+              </section>
             ))}
-          </section>
+          </div>
         )}
 
-        {project.video && (
-          <section className="project-video">
-            <iframe
-              src={project.video}
-              title={`${project.title} Video`}
-              loading="lazy"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-            />
-          </section>
-        )}
-
-        {project.localVideo && (
-          <section className="project-video">
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              poster={desktopShots[0]?.src}
-              aria-label={`${project.title} Videodemo`}
-            >
-              <source src={project.localVideo} />
-              Dein Browser kann dieses Video nicht abspielen.
-            </video>
-          </section>
-        )}
-
-        {project.localVideos?.length > 0 && (
-          <section className="project-videos project-videos--square" aria-label={`${project.title} Videos`}>
-            {project.localVideos.map((video) => (
-              <article className={`project-video-card${video.text ? ' project-video-card--split' : ''}`} key={video.src}>
-                <figure className="project-video project-video--square">
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    poster={video.poster}
-                    aria-label={video.title}
-                  >
-                    <source src={video.src} />
-                  </video>
-                </figure>
-                <div className="project-video-text">
-                  <div className="project-video-heading">
-                    <h3 className="project-video-title">{video.title}</h3>
-                    {video.variant && (
-                      <a
-                        className="watchface-live-button"
-                        href={`?watchface=${video.variant}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Live testen
-                      </a>
-                    )}
-                  </div>
-                  {video.text?.split('\n\n').map((paragraph) => (
-                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-                  ))}
+        {hasCredits ? (
+          <section className="pd-credits">
+            <MetaItem label="Team" value={project.team} />
+            <MetaItem label="Betreuung" value={project.supervisors} />
+            {project.tags?.length > 0 && (
+              <div className="pd-meta-item">
+                <span className="pd-label">Tags</span>
+                <div className="pd-tags">
+                  {project.tags.map((tag) => <span key={tag} className="pd-tag">{tag}</span>)}
                 </div>
-              </article>
-            ))}
-          </section>
-        )}
-
-        {detailSections.length > 0 && (
-          <section className="project-body">
-            {detailSections.map((section, index) => (
-              <div key={`${index}-${section.slice(0, 20)}`} className="content-block">
-                <span className="content-block-index">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <p className="detail-text">{formatPlainText(section)}</p>
               </div>
+            )}
+          </section>
+        ) : null}
+
+        {gallery.length > 0 && (
+          <section className="pd-gallery" aria-label="Galerie">
+            {gallery.map((shot) => (
+              <button type="button" key={shot.src} className="pd-gallery-item" onClick={() => openImage(shot.src)}>
+                <img src={shot.src} alt="" loading="lazy" />
+              </button>
             ))}
-          </section>
-        )}
-
-        {project.story?.length > 0 && (
-          <section className="project-story">
-            {project.story.map((block, index) => (
-              <article className="project-story-block" key={`${index}-${block.title || block.text.slice(0, 20)}`}>
-                {block.title && <h2 className="project-story-title">{block.title}</h2>}
-                {block.text.split('\n').map((line) => (
-                  <p key={line.slice(0, 24)} className="detail-text">{line}</p>
-                ))}
-                {block.images?.map((src) => (
-                  <img key={src} src={src} alt={block.title || project.title} className="project-story-image" loading="lazy" />
-                ))}
-              </article>
-            ))}
-          </section>
-        )}
-
-        {features.length > 0 && (
-          <section className={`project-section feature-section feature-section--${featureLayout}`}>
-            <div className="section-head">
-              <span className="project-kicker">Einblicke</span>
-              <h2>Was die Seite kann</h2>
-            </div>
-            <div className="feature-showcase">
-              {features.map((feature, index) => (
-                <article className="feature-item" key={feature.title}>
-                  <span className="feature-item-index">{String(index + 1).padStart(2, '0')}</span>
-                  <div className="feature-item-copy">
-                    <h3>{feature.title}</h3>
-                    <p>{feature.text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {design && (
-          <section className="project-section">
-            <div className="section-head">
-              <span className="project-kicker">Brand & Design System</span>
-              <h2>Die Markenwelt</h2>
-            </div>
-            <div className="brand-hero">
-              <p className="brand-tagline">{design.tagline}</p>
-              <p className="brand-intro">{design.intro}</p>
-            </div>
-
-            <h3 className="brand-subhead">Farbpalette</h3>
-            <div className="swatch-row">
-              {design.colors.map((color) => (
-                <div key={color.hex} className="swatch" style={{ '--swatch': color.hex }}>
-                  <div className="swatch-chip" />
-                  <span className="swatch-name">{color.name}</span>
-                  <code>{color.hex}</code>
-                  <span className="swatch-role">{color.role}</span>
-                </div>
-              ))}
-            </div>
-
-            <h3 className="brand-subhead">Typografie</h3>
-            <div className="type-grid">
-              {design.fonts.map((font) => (
-                <div key={font.name} className="type-card">
-                  <span className="type-sample" style={{ fontFamily: font.family }}>{font.sample}</span>
-                  <span className="type-name">{font.name}</span>
-                  <span className="type-role">{font.role}</span>
-                </div>
-              ))}
-              <div className="type-card grid-card">
-                <span className="type-sample grid-sample">96 px</span>
-                <span className="type-name">Rotes Raster</span>
-                <span className="type-role">Signatur-Hintergrund der gesamten Seite</span>
-              </div>
-            </div>
-
-            <h3 className="brand-subhead">Prinzipien</h3>
-            <div className="principle-list">
-              {design.principles.map((item, index) => (
-                <div key={item.title} className="principle">
-                  <span className="feature-index">{String(index + 1).padStart(2, '0')}</span>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {desktopShots.length > 0 && (
-          <section className="project-section">
-            <div className="section-head">
-              <span className="project-kicker">Einblicke</span>
-              <h2>Die Seite im Detail</h2>
-            </div>
-            <div className="accordion-stack">
-              {chunkShots(desktopShots, 5).map((group, i) => (
-                <ImageAccordion key={i} shots={group} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {mobileShots.length > 0 && (
-          <section className="project-section">
-            <div className="section-head">
-              <span className="project-kicker">Mobile</span>
-              <h2>Mobile first</h2>
-            </div>
-            <div className="phone-row">
-              {mobileShots.map((shot) => (
-                <figure key={shot.src} className="phone-card">
-                  <div className="phone-frame">
-                    <img src={shot.src} alt={shot.caption} loading="lazy" />
-                  </div>
-                  <figcaption>{shot.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
           </section>
         )}
 
         {project.link && (
-          <section className="project-cta">
-            <span className="project-kicker">Live</span>
-            <h2>{project.title} ist online</h2>
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="project-detail-link-button project-cta-button"
-            >
-              Website besuchen <span className="arrow">↗</span>
+          <section className="pd-cta">
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className="pd-button">
+              Projekt ansehen <span aria-hidden="true">↗</span>
             </a>
           </section>
         )}
 
-        {relatedProjects.length > 0 && (
-          <section className="related-projects">
-            <div className="related-header">
-              <span className="project-kicker">Weitere Projekte</span>
-              <h2>Weitere Arbeiten aus dem Portfolio</h2>
-            </div>
-
-            <div className="related-grid">
-              {relatedProjects.map((item) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  className="related-card"
-                  onClick={() => handleRelatedProjectClick(item)}
-                >
-                  <div className="related-image-wrap">
-                    <img src={item.image} alt={item.title} className={`related-image${item.thumbnailFit === 'contain' ? ' is-contained' : ''}`} />
-                  </div>
-                  <div className="related-copy">
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                  </div>
+        {related.length > 0 && (
+          <section className="pd-related">
+            <h2 className="pd-related-title">Weitere Projekte</h2>
+            <div className="pd-related-grid">
+              {related.map((item) => (
+                <button key={item.id} type="button" className="pd-related-card" onClick={() => handleRelated(item)}>
+                  <span className="pd-related-image">
+                    <img src={item.image} alt="" className={item.thumbnailFit === 'contain' ? 'is-contain' : ''} loading="lazy" />
+                  </span>
+                  <span className="pd-related-name">{item.title}</span>
+                  {item.tags?.length > 0 && <span className="pd-related-tags">{item.tags.slice(0, 3).join(' · ')}</span>}
                 </button>
               ))}
             </div>
           </section>
         )}
       </div>
+
+      {activeImage && (
+        <Lightbox images={lightbox.images} index={lightbox.index} onClose={closeLightbox} onStep={stepLightbox} />
+      )}
     </div>
   );
 };
