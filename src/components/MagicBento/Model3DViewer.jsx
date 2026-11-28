@@ -1,13 +1,18 @@
 import { Canvas, useLoader, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment } from '@react-three/drei';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Suspense, useState, useEffect, useRef } from 'react';
+import keyboardUrl from '../../assets/3D/logitech_mechanical_gaming_keyboard.glb?url';
+import pullupUrl from '../../assets/3D/outdoor_gymnastics_pullup_bar.glb?url';
+import cameraUrl from '../../assets/3D/polaroid_camera.glb?url';
+import tattooUrl from '../../assets/3D/tattoo_machine.glb?url';
 
 export const models = [
-  { name: 'Keyboard', url: '/src/assets/3D/logitech_mechanical_gaming_keyboard.glb' },
-  { name: 'Pullup Bar', url: '/src/assets/3D/outdoor_gymnastics_pullup_bar.glb' },
-  { name: 'Camera', url: '/src/assets/3D/polaroid_camera.glb' },
-  { name: 'Tattoo Machine', url: '/src/assets/3D/tattoo_machine.glb' }
+  { name: 'Keyboard', url: keyboardUrl },
+  { name: 'Pullup Bar', url: pullupUrl },
+  { name: 'Camera', url: cameraUrl },
+  { name: 'Tattoo Machine', url: tattooUrl }
 ];
 
 export const defaultSettings = [
@@ -18,7 +23,7 @@ export const defaultSettings = [
 ];
 
 function Model({ url, settings, mousePosition }) {
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(GLTFLoader, url, (loader) => loader.setMeshoptDecoder(MeshoptDecoder));
   const groupRef = useRef();
 
   useFrame(() => {

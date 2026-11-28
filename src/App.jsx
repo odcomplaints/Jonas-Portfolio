@@ -20,11 +20,11 @@ import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
 import project3Thumb from './components/InfinitMenu/projects/3/thumbnail.png';
 import project4Thumb from './components/InfinitMenu/projects/4/thumbnail.png';
 
-import profileImg from './components/photography/profilbild.jpg';
-import photoVideoImg from './components/photography/IMG_9226.png';
-import photoVideoImg2 from './components/photography/IMG_0789.png';
-import photoVideoImg3 from './components/photography/IMG_1887.png';
-import photoVideoImg4 from './components/photography/IMG_6562.png';
+import profileImg from './components/photography/profilbild.webp';
+import photoVideoImg from './components/photography/IMG_9226.webp';
+import photoVideoImg2 from './components/photography/IMG_0789.webp';
+import photoVideoImg3 from './components/photography/IMG_1887.webp';
+import photoVideoImg4 from './components/photography/IMG_6562.webp';
 
 import './assets/fonts/fonts.css';
 import './App.css'

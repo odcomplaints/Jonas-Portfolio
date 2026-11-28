@@ -1,8 +1,8 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
 import './MagicBento.css';
-import profileImg from '../photography/profilbild.jpg';
-import biometricImg from '../photography/Understanding-Biometric-Passports.png';
+import profileImg from '../photography/profilbild.webp';
+import biometricImg from '../photography/Understanding-Biometric-Passports.webp';
 import Model3DViewer, { models, defaultSettings } from './Model3DViewer';
 import PixelTransition from './PixelTransition';
 

@@ -6,7 +6,7 @@ const PhotoVideo = () => {
   const [allImages, setAllImages] = useState([]);
 
   useEffect(() => {
-    const modules = import.meta.glob('../photography/*.{png,PNG,jpg,jpeg}', { eager: true });
+    const modules = import.meta.glob('../photography/*.webp', { eager: true });
     const images = Object.values(modules).map(mod => mod.default);
     setAllImages(images);
   }, []);
