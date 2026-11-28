@@ -15,10 +15,6 @@ import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu';
 import Footer from './components/Footer/Footer';
 import Contact from './components/Contact/Contact';
 
-import project1Thumb from './components/InfinitMenu/projects/1/thumbnail.png';
-import project2Thumb from './components/InfinitMenu/projects/2/thumbnail.png';
-import project3Thumb from './components/InfinitMenu/projects/3/thumbnail.png';
-import project4Thumb from './components/InfinitMenu/projects/4/thumbnail.png';
 
 import profileImg from './components/photography/profilbild.webp';
 import photoVideoImg from './components/photography/IMG_9226.webp';
@@ -67,7 +63,9 @@ const introductions = [
   "저는 Jonas 입니다"     // Korean
 ];
 
-import { projects } from './content/project-settings';
+import { projects } from './content/projects';
+
+const marqueeThumbs = projects.slice(0, 4).map((p) => p.image).filter(Boolean);
 
 // SVG Data URI für den gestrichelten Kreis (gestrichelt, weiß, transparent)
 const emptyImage = `data:image/svg+xml;base64,${btoa(`
@@ -411,7 +409,6 @@ function App() {
             <div className="footer-left">
               <span onClick={() => setShowImpressum(true)} style={{ cursor: 'pointer' }}>Impressum</span>
               <span onClick={() => setShowDatenschutz(true)} style={{ cursor: 'pointer' }}>Datenschutzerklärung</span>
-              {import.meta.env.DEV && <a href="/admin" style={{ color: 'inherit' }}>Admin</a>}
             </div>
             <div className="footer-center">
               <div className="scroll-indicator">↓</div>
@@ -435,8 +432,8 @@ function App() {
                 { 
                   link: '#design-code', 
                   text: 'Design & Code', 
-                  image: project1Thumb, 
-                  images: [project1Thumb, project2Thumb, project3Thumb, project4Thumb],
+                  image: marqueeThumbs[0],
+                  images: marqueeThumbs,
                   onClick: () => {
                     // Haupt-Layout sofort auf #overview positionieren (unsichtbar im Hintergrund)
                     scrollToSection('overview', 'instant');

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './ProjectDetail.css';
-import { projects as allProjects } from '../../content/project-settings';
+import { projects as allProjects } from '../../content/projects';
 
 const featureLayouts = {
   'Magentic Watchfaces': 'watchfaces',

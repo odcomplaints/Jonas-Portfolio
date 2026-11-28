@@ -1,8 +1,9 @@
 // Erzeugt Web-Versionen aus den Originalen.
 //   originals/<pfad>/bild.png  -> src/<pfad>/bild.webp   (max. 2000 px, thumbnail.* max. 1200 px)
+// Bilder, die direkt in src/content/projects/<slug>/ liegen (png/jpg …), werden vorher nach originals/ verschoben.
 //   originals/<pfad>/modell.glb -> src/<pfad>/modell.glb (Meshopt + WebP-Texturen)
 // Bereits aktuelle Ausgaben werden übersprungen. `--force` erzwingt alles neu.
-import { readdir, stat, mkdir } from 'node:fs/promises';
+import { readdir, stat, mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
@@ -61,6 +62,20 @@ async function optimizeModel(input, output) {
   await io.write(output, doc);
 }
 
+// Neue Bilder, die direkt in einen Projektordner gelegt wurden, wandern nach originals/
+const PROJECTS_DIR = path.join(OUT_DIR, 'content', 'projects');
+try {
+  for await (const file of walk(PROJECTS_DIR)) {
+    if (!IMAGE_EXT.has(path.extname(file).toLowerCase())) continue;
+    const target = path.join(SRC_DIR, path.relative(OUT_DIR, file));
+    await mkdir(path.dirname(target), { recursive: true });
+    await rename(file, target);
+    console.log(`→ ${path.relative(ROOT, file)} nach originals/ verschoben`);
+  }
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err;
+}
+
 let done = 0, skipped = 0, before = 0, after = 0;
 try {
   await stat(SRC_DIR);
@@ -71,6 +86,7 @@ try {
 
 for await (const input of walk(SRC_DIR)) {
   const rel = path.relative(SRC_DIR, input);
+  if (rel.startsWith('alt-projekte')) continue; // Archiv der alten Projektinhalte
   const ext = path.extname(input).toLowerCase();
   let output;
   if (IMAGE_EXT.has(ext)) output = path.join(OUT_DIR, rel.slice(0, -ext.length) + '.webp');

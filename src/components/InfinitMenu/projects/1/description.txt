@@ -1,1 +1,0 @@
-An interactive data visualization dashboard. Making complex data accessible and beautiful.
