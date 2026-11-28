@@ -230,6 +230,7 @@ export const hyperspeedPresets = {
 };
 
 const Hyperspeed = ({
+  warp = false,
   effectOptions = {
     onSpeedUp: () => {},
     onSlowDown: () => {},
@@ -741,16 +742,14 @@ const Hyperspeed = ({
         this.speedUpTarget = 0;
       }
 
-      onTouchStart(ev) {
-        if (this.options.onSpeedUp) this.options.onSpeedUp(ev);
-        this.fovTarget = this.options.fovSpeedUp;
-        this.speedUpTarget = this.options.speedUp;
-      }
+      // Touch: kein Sofort-Warp beim Antippen/Scrollen – der Long-Press wird über die `warp`-Prop gesteuert
+      onTouchStart() {}
 
-      onTouchEnd(ev) {
-        if (this.options.onSlowDown) this.options.onSlowDown(ev);
-        this.fovTarget = this.options.fov;
-        this.speedUpTarget = 0;
+      onTouchEnd() {}
+
+      setWarp(on) {
+        if (on) this.onMouseDown();
+        else this.onMouseUp();
       }
 
       onContextMenu(ev) {
@@ -1341,6 +1340,10 @@ const Hyperspeed = ({
       }
     };
   }, [effectOptions]);
+
+  useEffect(() => {
+    appRef.current?.setWarp(warp);
+  }, [warp]);
 
   return <div id="lights" ref={hyperspeed}></div>;
 };

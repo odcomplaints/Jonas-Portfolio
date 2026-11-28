@@ -121,8 +121,11 @@
     font-size: 1.5rem;
   }
 
-  .marquee {
-    visibility: hidden;
+  /* Touch/Handy: kein Hover – der Marquee läuft dauerhaft (siehe ≤1368px) */
+  .marquee__img {
+    width: 120px;
+    height: 6vh;
+    margin: 0 3vw;
   }
 }
 

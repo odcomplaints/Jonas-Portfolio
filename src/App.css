@@ -595,7 +595,8 @@ input[type='number'], input[type='text'], input[type='range'] {
 
 
 .warp-text-overlay h2 {
-  font-size: 3rem;
+  font-size: clamp(1.5rem, 6vw, 3rem);
+  padding: 0 16px;
   font-family: monospace;
   color: var(--text-main);
   text-shadow: 0 0 10px rgba(255,255,255,0.8);
@@ -920,9 +921,16 @@ input[type='number'], input[type='text'], input[type='range'] {
   }
 }
 
+/* Touch: Long-Press statt Maus – Hinweis ohne Maus-Icon, kein Text-Markieren/Kontextmenü beim Halten */
 @media (hover: none) {
-  .warp-trigger {
+  .warp-trigger .mouse-icon {
     display: none;
+  }
+
+  #home {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 

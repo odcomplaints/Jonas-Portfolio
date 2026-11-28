@@ -104,6 +104,28 @@ function App() {
     [greetingCycle]
   );
   const [isWarping, setIsWarping] = useState(false);
+  // Touch: Warp erst nach Long-Press (350 ms ohne Wischen), damit normales Scrollen nicht warpt
+  const warpPress = useRef({ timer: null, x: 0, y: 0, touchAt: 0 });
+  const isRecentTouch = () => performance.now() - warpPress.current.touchAt < 800;
+  const startWarpPress = (event) => {
+    const t = event.touches[0];
+    const press = warpPress.current;
+    clearTimeout(press.timer);
+    Object.assign(press, { x: t.clientX, y: t.clientY, touchAt: performance.now() });
+    press.timer = setTimeout(() => setIsWarping(true), 350);
+  };
+  const moveWarpPress = (event) => {
+    const t = event.touches[0];
+    const press = warpPress.current;
+    press.touchAt = performance.now();
+    if (Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) clearTimeout(press.timer);
+  };
+  const endWarpPress = () => {
+    const press = warpPress.current;
+    clearTimeout(press.timer);
+    press.touchAt = performance.now();
+    setIsWarping(false);
+  };
   const [showAbout, setShowAbout] = useState(false);
   const [showPhotoVideo, setShowPhotoVideo] = useState(false);
   const [showImpressum, setShowImpressum] = useState(false);
@@ -352,12 +374,17 @@ function App() {
         <section 
           className={`section ${isWarping ? 'is-warping' : ''}`}
           id="home"
-          onMouseDown={() => setIsWarping(true)}
-          onMouseUp={() => setIsWarping(false)}
-          onMouseLeave={() => setIsWarping(false)}
+          onMouseDown={() => { if (!isRecentTouch()) setIsWarping(true); }}
+          onMouseUp={() => { if (!isRecentTouch()) setIsWarping(false); }}
+          onMouseLeave={() => { if (!isRecentTouch()) setIsWarping(false); }}
+          onTouchStart={startWarpPress}
+          onTouchMove={moveWarpPress}
+          onTouchEnd={endWarpPress}
+          onTouchCancel={endWarpPress}
+          onContextMenu={(event) => { if (warpPress.current.touchAt) event.preventDefault(); }}
         >
           <div className="section-background">
-            <Hyperspeed effectOptions={hyperspeedOptions} />
+            <Hyperspeed effectOptions={hyperspeedOptions} warp={isWarping} />
           </div>
 
           {/* Warp Text Overlay */}

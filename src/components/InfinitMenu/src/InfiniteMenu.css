@@ -141,9 +141,33 @@
     text-transform: uppercase;
 }
 
-@media (max-width: 768px) {
-    .project-title, 
-    .project-description, 
+/* Tablet & Querformat: Panels schmaler, damit sie die Scheibe nicht überdecken */
+@media (min-width: 769px) and (max-width: 1100px) and (orientation: landscape), (min-width: 769px) and (max-height: 560px) {
+    .info-panel { max-width: 30vw; padding: 1rem; }
+    .project-title { font-size: clamp(1.3rem, 3vw, 2.2rem); overflow-wrap: anywhere; }
+    .project-description { font-size: 0.8rem; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .tags-container { margin-bottom: 1rem; }
+    .tag-pill { padding: 0.3rem 0.7rem; font-size: 0.65rem; }
+}
+
+/* Handy & Tablet hochkant: Titel + Button gestapelt unter der Scheibe */
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (min-height: 561px) {
+    .info-panel.left-panel {
+        flex-direction: column !important;
+        gap: 0.9rem;
+        text-align: center !important;
+    }
+
+    .project-title {
+        font-size: clamp(1.5rem, 7vw, 2.2rem);
+        margin: 0;
+        letter-spacing: 0.02em;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
+    .project-description,
+    .slot-number,
     .info-panel.right-panel,
     .tags-container {
         display: none !important;
@@ -152,12 +176,13 @@
     .info-panel {
         position: absolute !important;
         top: auto !important;
-        bottom: 25% !important; /* Moved up closer to the thumbnail */
-        left: 50% !important;
-        transform: translateX(-50%) !important; /* Center horizontally */
-        
+        bottom: 16% !important; /* Titel + Button unter der Scheibe */
+        left: 5% !important;
+        right: 5% !important;
+        transform: none !important;
+
         width: auto !important;
-        max-width: 90% !important;
+        max-width: none !important;
         padding: 0 !important;
         margin: 0 !important;
         

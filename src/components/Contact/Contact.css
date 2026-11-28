@@ -185,8 +185,25 @@
     overflow-wrap: anywhere;
   }
 
+  /* Herz bleibt sichtbar: skaliert als Hintergrund hinter dem Formular */
+  .contact-layout {
+    position: relative;
+    isolation: isolate;
+  }
+
   .contact-orbit-side {
-    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .contact-orbit-side .orbit-container {
+    width: min(100%, 100vh);
   }
 
   .contact-form input,
