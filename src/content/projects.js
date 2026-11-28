@@ -61,6 +61,18 @@ import watchfaceDemo2 from '../components/watchfaces/watchface_2.mov';
 import watchfaceDemo3 from '../components/watchfaces/watchface_3.mov';
 import patternPreview from '../components/pattern/pattern-preview.svg';
 import cipherCraftThumb from '../assets/pwprojekt-hero.png';
+import pdfAdipositas from '../assets/projects/pdf-backlog/pdf-adipositas-agent.jpg';
+import pdfClaudeCode from '../assets/projects/pdf-backlog/pdf-claude-code.jpg';
+import pdfDieterRams from '../assets/projects/pdf-backlog/pdf-dieter-rams.jpg';
+import pdfGrillMeSkill from '../assets/projects/pdf-backlog/pdf-grill-me-skill.jpg';
+import pdfOdComplaints from '../assets/projects/pdf-backlog/pdf-od-complaints.jpg';
+import pdfOpioid from '../assets/projects/pdf-backlog/pdf-opioid-epidemic.jpg';
+import pdfPatternStudies from '../assets/projects/pdf-backlog/pdf-pattern-generator.jpg';
+import pdfPiHole from '../assets/projects/pdf-backlog/pdf-pi-hole.jpg';
+import pdfPluto from '../assets/projects/pdf-backlog/pdf-pluto.jpg';
+import pdfPrivateMessenger from '../assets/projects/pdf-backlog/pdf-private-messenger.jpg';
+import pdfWatchfaces from '../assets/projects/pdf-backlog/pdf-watchfaces.jpg';
+import douglasNlsDiagram from '../assets/projects/pdf-backlog/douglas-engelbart-nls.svg';
 export const projects = [
   {
     "image": project1Thumb,
@@ -84,6 +96,9 @@ export const projects = [
     "watchfaces": [
       { "variant": 2 },
       { "variant": 3 }
+    ],
+    "gallery": [
+      { "src": pdfWatchfaces, "caption": "Projektabbildung aus der PDF" }
     ],
     "details": "Im Rahmen des Kurses Programmiertes Entwerfen haben wir interaktive und animierte Ziffernblätter für eine Smart Watch entwickelt. Ziel war es, trotz technischer Einschränkungen wie begrenzter Rechenleistung und reduzierter grafischer Möglichkeiten, kreative und funktionale Watch Faces zu gestalten. Die dabei entstandenen Entwürfe verbinden visuelle Gestaltung mit physikalischer Simulation und eröffnen neue Perspektiven auf Zeitdarstellung und Interaktion.\n\nMagentic Watchfaces entstand im Kurs IG1 Programmiertes Entwerfen im Sommersemester 2025 als Teamprojekt mit Theo Hönig, Jonas Geiger und Luzian Häbe. p5.js übernimmt Zeichnung und Animation, matter.js die physikalische Simulation."
   },
@@ -150,7 +165,8 @@ export const projects = [
       { "src": shotHomeProcess, "caption": "Ablauf und Studio-Philosophie" },
       { "src": shotMobileHome, "caption": "Startseite mobil", "device": "mobile" },
       { "src": shotMobileShop, "caption": "Shop mobil", "device": "mobile" },
-      { "src": shotMobileBooking, "caption": "Buchung mobil", "device": "mobile" }
+      { "src": shotMobileBooking, "caption": "Buchung mobil", "device": "mobile" },
+      { "src": pdfOdComplaints, "caption": "Projektabbildung aus der PDF" }
     ],
     "details": "OD Complaints ist die Website und der Online-Shop eines Tattoo-Studios in einem. Die Seite verbindet Portfolio, Terminbuchung und Second-Hand-Streetwear-Shop unter einer dunklen, rohen Markenwelt. Besucher kommen vor allem über Instagram, deshalb ist alles mobile-first gebaut.\n\nDie Marke dreht sich um Besessenheit und Wahn: „Consumed by desire. Unmoved by reality.“ Dieser Ton zieht sich durch Texte, Rot-Schwarz-Farbwelt, Serifenschrift und den WebGL-Hintergrund.\n\nBuchung: Wer tätowiert werden möchte, füllt Kontakt, Motiv, Körperstelle und Größe aus und wählt einen freien Tag. Die Anzahlung läuft über Stripe Checkout, Apple Pay und Google Pay. Die Verfügbarkeit stammt aus einem Kalender-Feed, der über eine Serverless-Funktion gelesen wird.\n\nShop: Über 75 Unikate in Kategorien wie Hoodies, Jacken, Trikots, High Fashion und Schmuck. Jedes Stück gibt es nur einmal. Nach dem Kauf setzt ein Stripe-Webhook es automatisch auf ausverkauft und verschickt Bestätigungen an Kunde und Studio.\n\nTechnik: React 19, TypeScript, Vite und Tailwind CSS 4, Routing mit React Router, Animationen mit Motion und GSAP, WebGL mit ogl und three.js. Das Backend besteht aus sieben Serverless-Funktionen auf Vercel und Cloudflare Pages. Dazu kommen Stripe, Resend und Upstash Redis."
   },
@@ -220,29 +236,36 @@ export const projects = [
       { "title": "Zurückhaltende Farben", "text": "Eine gedeckte Palette, Akzente nur an kritischen Wendepunkten." },
       { "title": "Erklärvideo", "text": "Ein eingebettetes Video führt in das Thema ein." }
     ],
+    "gallery": [
+      { "src": pdfOpioid, "caption": "Projektabbildung aus der PDF" }
+    ],
     "details": "Im Rahmen des Kurses „Dreidimensionale Grundlagen im medialen Raum“ bei Prof. Franklin Hernandez-Castro setzten wir uns mit der Gestaltung und Visualisierung komplexer Datensätze im digitalen Raum auseinander. Ziel des Kurses war es nicht, Daten lediglich technisch korrekt darzustellen, sondern durch visuelle und interaktive Gestaltung ein tieferes Verständnis beim Publikum zu erzeugen. Besonders wichtig war dabei, einen Aha-Moment zu erzeugen. Einen Moment, in dem Betrachter:innen nicht nur Zahlen sehen, sondern Zusammenhänge begreifen und emotional mit dem Thema in Verbindung treten.\\n\\nIdeenfindung:\\nFür unser Hauptprojekt entschieden wir uns für die Opioid-Epidemie in den USA als zentrales Thema. Diese Wahl war sowohl inhaltlich als auch datenbezogen begründet. Einerseits handelt es sich um eine der gravierendsten Gesundheitskrisen der letzten Jahrzehnte mit tiefgreifenden sozialen, politischen und wirtschaftlichen Dimensionen. Andererseits stellt die Opioid-Krise ein Beispiel dar, bei dem große Mengen öffentlich zugänglicher Daten existieren, insbesondere über das Centers for Disease Control and Prevention (CDC). Da in Europa strenge Datenschutzrichtlinien den freien Zugriff auf vergleichbare Gesundheitsdaten erschweren, war der US-Datensatz besonders geeignet für unser Vorhaben.\\n\\nWährend der Konzeptphase beschäftigten wir uns intensiv mit möglichen Darstellungsformen. In mehreren Runden fertigten wir Skizzen und Zeichnungen an, testeten unterschiedliche Metaphern und Bildideen und diskutierten deren Wirkung. Die Darstellung sollte nicht nur informieren, sondern auch erschüttern und ein Gefühl der Dringlichkeit hervorrufen.\\n\\nDarstellung:\\nUnser Ziel war es, die Entwicklung der drogenbedingten Todesfälle von 1999 bis 2023 über alle 50 Bundesstaaten hinweg darzustellen. Dafür entschieden wir uns für eine interaktive Karte der USA mit drei Ebenen.\\n\\nHeat Map:\\nHier wird die Sterberate pro 100 000 dargestellt, also wie viele Menschen aus einer Gruppe von 100 000 Menschen an einem Drogentod sterben, genauer gesagt an einer Überdosis mit Opioiden. Je höher die Zahl, desto roter der Bundesstaat. Es ist verblüffend, wie hoch manche dieser Zahlen sind, wenn man sie vergleicht mit der Sterberate bei z. B. Auto-Unfällen.\\n\\nSpike Map:\\nHier werden die absoluten jährlichen Zahlen der Drogentoten genommen, da die Sterberate manchmal wenig aussagekräftig ist, wenn z. B. ein Bundesstaat (z. B. Kalifornien) sehr viele Einwohner hat und die Massen an Drogentoten durch die schiere Anzahl der dort lebenden Menschen nicht mehr herausstechen.\\n\\nWord Cloud:\\nDie Zahlen sind zwar schrecklich hoch und schockieren, aber es fehlt Kontext, um wirklich das Gefühl zu haben, weitreichend informiert zu werden. Das Konzept der Word Cloud fanden wir sehr interessant und konnten schließlich eine Kombination aus kartografischer Datenvisualisierung und zusätzlicher kontextueller Ebene erstellen. Diese dritte Ebene ist eine weitere Karte der USA, beinhaltet aber eine Ansammlung zentraler Begriffe rund um das Thema Opioide wie z. B. Sucht, OxyContin, Naloxon, Big Pharma und Lobbyismus.\\n\\nDie Word Cloud ist interaktiv gestaltet: Beim Anklicken eines Begriffs öffnet sich ein Fenster mit einem kurzen erklärenden Text. Dadurch können Nutzer:innen selbstständig tiefer in das Thema eintauchen und sowohl die medizinischen als auch die politischen und gesellschaftlichen Hintergründe der Krise verstehen.\\n\\nFazit:\\nRückblickend hat das Projekt gezeigt, wie wirkungsvoll Datenvisualisierung als Mittel der gesellschaftlichen Kommunikation sein kann. Durch die Kombination aus kartografischer Darstellung, zeitlicher Entwicklung und kontextueller Information gelang es uns, ein vielschichtiges Bild der Opioid-Epidemie zu vermitteln, das über reine Statistik hinausgeht. Die Visualisierung machte nicht nur das Ausmaß der Krise sichtbar, sondern eröffnete auch einen Raum für Reflexion über die Ursachen und Folgen dieser Entwicklung.\\n\\nBesonders deutlich wurde für uns, dass Gestaltung nie neutral ist: Jede Entscheidung – von der Wahl der Darstellung über Farbgebung bis hin zur Interaktivität – beeinflusst, wie ein Thema wahrgenommen und interpretiert wird. In diesem Sinne war das Projekt nicht nur eine technische oder ästhetische Übung, sondern auch eine Auseinandersetzung mit Verantwortung in der visuellen Kommunikation.\\n\\nDie Verbindung aus Heat Map, Spike Map und Word Cloud erwies sich als wirkungsvolles Mittel, um sowohl emotionale Betroffenheit als auch analytisches Verständnis zu fördern. Damit erfüllte das Projekt das zentrale Ziel des Kurses: Daten nicht nur darzustellen, sondern erfahrbar zu machen – und beim Publikum jenen Aha-Moment zu erzeugen, in dem aus Zahlen ein begreifbares gesellschaftliches Problem wird."
   },
   {
     "image": project6Thumb,
     "title": "Private Messenger Server",
-    "description": "Ein sicherer Chat mit Ende-zu-Ende-Verschlüsselung als installierbare Web-App.",
+    "description": "Ein selbst gehosteter Matrix-Messenger auf einem Raspberry Pi im Arcade-Automaten.",
     "tags": [
-      "Mobile",
-      "Security",
-      "Socket.io"
+      "Matrix",
+      "Docker",
+      "Self-hosted"
     ],
     "facts": [
-      { "value": "E2EE", "label": "Ende-zu-Ende-verschlüsselt" },
-      { "value": "PWA", "label": "installierbar" },
-      { "value": "Socket.io", "label": "Echtzeit" }
+      { "value": "Matrix", "label": "Messenger-Protokoll" },
+      { "value": "64-Bit", "label": "Linux-System" },
+      { "value": "Docker", "label": "Serverbetrieb" },
+      { "value": "Einladung", "label": "Zugang nur auf Einladung" }
     ],
     "features": [
-      { "title": "Ende-zu-Ende-Verschlüsselung", "text": "Nachrichten werden nur auf den Geräten ver- und entschlüsselt, der Server sieht keinen Klartext." },
-      { "title": "Echtzeit-Zustellung", "text": "WebSockets liefern Nachrichten sofort, mit Status Gesendet, Zugestellt und Gelesen." },
-      { "title": "Offline-fähig", "text": "Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher." },
-      { "title": "Als App installierbar", "text": "Die Progressive Web App läuft auch auf dem Handy-Homescreen." }
+      { "title": "Matrix-Homeserver", "text": "Ein eigener Matrix-Server stellt die private Messenger-Infrastruktur bereit." },
+      { "title": "Im Arcade-Automaten", "text": "Der Homeserver läuft auf einem integrierten Raspberry Pi." },
+      { "title": "Docker-Betrieb", "text": "Der Server wird in Containern auf einem 64-Bit-Linux-System betrieben." },
+      { "title": "Einladungspflicht", "text": "Der Zugang ist auf eingeladene Personen beschränkt." }
     ],
-    "details": "Idee:\nPrivate Kommunikation, bei der Sicherheit die Hauptfunktion ist und kein Nachgedanke. Ein voll funktionsfähiger Chat.\n\nSicherheit:\nNachrichten werden auf dem Gerät des Senders verschlüsselt und nur beim Empfänger entschlüsselt (Ende-zu-Ende, nach dem Signal-Protokoll). Der Server sieht nie Klartext. Die Anmeldung kommt ohne Übertragung von Passwörtern aus, damit auch ein Serverangriff keine Zugangsdaten preisgibt.\n\nEchtzeit:\nSocket.io hält dauerhafte WebSocket-Verbindungen und liefert Nachrichten sofort aus, inklusive Status Gesendet, Zugestellt und Gelesen, auch bei schlechtem Netz.\n\nClient:\nEine Progressive Web App, installierbar auf dem Handy, mit Offline-Unterstützung. Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher.\n\nHerausforderung:\nSchlüssel im Browser sicher zu verwalten war die größte Hürde. Gelöst mit der Web Crypto API."
+    "gallery": [
+      { "src": pdfPrivateMessenger, "caption": "Projektabbildung aus der PDF" }
+    ],
+    "details": "Konzept:\nEin eigener Matrix-Homeserver stellt die private Messenger-Infrastruktur bereit. Der Server ist in einen Arcade-Automaten integriert und läuft auf einem 64-Bit-Linux-System.\n\nBetrieb:\nDocker wird für den Serverbetrieb verwendet. Die Anmeldung ist auf eingeladene Personen beschränkt, damit der Dienst ein privater Kommunikationsraum bleibt.\n\nSchwerpunkt:\nDas Projekt verbindet Self-Hosting und private Kommunikation mit einem eigens betriebenen Homeserver."
   },
   {
     "image": project7Thumb,
@@ -283,7 +306,8 @@ export const projects = [
       { "src": plutoCharon, "caption": "Pluto und Charon als Doppelsystem" },
       { "src": plutoHorizons, "caption": "Die Sonde New Horizons" },
       { "src": plutoKuiper, "caption": "Der Kuipergürtel jenseits von Neptun" },
-      { "src": plutoDwarfs, "caption": "Zwergplaneten im Vergleich" }
+      { "src": plutoDwarfs, "caption": "Zwergplaneten im Vergleich" },
+      { "src": pdfPluto, "caption": "Projektabbildung aus der Pluto-PDF" }
     ]
   },
   {
@@ -330,24 +354,27 @@ export const projects = [
     "image": project11Thumb,
     "thumbnailFit": "contain",
     "title": "Pi-Hole AD-Block",
-    "description": "Pi-Hole AD-Block System filtert Werbungs anfragen sauber aus dem Heimnetz",
+    "description": "Pi-hole-DNS-Filter auf einem Raspberry Pi im Arcade-Automaten.",
     "tags": [
       "Network",
       "Raspberry Pi",
       "DNS"
     ],
     "facts": [
-      { "value": "DNS", "label": "Filter auf Netzwerkebene" },
-      { "value": "Alle", "label": "Geräte im Heimnetz" },
-      { "value": "0", "label": "Software auf Endgeräten" }
+      { "value": "Raspberry Pi", "label": "im Arcade-Automaten" },
+      { "value": "Feste IP", "label": "im Heimnetz" },
+      { "value": "DNS", "label": "Filter auf Netzwerkebene" }
     ],
     "features": [
-      { "title": "DNS-Sinkhole", "text": "Anfragen an Werbe- und Tracking-Domains werden beantwortet, ohne dass etwas geladen wird." },
-      { "title": "Für das ganze Netz", "text": "Handy, Laptop, TV und Smart-Home-Geräte profitieren automatisch." },
-      { "title": "Läuft auf dem Raspberry Pi", "text": "Sparsam im Verbrauch, rund um die Uhr im Betrieb." },
-      { "title": "Web-Dashboard", "text": "Statistiken zu Anfragen und blockierten Domains lassen sich im Browser einsehen." }
+      { "title": "Netzwerkweiter DNS-Filter", "text": "Die Router-DNS-Konfiguration leitet Anfragen über Pi-hole, bevor Werbung und Tracking geladen werden." },
+      { "title": "Blocklisten und Ausnahmen", "text": "Blocklisten filtern bekannte Domains; bei Bedarf lassen sich Ausnahmen auf eine Whitelist setzen." },
+      { "title": "Im Arcade-Automaten", "text": "Der Pi-hole-Dienst läuft auf einem Raspberry Pi mit fester IP-Adresse." },
+      { "title": "Statistiken", "text": "Das Dashboard zeigt DNS-Anfragen und blockierte Domains." }
     ],
-    "details": "Ein leistungsstarkes Pi-Hole AD-Block System, das als DNS-Filter in meinem Heimnetzwerk läuft. Diese Lösung blockiert Werbung und Tracking auf Netzwerkebene für alle verbundenen Geräte, bevor sie überhaupt geladen werden. Implementiert auf einem Raspberry Pi bietet es eine netzwerkweite Lösung ohne zusätzliche Software auf einzelnen Geräten."
+    "gallery": [
+      { "src": pdfPiHole, "caption": "Projektabbildung aus der Pi-hole-PDF" }
+    ],
+    "details": "Aufbau:\nPi-hole läuft auf einem Raspberry Pi, der in einen Arcade-Automaten integriert ist. Eine feste IP-Adresse sorgt dafür, dass der Router den Dienst dauerhaft als DNS-Filter verwenden kann.\n\nFilterung:\nWerbe- und Tracking-Anfragen werden über Blocklisten gefiltert. Benötigte Domains können als Ausnahmen auf eine Whitelist gesetzt werden.\n\nÜberblick:\nDas Pi-hole-Dashboard macht DNS-Anfragen und blockierte Domains in Statistiken sichtbar."
   },
   {
     "image": project12Thumb,
@@ -389,6 +416,7 @@ export const projects = [
       { "value": "3D", "label": "Zahnarztstuhl & Werkzeuge" },
       { "value": "DSGVO", "label": "2-Klick-Karte" }
     ],
+    "details": "Dieses Projekt verbindet eine moderne Website für eine Zahnarztpraxis mit dem Konzept einer digitalen Anamnese. Ausgangspunkt waren veraltete, wenig strukturierte Papierformulare, die Patient:innen und Praxisteam die Datenerfassung erschwerten und wichtige Gesundheitsangaben übersehen lassen konnten. Auf Basis von Fragebögen, Nutzergruppen- und Problemrecherche, Value Proposition Canvas, Ideation, Informationsarchitektur und Wireframes entstand ein digitales Konzept für Neu- und Bestandspatient:innen sowie Minderjährige mit Einbindung ihrer Eltern. Das UI setzt auf klare Abläufe, Vertrauen, barrierearme Gestaltung und einen verantwortungsvollen Umgang mit sensiblen Gesundheitsdaten.",
     "story": [
       { "title": "Problem", "text": "Die Anamnese lief bisher komplett auf Papier – und das hat im Alltag einige Probleme mit sich gebracht. Die Formulare waren nicht mehr aktuell und kaum vorsortiert, was das Erfassen der Daten unnötig umständlich gemacht hat. Dazu kam das Risiko, dass wichtige gesundheitliche Faktoren mal übersehen werden – und genau das macht es dem Zahnarzt oder der Zahnärztin schwer, eine sichere und gut durchdachte Behandlung zu planen.", "images": [caseProblem] },
       { "title": "Research", "text": "Damit mein Redesign auf einer soliden Basis steht, habe ich mir selbst ein paar Fragebögen zusammengestellt und ausgedruckt. Damit wollte ich herausfinden, was Patient:innen bei einer Anamnese wirklich wichtig ist – und was gleichzeitig für die Praxis in diesem Ablauf zählt.", "images": [caseResearch] },
@@ -431,6 +459,9 @@ export const projects = [
     "image": patternPreview,
     "title": "Pattern Studies",
     "description": "Vier generative SVG-Parkettierungen, deren Raster, Versatz und Farbwelt sich live verändern lassen.",
+    "gallery": [
+      { "src": pdfPatternStudies, "caption": "Pattern-Entwurf aus der PDF" }
+    ],
     "tags": [
       "Svelte",
       "SVG",
@@ -448,9 +479,99 @@ export const projects = [
       { "title": "Raster in Bewegung", "text": "Tile Count, Versatz, Rotation und Skalierung verändern die Geometrie unmittelbar." },
       { "title": "Farbwelten", "text": "Acht kuratierte Paletten reichen von Moonlight und Forest bis Neon Party und Cosmic Candy; Farben lassen sich zusätzlich anpassen." },
       { "title": "Parallelogramm als Ausgangspunkt", "text": "Die erste Studie wiederholt eine einzelne SVG-Grundform zu einer lückenlosen Parkettierung." },
-      { "title": "Vektorbasiert mit Tiefe", "text": "Versetzte Schattenflächen erzeugen einen einfachen 3D-Eindruck, ohne die Muster aus dem SVG-Rendering herauszunehmen." }
+      { "title": "Vektorbasiert mit Tiefe", "text": "Versetzte Schattenflächen erzeugen einen einfachen 3D-Eindruck, ohne die Muster aus dem SVG-Rendering herauszunehmen." },
+      { "title": "Vom Sketch zum Vektormuster", "text": "Die Entwürfe werden zunächst skizziert und anschließend in Figma oder Illustrator ausgearbeitet." },
+      { "title": "Color Theme Picker", "text": "Ein Farbschema-Picker ergänzt die kuratierten Paletten um direkte Anpassungsmöglichkeiten." }
     ],
     "details": "Pattern Studies ist eine Sammlung generativer Parkettierungen aus dem Kurs Programmiertes Entwerfen. Eine erste Studie wiederholt ein Parallelogramm auf einem SVG-Raster; vier weitere Varianten erweitern das Prinzip mit Spiegelung, Rotation und variierenden Tile-Größen.\n\nInteraktion: Über Regler lassen sich Kachelanzahl, Versatz, Rotation, Größe und Skalierung verändern. In der ersten Variante verschiebt ein Tiefenregler zusätzlich die Schattenebene. Die Komposition aktualisiert sich direkt im Browser.\n\nFarbe: Acht Paletten – darunter Moonlight, Senegal, Forest, Miami, Amber Glow, Neon Party, Electric Sunset und Cosmic Candy – können ausgewählt und mit eigenen Farben kombiniert werden. Die erste Version erzeugt Farbverläufe mit chroma.js.\n\nTechnik: Svelte rendert die Muster als SVG. Die Tile-Logik hält die Fläche auch bei unterschiedlichen Größen gefüllt."
+  },
+  {
+    "image": pdfAdipositas,
+    "title": "Adipositas Agent",
+    "description": "Konzept für einen unterstützenden Agenten mit Fokus auf verständliches Wissen und alltagstaugliche Routinen.",
+    "tags": [
+      "Health",
+      "AI Concept",
+      "Research"
+    ],
+    "features": [
+      { "title": "Wissen verständlich machen", "text": "Komplexe wissenschaftliche Inhalte sollen einfach und zugänglich kommuniziert werden." },
+      { "title": "Routinen im Alltag", "text": "Gesunde Gewohnheiten sollen nachhaltig in den Alltag integrierbar sein." },
+      { "title": "Unterstützen statt bewerten", "text": "Motivation und Beistand ohne Schuldzuweisungen oder Stigmatisierung." }
+    ],
+    "details": "Problemraum:\nDie Unterlagen fragen, wie Betroffene dabei unterstützt werden können, Adipositas zu überwinden und gesunde Gewohnheiten in den Alltag zu integrieren. Sie thematisieren außerdem Ursachen, gesundheitliche Risiken, Diagnose und die Frage, warum Veränderungen so schwer umzusetzen sind.\n\nAnsatz:\nKomplexes Wissen soll verständlich vermittelt werden. Als Schwerpunkte nennt die PDF alltagstaugliche Tipps, nachhaltigen Beistand sowie Motivation und Mindset.\n\nHaltung:\nDie Kommunikation soll Schuldzuweisungen, Stigmatisierung und ungefragte Ratschläge vermeiden. Diäten und Verbote, Wunderlösungen, Abnehmspritzen, Operationen und Crash-Diäten werden als kritische Themen eingeordnet, nicht als Empfehlungen.\n\nErgänzende Unterlage:\nFrame 5.pdf enthält nur die Überschrift „Status Quo /“ und keine weiteren Projektinformationen."
+  },
+  {
+    "image": pdfDieterRams,
+    "title": "Dieter Rams",
+    "description": "Designgeschichtliche Ausarbeitung über Dieter Rams, seine zehn Thesen und den Einfluss auf gutes Produktdesign.",
+    "tags": [
+      "Designgeschichte",
+      "Industriedesign",
+      "Braun"
+    ],
+    "facts": [
+      { "value": "1955", "label": "Beginn bei Braun" },
+      { "value": "10", "label": "Thesen für gutes Design" },
+      { "value": "Weniger, aber besser", "label": "Gestaltungsleitsatz" }
+    ],
+    "features": [
+      { "title": "Historischer Kontext", "text": "Rams' Arbeit wird im Zusammenhang mit der Bauhaus-Tradition, der HfG Ulm und der Nachkriegsmoderne betrachtet." },
+      { "title": "Produktanalysen", "text": "Untersucht werden unter anderem der Phonosuper SK 4, das Taschenradio T 3, das Regalsystem 606 und der Taschenrechner ET 66." },
+      { "title": "Einfluss bis heute", "text": "Die Ausarbeitung ordnet Rams' Formensprache und ihre Wirkung auf digitale Produkte sowie Nachhaltigkeitsdebatten ein." }
+    ],
+    "details": "Thema:\nDie Ausarbeitung untersucht das Werk, die gestalterische Haltung und die historische Bedeutung des deutschen Industriedesigners Dieter Rams. Im Mittelpunkt stehen sein Wirken für Braun und Vitsœ seit den 1950er-Jahren und die Entwicklung eines funktionalistischen, reduzierten Produktdesigns.\n\nGestaltungsprinzipien:\nRams' Leitsatz „Weniger, aber besser“ und seine zehn Thesen für gutes Design werden in den historischen Kontext des deutschen Funktionalismus, der Bauhaus-Tradition und der Hochschule für Gestaltung Ulm eingeordnet.\n\nProduktanalysen:\nAn ausgewählten Entwürfen werden Materialwahl, Farbgebung, Typografie, Rasteraufbau und Bedienlogik untersucht: darunter der Phonosuper SK 4, das Taschenradio T 3, das Regalsystem 606 und der Taschenrechner ET 66.\n\nNachwirkung:\nDie Arbeit betrachtet den Einfluss auf spätere Produktgestaltung, darunter die erkennbare Inspiration für Apple-Produkte, sowie heutige Fragen zu Nachhaltigkeit, Reparierbarkeit und Wegwerfdesign."
+  },
+  {
+    "image": douglasNlsDiagram,
+    "title": "Douglas Engelbart",
+    "description": "Das oN-Line System (NLS) und die Ideen hinter der „Mother of All Demos“.",
+    "tags": [
+      "Computer History",
+      "Interaction Design",
+      "NLS"
+    ],
+    "facts": [
+      { "value": "1960er", "label": "Entwicklung am Stanford Research Institute" },
+      { "value": "1968", "label": "The Mother of All Demos" }
+    ],
+    "features": [
+      { "title": "Computermaus", "text": "Das NLS führte eine neue Form der direkten Interaktion mit dem Computer vor." },
+      { "title": "Hypertext", "text": "Informationen und Dokumente konnten miteinander verknüpft werden." },
+      { "title": "Zusammenarbeit in Echtzeit", "text": "Das System verband gemeinsame Dokumentbearbeitung mit Videokonferenzen." }
+    ],
+    "details": "Das oN-Line System:\nDouglas Engelbart entwickelte das NLS in den 1960er-Jahren am Stanford Research Institute. Das System verband neuartige Interaktions- und Kollaborationsideen und gilt als wichtiger Schritt auf dem Weg zum modernen Personal Computing.\n\nWegweisende Ideen:\nZu den im NLS vereinten Innovationen gehörten die Computermaus, Hypertext, Videokonferenzen und die gemeinsame Bearbeitung von Dokumenten in Echtzeit.\n\nPräsentation:\nInternationale Bekanntheit erlangte das System durch die Präsentation „The Mother of All Demos“ im Jahr 1968."
+  },
+  {
+    "image": pdfGrillMeSkill,
+    "title": "Grill Me Skill",
+    "description": "Prompt-Vorlage, die KI-Agenten durch gezielte Rückfragen zu durchdachten Ergebnissen führt.",
+    "tags": [
+      "AI",
+      "Prompt Design",
+      "Claude Code",
+      "Cursor"
+    ],
+    "facts": [
+      { "value": "Terminal", "label": "Installation in Coding-Tools" },
+      { "value": "System-Prompt", "label": "Auch in Browser-Chats" }
+    ],
+    "features": [
+      { "title": "Erst fragen, dann lösen", "text": "Der Agent soll vage Ideen mit einzelnen Rückfragen und Vorschlägen präzisieren, statt vorschnell eine Lösung zu liefern." },
+      { "title": "Für Studium und Projekte", "text": "Der Skill hilft beim Strukturieren von Hausarbeiten und Programmierideen sowie beim Lernen mit Vorlesungsfolien." },
+      { "title": "Ergebnisse selbst durchdringen", "text": "Hartnäckige Rückfragen helfen, Denkfehler früh zu erkennen und KI-Ergebnisse später sicher zu vertreten." }
+    ],
+    "details": "Idee:\nGrill Me Skill ist eine Prompt-Vorlage für KI-Agenten. Statt voreilig Lösungen zu erzeugen, soll der Agent mit gezielten Rückfragen und eigenen Antwortvorschlägen so lange nachhaken, bis eine Idee bis ins Detail durchdacht ist.\n\nEinsatz:\nIm Studium unterstützt der Skill dabei, vage Ideen für Hausarbeiten oder Programmierprojekte zu strukturieren und sich anhand von Vorlesungsfolien auf Prüfungen vorzubereiten.\n\nIntegration:\nDer Skill wird per Terminal in Coding-Tools wie Claude Code oder Cursor installiert. Zusätzlich ist er als fester System-Prompt in Browser-Chats hinterlegt.\n\nZiel:\nDie Rückfragen sollen helfen, Denkfehler frühzeitig zu erkennen, Nacharbeit zu reduzieren und die Inhalte so gut zu verstehen, dass sich die Ergebnisse selbstständig vertreten lassen."
+  },
+  {
+    "image": pdfClaudeCode,
+    "title": "Claude Code",
+    "description": "Pixel-Art-Motiv aus der Projekt-PDF; eine inhaltliche Beschreibung folgt.",
+    "tags": [
+      "Claude Code",
+      "Platzhalter"
+    ],
+    "details": "Materiallage:\nDie bereitgestellte PDF enthält ausschließlich Pixel-Art und keine erläuternden Angaben zur Projektidee oder Umsetzung. Diese Seite bleibt deshalb ausdrücklich ein Platzhalter, bis weitere Projektinformationen vorliegen."
   },
   {
     "image": cipherCraftThumb,

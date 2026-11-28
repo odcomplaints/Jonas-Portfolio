@@ -30,7 +30,13 @@
     "features": [],
     "image": "",
     "thumbnailFit": "cover",
-    "gallery": []
+    "gallery": [
+      {
+        "baseIndex": 0,
+        "caption": "Projektabbildung aus der PDF",
+        "device": "desktop"
+      }
+    ]
   },
   {
     "id": "OD Complaints",
@@ -169,6 +175,11 @@
         "baseIndex": 11,
         "caption": "Buchung mobil",
         "device": "mobile"
+      },
+      {
+        "baseIndex": 12,
+        "caption": "Projektabbildung aus der PDF",
+        "device": "desktop"
       }
     ]
   },
@@ -317,57 +328,73 @@
     ],
     "image": "",
     "thumbnailFit": "cover",
-    "gallery": []
+    "gallery": [
+      {
+        "baseIndex": 0,
+        "caption": "Projektabbildung aus der PDF",
+        "device": "desktop"
+      }
+    ]
   },
   {
     "id": "Private Messenger Server",
     "base": "Private Messenger Server",
     "visible": true,
     "title": "Private Messenger Server",
-    "description": "Ein sicherer Chat mit Ende-zu-Ende-Verschlüsselung als installierbare Web-App.",
-    "details": "Idee:\nPrivate Kommunikation, bei der Sicherheit die Hauptfunktion ist und kein Nachgedanke. Ein voll funktionsfähiger Chat.\n\nSicherheit:\nNachrichten werden auf dem Gerät des Senders verschlüsselt und nur beim Empfänger entschlüsselt (Ende-zu-Ende, nach dem Signal-Protokoll). Der Server sieht nie Klartext. Die Anmeldung kommt ohne Übertragung von Passwörtern aus, damit auch ein Serverangriff keine Zugangsdaten preisgibt.\n\nEchtzeit:\nSocket.io hält dauerhafte WebSocket-Verbindungen und liefert Nachrichten sofort aus, inklusive Status Gesendet, Zugestellt und Gelesen, auch bei schlechtem Netz.\n\nClient:\nEine Progressive Web App, installierbar auf dem Handy, mit Offline-Unterstützung. Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher.\n\nHerausforderung:\nSchlüssel im Browser sicher zu verwalten war die größte Hürde. Gelöst mit der Web Crypto API.",
+    "description": "Ein selbst gehosteter Matrix-Messenger auf einem Raspberry Pi im Arcade-Automaten.",
+    "details": "Konzept:\nEin eigener Matrix-Homeserver stellt die private Messenger-Infrastruktur bereit. Der Server ist in einen Arcade-Automaten integriert und läuft auf einem 64-Bit-Linux-System.\n\nBetrieb:\nDocker wird für den Serverbetrieb verwendet. Die Anmeldung ist auf eingeladene Personen beschränkt, damit der Dienst ein privater Kommunikationsraum bleibt.\n\nSchwerpunkt:\nDas Projekt verbindet Self-Hosting und private Kommunikation mit einem eigens betriebenen Homeserver.",
     "link": "",
     "video": "",
     "tags": [
-      "Mobile",
-      "Security",
-      "Socket.io"
+      "Matrix",
+      "Docker",
+      "Self-hosted"
     ],
     "facts": [
       {
-        "value": "E2EE",
-        "label": "Ende-zu-Ende-verschlüsselt"
+        "value": "Matrix",
+        "label": "Messenger-Protokoll"
       },
       {
-        "value": "PWA",
-        "label": "installierbar"
+        "value": "64-Bit",
+        "label": "Linux-System"
       },
       {
-        "value": "Socket.io",
-        "label": "Echtzeit"
+        "value": "Docker",
+        "label": "Serverbetrieb"
+      },
+      {
+        "value": "Einladung",
+        "label": "Zugang nur auf Einladung"
       }
     ],
     "features": [
       {
-        "title": "Ende-zu-Ende-Verschlüsselung",
-        "text": "Nachrichten werden nur auf den Geräten ver- und entschlüsselt, der Server sieht keinen Klartext."
+        "title": "Matrix-Homeserver",
+        "text": "Ein eigener Matrix-Server stellt die private Messenger-Infrastruktur bereit."
       },
       {
-        "title": "Echtzeit-Zustellung",
-        "text": "WebSockets liefern Nachrichten sofort, mit Status Gesendet, Zugestellt und Gelesen."
+        "title": "Im Arcade-Automaten",
+        "text": "Der Homeserver läuft auf einem integrierten Raspberry Pi."
       },
       {
-        "title": "Offline-fähig",
-        "text": "Letzte Nachrichten liegen verschlüsselt im lokalen IndexedDB-Speicher."
+        "title": "Docker-Betrieb",
+        "text": "Der Server wird in Containern auf einem 64-Bit-Linux-System betrieben."
       },
       {
-        "title": "Als App installierbar",
-        "text": "Die Progressive Web App läuft auch auf dem Handy-Homescreen."
+        "title": "Einladungspflicht",
+        "text": "Der Zugang ist auf eingeladene Personen beschränkt."
       }
     ],
     "image": "",
     "thumbnailFit": "cover",
-    "gallery": []
+    "gallery": [
+      {
+        "baseIndex": 0,
+        "caption": "Projektabbildung aus der PDF",
+        "device": "desktop"
+      }
+    ]
   },
   {
     "id": "Projekt 134340",
@@ -468,6 +495,11 @@
         "baseIndex": 10,
         "caption": "Zwergplaneten im Vergleich",
         "device": "desktop"
+      },
+      {
+        "baseIndex": 11,
+        "caption": "Projektabbildung aus der Pluto-PDF",
+        "device": "desktop"
       }
     ]
   },
@@ -560,8 +592,8 @@
     "base": "Pi-Hole AD-Block",
     "visible": true,
     "title": "Pi-Hole AD-Block",
-    "description": "Pi-Hole AD-Block System filtert Werbungs anfragen sauber aus dem Heimnetz",
-    "details": "Ein leistungsstarkes Pi-Hole AD-Block System, das als DNS-Filter in meinem Heimnetzwerk läuft. Diese Lösung blockiert Werbung und Tracking auf Netzwerkebene für alle verbundenen Geräte, bevor sie überhaupt geladen werden. Implementiert auf einem Raspberry Pi bietet es eine netzwerkweite Lösung ohne zusätzliche Software auf einzelnen Geräten.",
+    "description": "Pi-hole-DNS-Filter auf einem Raspberry Pi im Arcade-Automaten.",
+    "details": "Aufbau:\nPi-hole läuft auf einem Raspberry Pi, der in einen Arcade-Automaten integriert ist. Eine feste IP-Adresse sorgt dafür, dass der Router den Dienst dauerhaft als DNS-Filter verwenden kann.\n\nFilterung:\nWerbe- und Tracking-Anfragen werden über Blocklisten gefiltert. Benötigte Domains können als Ausnahmen auf eine Whitelist gesetzt werden.\n\nÜberblick:\nDas Pi-hole-Dashboard macht DNS-Anfragen und blockierte Domains in Statistiken sichtbar.",
     "link": "",
     "video": "",
     "tags": [
@@ -571,39 +603,45 @@
     ],
     "facts": [
       {
+        "value": "Raspberry Pi",
+        "label": "im Arcade-Automaten"
+      },
+      {
+        "value": "Feste IP",
+        "label": "im Heimnetz"
+      },
+      {
         "value": "DNS",
         "label": "Filter auf Netzwerkebene"
-      },
-      {
-        "value": "Alle",
-        "label": "Geräte im Heimnetz"
-      },
-      {
-        "value": "0",
-        "label": "Software auf Endgeräten"
       }
     ],
     "features": [
       {
-        "title": "DNS-Sinkhole",
-        "text": "Anfragen an Werbe- und Tracking-Domains werden beantwortet, ohne dass etwas geladen wird."
+        "title": "Netzwerkweiter DNS-Filter",
+        "text": "Die Router-DNS-Konfiguration leitet Anfragen über Pi-hole, bevor Werbung und Tracking geladen werden."
       },
       {
-        "title": "Für das ganze Netz",
-        "text": "Handy, Laptop, TV und Smart-Home-Geräte profitieren automatisch."
+        "title": "Blocklisten und Ausnahmen",
+        "text": "Blocklisten filtern bekannte Domains; bei Bedarf lassen sich Ausnahmen auf eine Whitelist setzen."
       },
       {
-        "title": "Läuft auf dem Raspberry Pi",
-        "text": "Sparsam im Verbrauch, rund um die Uhr im Betrieb."
+        "title": "Im Arcade-Automaten",
+        "text": "Der Pi-hole-Dienst läuft auf einem Raspberry Pi mit fester IP-Adresse."
       },
       {
-        "title": "Web-Dashboard",
-        "text": "Statistiken zu Anfragen und blockierten Domains lassen sich im Browser einsehen."
+        "title": "Statistiken",
+        "text": "Das Dashboard zeigt DNS-Anfragen und blockierte Domains."
       }
     ],
     "image": "",
     "thumbnailFit": "contain",
-    "gallery": []
+    "gallery": [
+      {
+        "baseIndex": 0,
+        "caption": "Projektabbildung aus der Pi-hole-PDF",
+        "device": "desktop"
+      }
+    ]
   },
   {
     "id": "Raspberry Pi Heim Server",
@@ -661,7 +699,7 @@
     "visible": false,
     "title": "Dentist Website",
     "description": "Moderne Website für eine Zahnarztpraxis: schnell, barrierearm, SEO-optimiert und mit 3D-Zahnarztstuhl.",
-    "details": "",
+    "details": "Dieses Projekt verbindet eine moderne Website für eine Zahnarztpraxis mit dem Konzept einer digitalen Anamnese. Ausgangspunkt waren veraltete, wenig strukturierte Papierformulare, die Patient:innen und Praxisteam die Datenerfassung erschwerten und wichtige Gesundheitsangaben übersehen lassen konnten. Auf Basis von Fragebögen, Nutzergruppen- und Problemrecherche, Value Proposition Canvas, Ideation, Informationsarchitektur und Wireframes entstand ein digitales Konzept für Neu- und Bestandspatient:innen sowie Minderjährige mit Einbindung ihrer Eltern. Das UI setzt auf klare Abläufe, Vertrauen, barrierearme Gestaltung und einen verantwortungsvollen Umgang mit sensiblen Gesundheitsdaten.",
     "link": "",
     "video": "",
     "tags": [
@@ -773,10 +811,24 @@
       {
         "title": "Vektorbasiert mit Tiefe",
         "text": "Versetzte Schattenflächen erzeugen einen einfachen 3D-Eindruck, ohne die Muster aus dem SVG-Rendering herauszunehmen."
+      },
+      {
+        "title": "Vom Sketch zum Vektormuster",
+        "text": "Die Entwürfe werden zunächst skizziert und anschließend in Figma oder Illustrator ausgearbeitet."
+      },
+      {
+        "title": "Color Theme Picker",
+        "text": "Ein Farbschema-Picker ergänzt die kuratierten Paletten um direkte Anpassungsmöglichkeiten."
       }
     ],
     "image": "",
     "thumbnailFit": "cover",
-    "gallery": []
+    "gallery": [
+      {
+        "baseIndex": 0,
+        "caption": "Pattern-Entwurf aus der PDF",
+        "device": "desktop"
+      }
+    ]
   }
 ]

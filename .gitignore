@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Rohmaterial (nicht versioniert)
+Audio/
+PDFs/
+originals/
