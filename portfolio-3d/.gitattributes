@@ -1,0 +1,2 @@
+# Modelle hier sind klein und liegen direkt im Repo (kein Git LFS).
+*.glb -filter -diff -merge binary

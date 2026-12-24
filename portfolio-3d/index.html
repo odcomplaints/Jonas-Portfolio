@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Jonas Geiger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio von Jonas Geiger: Projekte zwischen Design, Code und 3D.">
+  <meta name="theme-color" content="#e9e4df">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="loader" aria-hidden="true"><div class="bar"><i></i></div></div>
+
+  <header id="nav">
+    <a class="logo" href="#start" aria-label="Jonas Geiger"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 4c-2 8-1 15 0 22 1 10-6 18-16 18-6 0-10-3-11-8 4 3 8 3 11 1 5-3 5-9 4-15C18 14 22 7 31 4Z"/><path class="r" d="M34 20c6 3 9 8 9 15-4-3-8-4-13-4 3-3 4-7 4-11Z"/></svg></a>
+    <nav><i class="pill"></i><a href="#about" data-t="about"></a><a href="#projects" data-t="projects"></a><a href="#contact" data-t="contact"></a></nav>
+    <div class="right"><a class="cta" data-mail data-t="cta"></a><button class="lang" type="button"></button></div>
+  </header>
+
+  <main>
+    <section id="start" class="hero"><div class="stage" id="hero-stage"></div>
+      <h1><span>Jonas</span> <span>Geiger</span></h1>
+      <a class="mouse" href="#about"><svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="28" rx="10"/><path class="w" d="M12 9v5"/><path d="m6 36 6 6 6-6"/></svg></a>
+    </section>
+
+    <section id="about" class="holo"><div class="pin">
+      <div class="stage" id="holo-stage"></div>
+      <h2 class="vh" data-t="about"></h2>
+      <div class="card c1"><b>Jonas</b><span><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Z"/><circle cx="8" cy="8" r="2.4"/></svg><span data-t="place"></span></span></div>
+      <div class="card c2"><p data-t="holoText"></p></div>
+      <div class="card c3"><b data-t="skills"></b><ul id="skills"></ul></div>
+      <div class="count" aria-hidden="true">000</div>
+    </div></section>
+
+    <section id="projects">
+      <h2><em data-t="selected"></em><span data-t="projectsTitle"></span></h2>
+      <div class="grid" id="grid"></div>
+      <div class="grid more" id="more" hidden></div>
+      <button class="btn" id="toggle" type="button" aria-expanded="false" aria-controls="more"></button>
+    </section>
+
+    <section id="contact"><div class="stage" id="contact-stage"></div>
+      <div class="say"><h2></h2><p data-t="contactText"></p><div class="links" id="links"></div></div>
+    </section>
+  </main>
+
+  <footer><a class="up" href="#start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg></a><span>© 2026 Jonas Geiger</span><span class="legal"><button type="button" data-legal="imprint" data-t="imprint"></button><button type="button" data-legal="privacy" data-t="privacy"></button></span></footer>
+
+  <dialog id="detail"><article></article></dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

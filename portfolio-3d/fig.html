@@ -1,0 +1,9 @@
+<body style="margin:0;background:#e9e4df"><script type="module">
+import * as THREE from 'three';import {Figure} from '/src/three/figure.js';import {figureLights} from '/src/three/stage.js';
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(1500,1000);document.body.append(r.domElement);
+const s=new THREE.Scene();figureLights(s);r.setScissorTest(true);
+const c=new THREE.PerspectiveCamera(22,500/500,.1,50);
+const f=new Figure();s.add(f.root);let i=0;
+for(const [p,cam] of [['stand',[0,1,5]],['stand',[-2.6,1.6,-4]],['stand',[2.6,1.6,-4]],['sit',[3.2,1.6,-3.8]],['cross',[0,1.1,5]],['wave',[1.2,1.2,4.8]]]){
+f.setPose(p);f.offset.t=0;f.apply();c.position.set(...cam);c.lookAt(0,.85,0);const x=(i%3)*500,y=(1-(i/3|0))*500;r.setViewport(x,y,500,500);r.setScissor(x,y,500,500);r.render(s,c);i++}
+document.title='ok'</script></body>
