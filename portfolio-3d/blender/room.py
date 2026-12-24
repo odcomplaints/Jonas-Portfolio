@@ -2,6 +2,7 @@
 import sys, os, math, random
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 from kit import *
+from kit import _fin
 OUT = H + '/../public/models/'; os.makedirs(OUT, exist_ok=True)
 PREVIEW = 'preview' in sys.argv
 s = reset(); random.seed(4)
@@ -37,13 +38,28 @@ def screen(name, w, h, loc, tilt, yaw):
     B.append(box(name, (w, .05, h), loc, mat(BLK, .5), .03, r))
     d = Vector((0, -.0262, 0)); d.rotate(__import__('mathutils').Euler(r))
     S.append(quad(name + '_screen', w - .06, h - .06, Vector(loc) + d, mat('#26252a', .4), r))
-screen('mon', 1.12, .56, (-.12, 1.06, 1.235), -4, 0)
-B.append(cyl('monstand', .045, .22, (-.12, 1.1, .88), mat(BLK, .5)))
-B.append(slab('monfoot', rrect(.42, .22, .08), .022, (-.12, 1.08, .775), mat(BLK, .5), .008))
+# Gebogener Ultrawide im Format 32:9, Krümmung zur Figur hin
+mx, my, mz, mh, mr, ma = -.25, 1.2, 1.01, .58, 1.5, .625   # Mitte, Unterkante, Höhe, Radius, halber Winkel
+arc = lambda r, a: (mx + r * math.sin(a), my - mr + r * math.cos(a))
+angs = [ma * (i / 24 - 1) for i in range(49)]
+B.append(slab('mon', [arc(mr, a) for a in angs] + [arc(mr + .045, a) for a in reversed(angs)], mh, (0, 0, mz), mat(BLK, .5), .012))
+B.append(slab('monlip', [arc(mr - .004, a * .16) for a in angs] + [arc(mr + .01, a * .16) for a in reversed(angs)], .012, (0, 0, mz + .008), mat(RED, .4), 0))
+B.append(slab('monhub', rrect(.34, .1, .045), .3, (mx, my + .075, mz + .12), mat(DRK, .5), .02))
+B.append(cyl('monstand', .04, .42, (mx, my + .06, .98), mat(BLK, .5)))
+for e in (-1, 1): B.append(tube('monfoot', [(mx, my + .06, .8), (mx + e * .22, my - .1, .79), (mx + e * .4, my - .26, .787)], .017, mat(BLK, .5)))
+def curved(name, r, a1, z0, z1, m, n=40):
+    """Gebogene Bildfläche mit gleichmäßiger UV."""
+    me = bpy.data.meshes.new(name); aa = [a1 * (2 * i / n - 1) for i in range(n + 1)]
+    me.from_pydata([(*arc(r, a), z) for z in (z0, z1) for a in aa], [], [[i, i + 1, n + 2 + i, n + 1 + i] for i in range(n)])
+    uv = me.uv_layers.new(name='UVMap')
+    for i in range(n):
+        for k, c in enumerate([(i, 0), (i + 1, 0), (i + 1, 1), (i, 1)]): uv.data[i * 4 + k].uv = (c[0] / n, c[1])
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return _fin(o, name, m, False)
+S.append(curved('mon_screen', mr - .002, ma - .016, mz + .03, mz + mh - .025, mat('#26252a', .4)))
 group('laptop')
-screen('lap', .5, .33, (.72, .9, .975), -16, -24)
-B.append(box('lapbase', (.5, .34, .022), (.785, .715, .789), mat(GRY, .45), .01, (0, 0, math.radians(-24))))
-B.append(box('lapkeys', (.42, .15, .004), (.80, .74, .802), mat(BLK, .6), .002, (0, 0, math.radians(-24))))
+screen('lap', .5, .33, (.915, .83, .975), -16, -24)
+B.append(box('lapbase', (.5, .34, .022), (.98, .645, .789), mat(GRY, .45), .01, (0, 0, math.radians(-24))))
+B.append(box('lapkeys', (.42, .15, .004), (.995, .67, .802), mat(BLK, .6), .002, (0, 0, math.radians(-24))))
 
 # ---- Tastatur, Maus
 group('keyboard')
@@ -59,7 +75,7 @@ B.append(ball('mouse', .05, (.27, .6, .785), mat(WHT, .5), (.72, 1.1, .6)))
 
 # ---- Tattoo-Maschine im Ständer
 group('tattoo')
-tx, ty = -.93, .74
+tx, ty = -1.0, .6
 B.append(cyl('tmbase', .085, .03, (tx, ty, .79), mat(BLK, .5)))
 B.append(cyl('tmcol', .011, .15, (tx, ty, .87), mat(GRY, .3), bev=0))
 R = (math.radians(24), math.radians(28), 0)
@@ -93,9 +109,9 @@ B.append(box('pcf', (.04, .01, .022), P(.06, -.032, .132), mat(LGT, .3), .004, (
 
 # ---- Stiftebecher
 group('cup')
-B.append(cyl('cup', .05, .11, (.98, 1.1, .83), mat(RED, .6), r2=.055))
+B.append(cyl('cup', .05, .11, (1.12, 1.03, .83), mat(RED, .6), r2=.055))
 for i, (c, dx, dy) in enumerate([(BLK, .02, .1), (WHT, -.12, .05), (GRY, .1, -.1)]):
-    B.append(cyl('pen', .009, .17, (.98 + dx*.2, 1.1 + dy*.2, .91), mat(c, .5), (dy, dx, 0), bev=.002)); 
+    B.append(cyl('pen', .009, .17, (1.12 + dx*.2, 1.03 + dy*.2, .91), mat(c, .5), (dy, dx, 0), bev=.002)); 
 
 # ---- Arcade-Automat mit Raspberry Pi
 group('arcade')
@@ -125,14 +141,15 @@ B.append(tube('rpcab', [rp(-.11, .12, .03), rp(-.24, .14, .02), rp(-.36, .2, -.0
 
 # ---- Wand: Klimmzugstange, Poster, Polaroids, Regal
 group('bar')
-bz = 2.02
-for x in (-1.28, -.52):
+bx, bz = -1.8, 2.02   # hängt links vom Tisch frei, hier macht die Figur Klimmzüge (src/three/break.js)
+for x in (bx - .47, bx + .47):
     A.append(box('pb', (.09, .03, .2), (x, WALL - .015, bz + .02), mat(BLK, .5), .012)); A.append(tube('pba', [(x, WALL - .02, bz + .08), (x, WALL - .2, bz + .05), (x, WALL - .33, bz)], .019, mat(BLK, .5)))
-A.append(tube('pbar', [(-1.5, WALL - .4, bz - .05), (-1.36, WALL - .345, bz), (-.9, WALL - .33, bz), (-.44, WALL - .345, bz), (-.3, WALL - .4, bz - .05)], .022, mat(BLK, .45)))
-for x in (-1.13, -.67): A.append(tube('grip', [(x - .07, WALL - .333, bz), (x + .07, WALL - .333, bz)], .03, mat(RED, .8)))
+A.append(tube('pbar', [(bx - .8, WALL - .4, bz - .05), (bx - .7, WALL - .34, bz), (bx, WALL - .33, bz), (bx + .7, WALL - .34, bz), (bx + .8, WALL - .4, bz - .05)], .022, mat(BLK, .45)))
+for x in (bx - .33, bx + .33): A.append(tube('grip', [(x - .07, WALL - .331, bz), (x + .07, WALL - .331, bz)], .03, mat(RED, .8)))
 # Handtuch
-A.append(box('towel', (.17, .012, .4), (-.9, WALL - .362, bz - .19), mat('#c9c3bd', .95), .005)); A.append(box('towelb', (.17, .012, .3), (-.9, WALL - .298, bz - .14), mat('#c9c3bd', .95), .005))
-A.append(tube('towelt', [(-.98, WALL - .33, bz + .008), (-.82, WALL - .33, bz + .008)], .03, mat('#c9c3bd', .95))); A.append(box('towels', (.171, .0135, .03), (-.9, WALL - .362, bz - .33), mat(RED, .95), .004))
+tx = bx + .6
+A.append(box('towel', (.17, .012, .4), (tx, WALL - .368, bz - .19), mat('#c9c3bd', .95), .005)); A.append(box('towelb', (.17, .012, .3), (tx, WALL - .304, bz - .14), mat('#c9c3bd', .95), .005))
+A.append(tube('towelt', [(tx - .08, WALL - .336, bz + .008), (tx + .08, WALL - .336, bz + .008)], .03, mat('#c9c3bd', .95))); A.append(box('towels', (.171, .0135, .03), (tx, WALL - .368, bz - .33), mat(RED, .95), .004))
 group('poster'); A.append(box('frame', (.66, .035, .87), (.22, WALL - .02, 2.03), mat(BLK, .5), .014)); S.append(quad('poster', .6, .81, (.22, WALL - .0385, 2.03), mat(WHT), (0, 0, 0)))
 for i, (x, z, r) in enumerate([(.76, 2.28, 6), (.8, 1.93, -5), (1.04, 2.12, 3)]):
     group(f'photo{i}'); B.append(box('po', (.2, .008, .24), (x, WALL - .008, z), mat(WHT, .7), .002, (0, math.radians(r), 0), 2)); S.append(quad(f'pola{i}', .196, .235, (x, WALL - .0125, z), mat(WHT), (0, math.radians(r), 0)))

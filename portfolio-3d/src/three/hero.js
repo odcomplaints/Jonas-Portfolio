@@ -19,7 +19,7 @@ function code(g, w, h, f) {
   g.fillStyle = '#1c1b1e'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a282c'; g.fillRect(0, 0, w, 40); g.fillRect(0, 0, 150, h);
   ['#e5322d', '#efe6da', '#6e6866'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(26 + i * 24, 20, 7, 0, 7); g.fill(); });
   for (let i = 0; i < 9; i++) { g.fillStyle = i === 2 ? '#e5322d' : '#5a5557'; g.beginPath(); g.roundRect(22 + (i % 3 ? 14 : 0), 66 + i * 32, 60 + ((i * 37) % 40), 9, 5); g.fill(); }
-  const chars = Math.floor(f * 1.6), rows = 14; let row = 0, left = chars % 1400;
+  const chars = Math.floor(f * 1.6), rows = 17; let row = 0, left = chars % 9000;
   const len = (l) => l.parts.reduce((a, p) => a + p[0] + 1, 2); let k = 0;
   while (left > len(LINES[k % 40])) { left -= len(LINES[k % 40]); k++; }
   for (let i = Math.max(0, k - rows + 1); i <= k; i++, row++) {
@@ -28,6 +28,20 @@ function code(g, w, h, f) {
     for (const [n, c] of l.parts) { const m = Math.min(n, budget); if (m <= 0) break; g.fillStyle = c; g.beginPath(); g.roundRect(x, y, m * 13, 11, 5); g.fill(); x += m * 13 + 12; budget -= n + 1; }
     if (i === k && f % 10 < 6) { g.fillStyle = '#efe6da'; g.fillRect(x, y - 5, 4, 21); }
   }
+}
+/** Der gebogene Ultrawide: links Code, in der Mitte ein drehendes 3D-Objekt, rechts Terminal und Auslastung. */
+const RING = (() => { const p = [], e = [], A = 22, B = 9; for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = (i / A) * 6.2832, b = (j / B) * 6.2832; p.push([(1 + 0.42 * Math.cos(b)) * Math.cos(a), 0.42 * Math.sin(b), (1 + 0.42 * Math.cos(b)) * Math.sin(a)]); e.push([i * B + j, ((i + 1) % A) * B + j], [i * B + j, i * B + ((j + 1) % B)]); } return { p, e }; })();
+function ultra(g, w, h, f) {
+  const t = f / 14; g.fillStyle = '#131215'; g.fillRect(0, 0, w, h);
+  g.save(); g.beginPath(); g.rect(0, 0, 860, h); g.clip(); code(g, 860, h, f); g.restore();
+  g.save(); g.translate(872, 0); g.beginPath(); g.rect(0, 0, 640, h); g.clip(); g.fillStyle = '#d92823'; g.fillRect(0, 0, 640, h);
+  g.fillStyle = '#0002'; g.fillRect(0, 0, 640, 40); const a = t * 0.5, c = Math.cos(a), s = Math.sin(a), q = 0.75 + Math.sin(t * 0.3) * 0.2, cq = Math.cos(q), sq = Math.sin(q);
+  const P = RING.p.map(([x, y, z]) => { const X = x * c - z * s, Z = x * s + z * c, Y = y * cq - Z * sq, D = y * sq + Z * cq, k = 520 / (4 - D); return [320 + X * k, h / 2 + 18 + Y * k]; });
+  g.strokeStyle = '#ffe9e4'; g.lineWidth = 2.5; g.beginPath(); for (const [m, n] of RING.e) { g.moveTo(...P[m]); g.lineTo(...P[n]); } g.stroke(); g.restore();
+  g.save(); g.translate(1524, 0); const W = w - 1524; g.fillStyle = '#1c1b1e'; g.fillRect(0, 0, W, h); g.fillStyle = '#2a282c'; g.fillRect(0, 0, W, 40);
+  for (let i = 0; i < 9; i++) { const k = Math.floor(t * 0.8) + i, n = 90 + ((k * 73) % 260); g.fillStyle = k % 4 === 0 ? '#e5322d' : '#8b8481'; g.fillRect(26, 66 + i * 25, 10, 10); g.fillStyle = k % 4 === 0 ? '#ffb3a6' : '#cfc7bd'; g.beginPath(); g.roundRect(48, 66 + i * 25, n, 10, 5); g.fill(); }
+  for (let i = 0; i < 16; i++) { const v = 40 + 90 * Math.abs(Math.sin(i * 0.7 + t * 0.9) * Math.sin(i * 1.9 + t * 0.5)); g.fillStyle = i % 5 === 2 ? '#e5322d' : '#efe6da'; g.beginPath(); g.roundRect(26 + i * ((W - 52) / 16), h - 34 - v, (W - 52) / 16 - 9, v, 5); g.fill(); }
+  g.restore();
 }
 function design(g, w, h, f) {
   g.fillStyle = '#e9e4df'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d1c1e'; g.beginPath(); g.roundRect(26, 26, 90, 14, 7); g.fill();
@@ -48,21 +62,13 @@ function marquee(g, w, h) {
   g.fillStyle = '#1d1c1e'; g.font = '800 78px "Gabarito Variable", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PI ARCADE', w / 2, h / 2 - 2);
 }
 
-/** Kleine Noten, die aufsteigen, solange Musik läuft. */
-function notes(scene, at) {
-  const mk = (ch, col) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.ellipse(22, 46, 10, 8, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(31, 44); g.lineTo(31, 14); g.stroke(); if (ch) { g.beginPath(); g.ellipse(46, 42, 9, 7, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(54, 40); g.lineTo(54, 10); g.lineTo(31, 14); g.stroke(); } else { g.beginPath(); g.moveTo(31, 14); g.quadraticCurveTo(46, 18, 44, 32); g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const tex = [mk(0, '#d92823'), mk(1, '#1d1c1e'), mk(1, '#d92823')], list = Array.from({ length: 6 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[i % 3], transparent: true, depthWrite: false, toneMapped: false })); s.renderOrder = 5; scene.add(s); return s; });
-  let k = 0;
-  return (t, dt, on) => { k += ((on ? 1 : 0) - k) * Math.min(1, dt * 3); list.forEach((s, i) => { const p = (t * 0.28 + i / 6) % 1; s.visible = k > 0.02; s.position.set(at.x + Math.sin(t * 1.3 + i * 2.1) * 0.09 + (i % 2 ? 0.1 : -0.06), at.y + p * 0.62, at.z); s.material.opacity = k * Math.min(1, p * 6) * (1 - p) * 1.4; s.scale.setScalar(0.13 * (0.6 + p * 0.5)); s.material.rotation = Math.sin(t * 2 + i) * 0.25; }); };
-}
-
 export async function createHero(el, progress) {
   const st = new Stage(el, { fov: 27 });
   const names = ['room_a.webp', 'room_b.webp', 'chair.webp', 'floor.webp', 'wall.webp', 'poster.webp', 'pola0.webp', 'pola1.webp', 'pola2.webp'];
   let done = 0; const tick = (p) => p.then((x) => (progress(++done / (names.length + 1)), x));
   const [src, ...tex] = await Promise.all([tick(loadModel('room.glb')), ...names.map((n) => tick(loadTexture(n)))]);
   const T = Object.fromEntries(names.map((n, i) => [n.split('.')[0], tex[i]])), U = (st.U = propUniforms()), shade = [], solid = [];
-  const screens = { mon_screen: screen(1024, 512, code, 14), lap_screen: screen(512, 330, design), arc_screen: screen(520, 400, arcade, 12), arc_marquee: screen(580, 130, marquee, 0.01) };
+  const screens = { mon_screen: screen(2048, 580, ultra, 14), lap_screen: screen(512, 330, design), arc_screen: screen(520, 400, arcade, 12), arc_marquee: screen(580, 130, marquee, 0.01) };
   // Der Stuhl steht in einer eigenen Gruppe, damit er sich mit der Figur drehen kann
   st.chair = new THREE.Group(); st.chair.position.set(-0.12, 0, -0.02);
   for (const m of [...src.children]) {
@@ -72,22 +78,24 @@ export async function createHero(el, progress) {
     if (n === 'chair') { c.position.set(0.12, 0, 0.02); st.chair.add(c); } else st.scene.add(c);
   }
   st.scene.add(st.chair);
-  const piv = src.userData.piv, lap = piv[GROUPS.indexOf('laptop')], drift = notes(st.scene, new THREE.Vector3(lap.x, lap.y + 0.3, lap.z + 0.05));
+  // Weicher Schatten unter der Figur, wenn sie durchs Zimmer läuft
+  const blob = (st.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.12,.06,.05,o*pow(max(0.,1.-d),1.6));}' })));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.045; blob.renderOrder = 2; st.scene.add(blob);
 
   const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3();
   st.frame = (w, h) => {
-    const a = w / h, mobile = w < 821;
-    cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.02 : Math.max(1, 1.62 / a);
+    const a = w / h, mobile = w < 821 && h > w;
+    cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
     if (mobile) cam.setViewOffset(w, h, 0, -h * 0.15, w, h); else cam.setViewOffset(w, h, -st.cw * 0.17, -h * 0.035, w, h);
-    look.set(mobile ? 0.5 : 0.42, mobile ? 0.95 : 1.12, -0.5);
+    look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
   /* Aufbau und Reaktionen */
-  const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1;
-  st.play = false; st.music = false; st.onPop = null;
+  const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, typed = 34;
+  st.play = false; st.busy = 1; st.onPop = null;
   st.skip = () => { U.uIn.value = END; };
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
-  const sit = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
+  const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
   st.at = (x, y) => { const h = pick(st, solid, x, y), f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
@@ -98,7 +106,8 @@ export async function createHero(el, progress) {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += st.sway.x * 0.28; cam.position.y -= st.sway.y * 0.16; cam.lookAt(look);
     // Ab und zu rührt sich etwas von allein
     wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) st.hit([5, 6, 7, 8, 9, 10, 3][Math.floor(Math.random() * 7)]); }
-    for (const k in screens) screens[k].tick(t); drift(t, dt, st.music);
+    // Der Code auf dem Monitor wächst nur, solange auch getippt wird
+    typed += dt * st.busy; for (const k in screens) screens[k].tick(k === 'mon_screen' ? typed : t);
   };
   st.ready = true; st.resize(); el.classList.add('on');
   return st;

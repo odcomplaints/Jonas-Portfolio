@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Stage, loadModel } from './stage.js';
 import { Figure, POSES, blendPose } from './figure.js';
+import { breakAt, LENGTH, CUES } from './break.js';
 import { HOT } from './holo.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -43,20 +44,34 @@ export async function createActor(el, hero, holo, calm) {
   const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), s0 = new THREE.Vector3(), e = new THREE.Euler();
   const dirs = [[key, [-3, 4, 4]], [rim, [3, 3, -3]], [hemi, [0, 1, 0]]].map(([l, v]) => [l, new THREE.Vector3(...v)]), d0 = new THREE.Vector3(), d1 = new THREE.Vector3();
   const greet = { ...POSES.sit, torso: [0.02, -0.8, 0], head: [-0.04, -1.25, 0.04], hr: [-0.6, 1.24, 0.02], hrr: [0, -2.2, 2.9], pr: [-1, -0.5, -0.2], hl: [0.1, 0.84, 0.5] };
-  let hi = 0, hiT = 0; st.wave = () => (hiT = 2.6);
+  let hi = 0, hiT = 0;
+  st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
+  /* Klimmzug-Pause: bt läuft in Sekunden, w blendet sie ein und beim Scrollen schnell wieder aus */
+  let bt = -1, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
+  st.onCue = null; st.rest = () => { if (bt < 0 && st.s < 0.01 && hiT <= 0) { bt = 0; w = 1; cue = 0; } }; st.resting = () => bt >= 0;
+  st.seek = (x) => { st.rest(); bt = x; };
   st.s = 0; st.pop = 0; st.type = 1;
 
   st.update = (t, dt) => {
     const s = st.s, swivel = span(s, 0.03, 0.3), go = span(s, 0.24, 0.84);
     hiT = s > 0.05 ? 0 : Math.max(0, hiT - dt); hi += ((hiT > 0 ? 1 : 0) - hi) * Math.min(1, dt * 7);
     /* Pose */
+    let br = null; hop += dt;
+    if (bt >= 0) {
+      if (s > 0.012) w = Math.max(0, w - dt / 0.42); else if (w >= 1) bt += dt;
+      if (w >= 1) while (cue < CUES.length && CUES[cue][0] <= bt) { st.onCue?.(CUES[cue][1], CUES[cue][2]); cue++; }
+      if (bt >= LENGTH || w <= 0) { bt = -1; w = 0; } else br = breakAt(bt);
+    }
+    const out = br ? w * w * (3 - 2 * w) : 0;
     fig.pose = hi > 0.002 ? blendPose(poseAt(s), greet, hi) : poseAt(s);
-    st.type = (1 - span(s, 0.005, 0.05)) * (1 - hi); fig.offset.type = st.type; fig.offset.wave = hi;
+    st.type = (1 - span(s, 0.005, 0.05)) * (1 - hi) * (br ? 0 : 1); hero.busy = st.type; fig.offset.type = st.type; fig.offset.wave = hi;
+    if (br) fig.pose = blendPose(fig.pose, br.pose, out);
     const free = span(s, 0.5, 0.95);
     fig.look.x = mix(-st.sway.x * 0.35 * (1 - hi), st.sway.x * 0.45, free); fig.look.y = mix(st.sway.y * 0.14 * (1 - hi), st.sway.y * 0.2, free);
     /* Stuhl */
     const turn = -swivel * 1.72, yaw = Math.PI + turn - span(s, 0.3, 0.8) * 0.9;
     hero.chair.rotation.y = turn - span(s, 0.36, 0.62) * 0.55 + Math.sin(clamp((s - 0.4) / 0.5) * 9.4) * 0.14 * (1 - clamp((s - 0.4) / 0.5));
+    if (br) hero.chair.rotation.y = mix(hero.chair.rotation.y, wrap(br.chair), out);
     if (chair) chair.rotation.y = hero.chair.rotation.y;
     /* Von der einen Kamera zur anderen */
     const hc = hero.camera, gc = holo.camera; hc.updateMatrixWorld(); gc.updateMatrixWorld();
@@ -69,7 +84,14 @@ export async function createActor(el, hero, holo, calm) {
     M.makeRotationY(yaw).setPosition(-0.12, 0, -0.02).premultiply(hc.matrixWorldInverse).decompose(p0, q0, s0);
     const g = holo.standAt; N.makeRotationFromEuler(e.set(0, holo.yaw(s), 0)).setPosition(g.x, g.y, g.z).premultiply(gc.matrixWorldInverse).decompose(p1, q1, s0);
     fig.root.position.lerpVectors(p0, p1, go); fig.root.position.y -= Math.sin(go * Math.PI) * 0.17; fig.root.quaternion.slerpQuaternions(q0, q1, go);
-    fig.root.scale.setScalar(Math.max(0.0001, st.pop));
+    if (br) {
+      M.makeRotationY(br.yaw).setPosition(br.x, br.y, br.z).premultiply(hc.matrixWorldInverse).decompose(pb, qb, s0);
+      fig.root.position.lerp(pb, out); fig.root.position.y += Math.sin(out * Math.PI) * 0.22; fig.root.quaternion.slerp(qb, out);
+      pw.set(mix(-0.12, br.x, out), 0, mix(-0.02, br.z, out)); fig.look.x *= 1 - out * 0.8; fig.look.y *= 1 - out * 0.8;
+      hero.blob.position.set(pw.x, 0.045, pw.z); const lift = br.pose.hip[1] - 0.6; hero.blob.material.uniforms.o.value = out * 0.62 * Math.min(1, Math.hypot(br.x + 0.12, br.z + 0.02) / 0.4) * (1 - Math.min(0.6, Math.max(0, lift) * 0.8)); hero.blob.scale.setScalar(1 + Math.max(0, lift) * 0.5);
+      hero.body.min.set(br.x - 0.32, Math.max(0, lift), br.z - 0.3); hero.body.max.set(br.x + 0.32, 1.72 + Math.max(0, lift), br.z + 0.3);
+    } else if (hero.blob.material.uniforms.o.value) { hero.blob.material.uniforms.o.value = 0; hero.body.min.set(-0.42, 0.45, -0.4); hero.body.max.set(0.18, 1.72, 0.3); }
+    fig.root.scale.setScalar(Math.max(0.0001, st.pop)); if (hop < 0.6) { const h = Math.sin(hop * 21) * Math.exp(-hop * 6); fig.root.scale.y *= 1 + h * 0.1; }
     // Die Hologramm-Bühne kann auf dem Handy niedriger sein als der Bildschirm
     const q = holo.h / H; A.set(1, 0, 0, 0, 0, q, 0, 1 - q, 0, 0, 1, 0, 0, 0, 0, 1).multiply(gc.projectionMatrix);
     for (let i = 0; i < 16; i++) camB.projectionMatrix.elements[i] = mix(camA.projectionMatrix.elements[i], A.elements[i], go);

@@ -7,7 +7,8 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 - Szenen: `src/three/hero.js`, `holo.js`, `contact.js`
 - Weg der Figur vom Stuhl aufs Podest: `src/three/actor.js` (Posen und Zeitpunkte stehen in `KEYS`, der Beginn und das Ende des Scans in `SCAN`)
 - Wann Name, Text und Skills erscheinen: Liste `cards` in `src/main.js`
-- Musik und Effekte: `src/sound.js`, alles wird live im Browser erzeugt, es gibt keine Audiodateien
+- Klimmzug-Pause (Weg, Posen, Anzahl): `src/three/break.js`, die Wartezeit bis dahin steht als `pause` in `src/main.js`
+- Effekte: `src/sound.js`, alles wird live im Browser erzeugt, es gibt keine Audiodateien
 - Zimmer und Kartons entstehen in Python mit Blender: `blender/room.py`, `blender/boxes.py`. Beide brauchen einen Zielordner, zum Beispiel `python room.py /tmp/bake`. Danach `blender/pack.py <Ordner mit den gebackenen Bildern>`. Zum Ausprobieren `python room.py preview`, nur Formen neu ausgeben `python room.py geo <Ordner>`.
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.

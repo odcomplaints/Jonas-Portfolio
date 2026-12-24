@@ -51,7 +51,7 @@ $('.lang').onclick = () => { lang = lang === 'de' ? 'en' : 'de'; try { localStor
 /* ---------- Ton ---------- */
 const snd = $('.snd');
 function label() { const b = $('.snd'); b.classList.toggle('on', sound.on); b.setAttribute('aria-pressed', sound.on); b.setAttribute('aria-label', UI[lang][sound.on ? 'soundOn' : 'soundOff']); }
-async function setSound(on) { const p = sound.set(on); label(); if (stages.hero) stages.hero.music = on; await p; if (on) sound.play('done', 0.8); }
+async function setSound(on) { const p = sound.set(on); label(); await p; if (on) sound.play('done', 0.8); }
 snd.onclick = () => setSound(!sound.on);
 // Browser erlauben Ton erst nach einem Klick: Wer ihn beim letzten Besuch an hatte, bekommt ihn mit der ersten Berührung zurück
 if (sound.wanted()) { const go = (e) => { removeEventListener('pointerdown', go); if (!sound.on && !e.target.closest?.('.snd')) setSound(true); }; addEventListener('pointerdown', go); }
@@ -129,6 +129,15 @@ gsap.ticker.add((t) => {
 });
 lenis?.on('scroll', ScrollTrigger.update);
 let pos = 0, scan = 0, speed = 0, lastY = scrollY;
+
+/* ---------- Klimmzug-Pause ---------- */
+// Nach einigen Sekunden ohne Maus, Tasten oder Scrollen, danach in größeren Abständen
+let still = 0, pause = 9;
+for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => (still = 0), { passive: true });
+if (!calm) setInterval(() => {
+  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || dlg.open || a.resting() || a.pop < 0.99) { still = 0; return; }
+  still += 0.5; if (still >= pause) { still = 0; pause = 20 + Math.random() * 15; a.onCue = (n, v) => sound.play(n, v); a.rest(); }
+}, 500);
 
 /* ---------- Scroll-Regie ---------- */
 function direct() {
