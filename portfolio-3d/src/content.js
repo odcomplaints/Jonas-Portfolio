@@ -9,7 +9,7 @@ export const CONTACT = {
 
 export const UI = {
   de: {
-    about: 'Über mich', projects: 'Projekte', contact: 'Kontakt', cta: 'Schreib mir',
+    about: 'Über mich', projects: 'Projekte', contact: 'Kontakt', cta: 'Schreib mir', sound: 'Ton an', soundOn: 'Ton ausschalten', soundOff: 'Ton einschalten',
     place: 'Deutschland', holoText: 'Gestaltet und baut digitale Erlebnisse, die intuitiv sind und hängen bleiben.',
     skills: 'Skills', selected: 'Ausgewählte', projectsTitle: 'Projekte',
     more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', close: 'Schließen',
@@ -17,7 +17,7 @@ export const UI = {
     top: 'Nach oben', imprint: 'Impressum', privacy: 'Datenschutz', scroll: 'Weiter scrollen', facts: 'Fakten', lang: 'EN', langLabel: 'Switch to English',
   },
   en: {
-    about: 'About', projects: 'Projects', contact: 'Contact', cta: 'Get in touch',
+    about: 'About', projects: 'Projects', contact: 'Contact', cta: 'Get in touch', sound: 'Sound on', soundOn: 'Turn sound off', soundOff: 'Turn sound on',
     place: 'Germany', holoText: 'Designs and builds digital experiences that feel intuitive and stick with you.',
     skills: 'Skills', selected: 'Selected', projectsTitle: 'Projects',
     more: 'More projects', less: 'Show less', open: 'Visit project', close: 'Close',

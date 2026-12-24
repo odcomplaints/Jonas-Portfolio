@@ -31,7 +31,26 @@ def mat(hexcol, rough=.75, emit=0):
     _m[k] = m
     return m
 
+GROUPS = []
+def group(name):
+    """Alles, was danach entsteht, gehört zu dieser Gruppe (poppt gemeinsam auf, reagiert gemeinsam)."""
+    if name not in GROUPS: GROUPS.append(name)
+    group.now = GROUPS.index(name)
+group.now = -1
+
+def tag(objs):
+    """Schreibt die Gruppennummer an jeden Punkt. Den Drehpunkt berechnet die Seite selbst."""
+    for o in objs:
+        o.data.attributes.new('_GRP', 'FLOAT', 'POINT').data.foreach_set('value', [float(o['g'])] * len(o.data.vertices))
+
+def apply_mods(objs):
+    for o in objs:
+        bpy.context.view_layer.objects.active = o
+        for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
+    bpy.context.view_layer.update()
+
 def _fin(o, name, m, smooth=True):
+    o['g'] = group.now
     o.name = name
     o.data.materials.clear()
     o.data.materials.append(m)

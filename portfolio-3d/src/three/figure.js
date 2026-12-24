@@ -123,16 +123,26 @@ const base = {
   fl: [0.115, 0.075, 0], fr: [-0.115, 0.075, 0], flr: [0, 0.16, 0], frr: [0, -0.16, 0],
   kl: [0.15, 0, 1], kr: [-0.15, 0, 1], leg: [0.236],
 };
-export const POSES = {
-  stand: base,
-  sit: { ...base, leg: [0.325], hip: [0, 0.6, 0], torso: [0.1, 0, 0], head: [0.06, 0, 0],
+const SIT = { ...base, leg: [0.325], hip: [0, 0.6, 0.04], torso: [0.1, 0, 0], head: [0.06, 0, 0],
     hl: [0.15, 0.86, 0.5], hr: [-0.15, 0.86, 0.5], hlr: [-1.35, 0.15, 0], hrr: [-1.35, -0.15, 0],
     pl: [1, -0.7, -0.3], pr: [-1, -0.7, -0.3],
-    fl: [0.13, 0.1, 0.27], fr: [-0.13, 0.1, 0.33], flr: [0, 0.1, 0], frr: [0, -0.1, 0], kl: [0.2, 0.6, 1], kr: [-0.2, 0.6, 1] },
+    fl: [0.13, 0.1, 0.27], fr: [-0.13, 0.1, 0.33], flr: [0, 0.1, 0], frr: [0, -0.1, 0], kl: [0.2, 0.6, 1], kr: [-0.2, 0.6, 1] };
+export const POSES = {
+  stand: base,
+  sit: SIT,
   cross: { ...base, torso: [-0.04, 0, 0], head: [0.02, 0, 0.06],
     hl: [-0.12, 0.86, 0.225], hr: [0.13, 0.9, 0.2], hlr: [0, 0.2, 1.62], hrr: [0, -0.2, -1.5],
     pl: [0.9, -0.75, 0.25], pr: [-0.9, -0.75, 0.25],
     fl: [0.13, 0.075, 0.02], fr: [-0.13, 0.075, -0.02], flr: [0, 0.3, 0], frr: [0, -0.3, 0] },
+  // Drehen, aufstehen, zwei Schritte
+  rest: { ...SIT, torso: [0.02, 0, 0], head: [-0.02, -0.25, 0], hl: [0.21, 0.72, 0.3], hr: [-0.21, 0.72, 0.3], hlr: [-0.9, 0, 0.1], hrr: [-0.9, 0, -0.1], pl: [0.9, -0.2, -0.7], pr: [-0.9, -0.2, -0.7] },
+  rise: { ...base, leg: [0.275], hip: [0, 0.63, 0.06], torso: [0.42, 0, 0], head: [-0.3, -0.15, 0], hl: [0.34, 0.66, -0.2], hr: [-0.34, 0.66, -0.2], pl: [0.6, 0.2, -1], pr: [-0.6, 0.2, -1],
+    fl: [0.13, 0.08, 0.16], fr: [-0.13, 0.08, 0.2], kl: [0.2, 0.3, 1], kr: [-0.2, 0.3, 1] },
+  stepL: { ...base, leg: [0.262], hip: [0, 0.64, 0.02], torso: [0.1, 0.16, -0.03], head: [-0.05, -0.1, 0], hl: [0.27, 0.55, -0.2], hr: [-0.27, 0.6, 0.26], hrr: [-0.5, 0, 0], hlr: [0.4, 0, 0],
+    fl: [0.105, 0.2, 0.2], fr: [-0.11, 0.09, -0.08], flr: [-0.25, 0.1, 0], frr: [0.3, -0.1, 0] },
+  stepR: { ...base, leg: [0.255], hip: [0, 0.63, 0.02], torso: [0.06, -0.14, 0.03], head: [-0.02, 0.08, 0], hl: [0.27, 0.6, 0.24], hr: [-0.27, 0.55, -0.18], hlr: [-0.5, 0, 0], hrr: [0.4, 0, 0],
+    fr: [-0.105, 0.17, 0.15], fl: [0.11, 0.09, -0.04], frr: [-0.2, -0.1, 0], flr: [0.2, 0.1, 0] },
+  proud: { ...base, torso: [-0.06, 0, 0], head: [-0.05, 0, 0.05], hl: [0.2, 0.62, 0.09], hr: [-0.2, 0.62, 0.09], hlr: [0, 0.5, -1.1], hrr: [0, -0.5, 1.1], pl: [1, 0, -0.4], pr: [-1, 0, -0.4] },
   wave: { ...base, torso: [0, 0, 0.05], head: [0, 0, -0.1],
     hr: [-0.42, 1.22, 0.12], hrr: [0, 0, 2.95], pr: [-1, -0.5, -0.1], hl: [0.28, 0.52, 0.04] },
 };
@@ -315,10 +325,27 @@ export class Figure {
     this.apply();
   }
 
-  /** Zweite Haut aus denselben Formen, z. B. fürs Hologramm. */
-  overlay(material) {
-    const list = [];
-    this.root.traverse((m) => m.isMesh && !m.userData.inner && list.push(m));
-    for (const m of list) { const c = new THREE.Mesh(m.geometry, material); c.frustumCulled = false; m.add(c); }
+  /** Hologramm: eine zweite Haut aus denselben Formen, die von unten nach oben die normale ersetzt. */
+  hologram(hot) {
+    const U = (this.holo = { level: { value: -1 }, time: { value: 0 }, hot: { value: hot }, inv: { value: new THREE.Matrix4() }, flash: { value: 0 } });
+    const mat = new THREE.ShaderMaterial({
+      uniforms: U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: true,
+      vertexShader: 'uniform mat4 inv;varying vec3 vN,vV;varying float vY;void main(){vec4 w=modelMatrix*vec4(position,1.);vY=(inv*w).y;vec4 m=viewMatrix*w;vV=-m.xyz;vN=normalMatrix*normal;gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform float level,time,flash;uniform vec3 hot;varying vec3 vN,vV;varying float vY;
+        void main(){ if(vY>level) discard; float f=1.-abs(dot(normalize(vN),normalize(vV)));
+          float line=.5+.5*sin(vY*420.-time*5.); float a=.10+pow(f,2.2)*1.05+line*.13*(.4+f);
+          float edge=smoothstep(.035,0.,level-vY); float band=smoothstep(.05,0.,abs(vY-mod(time*.55,2.6)));
+          a+=edge*1.3+band*.35+flash*.6; a*=.94+.06*sin(time*23.+vY*9.);
+          gl_FragColor=vec4(mix(hot,vec3(1.,.93,.88),clamp(pow(f,4.)+edge+flash*.5,0.,1.)),clamp(a,0.,1.)); }`,
+    });
+    this.clip = new THREE.Plane(); this.clipLocal = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1);
+    const list = []; this.root.traverse((m) => { if (!m.isMesh) return; m.material.clippingPlanes = [this.clip]; if (!m.userData.inner) list.push(m); });
+    for (const m of list) { const c = new THREE.Mesh(m.geometry, mat); c.frustumCulled = false; m.add(c); }
+  }
+  /** v von 0 (alles normal) bis 1 (alles Hologramm). Nach dem Setzen der Position aufrufen. */
+  scan(v, t) {
+    const y = v <= 0 ? -1 : -0.05 + v * 1.73; this.root.updateWorldMatrix(true, false);
+    this.clipLocal.constant = -y; this.clip.copy(this.clipLocal).applyMatrix4(this.root.matrixWorld);
+    this.holo.inv.value.copy(this.root.matrixWorld).invert(); this.holo.level.value = y; this.holo.time.value = t; this.level = y;
   }
 }

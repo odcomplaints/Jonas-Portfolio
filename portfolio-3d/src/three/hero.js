@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { Stage, figureLights, loadModel, loadTexture } from './stage.js';
-import { Figure, POSES, blendPose } from './figure.js';
+import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
 
@@ -49,44 +48,57 @@ function marquee(g, w, h) {
   g.fillStyle = '#1d1c1e'; g.font = '800 78px "Gabarito Variable", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PI ARCADE', w / 2, h / 2 - 2);
 }
 
+/** Kleine Noten, die aufsteigen, solange Musik läuft. */
+function notes(scene, at) {
+  const mk = (ch, col) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.ellipse(22, 46, 10, 8, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(31, 44); g.lineTo(31, 14); g.stroke(); if (ch) { g.beginPath(); g.ellipse(46, 42, 9, 7, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(54, 40); g.lineTo(54, 10); g.lineTo(31, 14); g.stroke(); } else { g.beginPath(); g.moveTo(31, 14); g.quadraticCurveTo(46, 18, 44, 32); g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = [mk(0, '#d92823'), mk(1, '#1d1c1e'), mk(1, '#d92823')], list = Array.from({ length: 6 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[i % 3], transparent: true, depthWrite: false, toneMapped: false })); s.renderOrder = 5; scene.add(s); return s; });
+  let k = 0;
+  return (t, dt, on) => { k += ((on ? 1 : 0) - k) * Math.min(1, dt * 3); list.forEach((s, i) => { const p = (t * 0.28 + i / 6) % 1; s.visible = k > 0.02; s.position.set(at.x + Math.sin(t * 1.3 + i * 2.1) * 0.09 + (i % 2 ? 0.1 : -0.06), at.y + p * 0.62, at.z); s.material.opacity = k * Math.min(1, p * 6) * (1 - p) * 1.4; s.scale.setScalar(0.13 * (0.6 + p * 0.5)); s.material.rotation = Math.sin(t * 2 + i) * 0.25; }); };
+}
+
 export async function createHero(el, progress) {
   const st = new Stage(el, { fov: 27 });
-  const names = ['room_a.webp', 'room_b.webp', 'floor.webp', 'wall.webp', 'poster.webp', 'pola0.webp', 'pola1.webp', 'pola2.webp'];
+  const names = ['room_a.webp', 'room_b.webp', 'chair.webp', 'floor.webp', 'wall.webp', 'poster.webp', 'pola0.webp', 'pola1.webp', 'pola2.webp'];
   let done = 0; const tick = (p) => p.then((x) => (progress(++done / (names.length + 1)), x));
-  const [room, ...tex] = await Promise.all([tick(loadModel('room.glb')), ...names.map((n) => tick(loadTexture(n)))]);
-  const T = Object.fromEntries(names.map((n, i) => [n.split('.')[0], tex[i]]));
+  const [src, ...tex] = await Promise.all([tick(loadModel('room.glb')), ...names.map((n) => tick(loadTexture(n)))]);
+  const T = Object.fromEntries(names.map((n, i) => [n.split('.')[0], tex[i]])), U = (st.U = propUniforms()), shade = [], solid = [];
   const screens = { mon_screen: screen(1024, 512, code, 14), lap_screen: screen(512, 330, design), arc_screen: screen(520, 400, arcade, 12), arc_marquee: screen(580, 130, marquee, 0.01) };
-  room.traverse((m) => {
-    if (!m.isMesh) return; const n = m.name;
-    if (screens[n]) m.material = flat(screens[n].tex);
-    else if (n === 'floor' || n === 'wall') { m.material = flat(T[n], { transparent: true, depthWrite: false }); m.renderOrder = -1; }
-    else m.material = flat(T[n]);
-  });
-  st.scene.add(room);
-  figureLights(st.scene);
-  const fig = (st.fig = new Figure()); fig.root.position.set(-0.12, 0, -0.06); fig.root.rotation.y = Math.PI; st.scene.add(fig.root);
-  fig.setPose('sit'); fig.offset.type = 1;
+  // Der Stuhl steht in einer eigenen Gruppe, damit er sich mit der Figur drehen kann
+  st.chair = new THREE.Group(); st.chair.position.set(-0.12, 0, -0.02);
+  for (const m of [...src.children]) {
+    if (!m.isMesh) continue; const n = m.name, c = new THREE.Mesh(m.geometry);
+    if (n === 'floor' || n === 'wall') { c.material = flat(T[n], { transparent: true, depthWrite: false }); c.renderOrder = -1; shade.push(c.material); st.scene.add(c); continue; }
+    c.material = propMaterial(screens[n] ? screens[n].tex : T[n], U); c.frustumCulled = false; solid.push(c);
+    if (n === 'chair') { c.position.set(0.12, 0, 0.02); st.chair.add(c); } else st.scene.add(c);
+  }
+  st.scene.add(st.chair);
+  const piv = src.userData.piv, lap = piv[GROUPS.indexOf('laptop')], drift = notes(st.scene, new THREE.Vector3(lap.x, lap.y + 0.3, lap.z + 0.05));
 
-  // Beim Klick auf die Figur dreht sie sich kurz um und winkt.
-  const greet = { ...POSES.sit, torso: [0.02, -0.8, 0], head: [-0.04, -1.25, 0.04], hr: [-0.6, 1.24, -0.02], hrr: [0, -2.2, 2.9], pr: [-1, -0.5, -0.2], hl: [0.1, 0.84, 0.46] };
-  let hi = 0, hiT = 0;
-  st.wave = () => (hiT = 2.6);
-  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), sway = { x: 0, y: 0 };
+  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3();
   st.frame = (w, h) => {
     const a = w / h, mobile = w < 821;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.02 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
-    if (mobile) cam.setViewOffset(w, h, 0, -h * 0.15, w, h); else cam.setViewOffset(w, h, -w * 0.17, -h * 0.035, w, h);
+    if (mobile) cam.setViewOffset(w, h, 0, -h * 0.15, w, h); else cam.setViewOffset(w, h, -st.cw * 0.17, -h * 0.035, w, h);
     look.set(mobile ? 0.5 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
+  /* Aufbau und Reaktionen */
+  const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1;
+  st.play = false; st.music = false; st.onPop = null;
+  st.skip = () => { U.uIn.value = END; };
+  st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
+  const sit = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
+  /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
+  st.at = (x, y) => { const h = pick(st, solid, x, y), f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
+  st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
-    sway.x += (st.pointer.x - sway.x) * Math.min(1, dt * 4); sway.y += (st.pointer.y - sway.y) * Math.min(1, dt * 4);
-    cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += sway.x * 0.28; cam.position.y -= sway.y * 0.16; cam.lookAt(look);
-    hiT = Math.max(0, hiT - dt); hi += ((hiT > 0 ? 1 : 0) - hi) * Math.min(1, dt * 7);
-    fig.pose = blendPose(POSES.sit, greet, hi); fig.offset.type = 1 - hi; fig.offset.wave = hi;
-    fig.look.x = -sway.x * 0.35 * (1 - hi); fig.look.y = sway.y * 0.14 * (1 - hi);
-    fig.tick(t, dt);
-    for (const k in screens) screens[k].tick(t);
+    if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
+    U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
+    cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += st.sway.x * 0.28; cam.position.y -= st.sway.y * 0.16; cam.lookAt(look);
+    // Ab und zu rührt sich etwas von allein
+    wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) st.hit([5, 6, 7, 8, 9, 10, 3][Math.floor(Math.random() * 7)]); }
+    for (const k in screens) screens[k].tick(t); drift(t, dt, st.music);
   };
   st.ready = true; st.resize(); el.classList.add('on');
   return st;

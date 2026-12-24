@@ -8,6 +8,7 @@ for n in ('room_a', 'room_b', 'boxes'):
 f = lambda p: np.asarray(Image.open(p).convert('RGB').filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
 def L(x): return np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
 def G(x): return np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-6) ** (1/2.4) - .055)
+if os.path.exists(B + 'chair.png'): Image.open(B + 'chair.png').convert('RGB').save(O + 'chair.webp', quality=88, method=5)
 for n in ('floor', 'wall', 'bfloor'):
     if not os.path.exists(B + n + '1.png') or not os.path.exists(B + n + '0.png'): continue
     r = G(np.clip(L(f(B + n + '1.png')) / np.maximum(L(f(B + n + '0.png')), .02), 0, 1)); r = np.clip((r - .015) / .975, 0, 1)
