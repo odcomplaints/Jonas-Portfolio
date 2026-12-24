@@ -1,14 +1,11 @@
-// Der Name als 3D-Buchstaben im Zimmer. Zwei Varianten: 'wall' (an der Wand, rot hinterleuchtet)
-// und 'floor' (große Blöcke auf dem Boden). Modelle und Texturen kommen aus blender/name.py.
+// Der Name als 3D-Buchstaben an der Wand, rot hinterleuchtet. Modell und Texturen kommen aus blender/name.py wall.
 import * as THREE from 'three';
 import { loadModel, loadTexture, propMaterial, propUniforms } from './stage.js';
 
-export const NAMES = ['wall', 'floor'];
 const GAP = 0.09, COUNT = 11, END = (COUNT - 1) * GAP + 0.75;
 // right: rechter Rand im Zimmer, dahinter beginnt der Platz für Klimmzüge und Teppich. m: Lage auf dem Handy
 const PLACE = {
   wall: { right: -2.5, y: 1.1, max: 1.35, m: { x: -1.8, y: 2.0, z: 0, s: 1.3 } },
-  floor: { right: -1.95, y: 0.5, max: 1.25, m: { x: -0.35, y: 0, z: 2.75, s: 1 } },
 };
 
 export async function createName(kind, scene) {

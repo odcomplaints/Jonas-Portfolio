@@ -34,10 +34,9 @@ nav a.on{color:#fff}.pill{position:absolute;top:0;bottom:0;left:0;width:0;border
 h1{position:absolute;left:var(--pad);top:50%;transform:translateY(-54%);font-size:clamp(44px,min(8.6vw,16vh),260px);line-height:.94;font-weight:800;letter-spacing:-.025em;pointer-events:none}
 h1 span{display:block;white-space:nowrap}h1 i{font-style:normal;display:inline-block}
 .name3d h1{opacity:0}
-.pick{position:absolute;left:calc(var(--gut) + 26px);bottom:24px;display:flex;align-items:center;gap:4px;background:var(--pill);border-radius:99px;padding:4px;font-size:15px;font-weight:650;line-height:24px}.pick span{padding:0 6px 0 12px}.pick button{padding:6px 14px;border-radius:99px}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
 .walk{position:absolute;left:calc(var(--gut) + 26px);top:110px;padding:10px 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:650}.walk:not(:focus-visible){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .shoplink{position:absolute;left:calc(var(--gut) + 26px);bottom:24px;background:var(--ink);color:#fff;border-radius:99px;padding:10px 24px;font-weight:650;line-height:24px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility .4s,background .25s}.shoplink:hover{background:var(--red)}
-.studio .shoplink{opacity:1;visibility:visible;transform:none;transition-delay:.9s,.9s,.9s,0s}.studio .pick,.studio .mouse{visibility:hidden}
+.studio .shoplink{opacity:1;visibility:visible;transform:none;transition-delay:.9s,.9s,.9s,0s}.studio .mouse{visibility:hidden}
 .mouse{position:absolute;left:50%;bottom:22px;width:26px;margin-left:-13px}.mouse .w{animation:wheel 1.8s infinite}@keyframes wheel{0%{transform:none;opacity:1}70%,100%{transform:translateY(7px);opacity:0}}
 
 #actor-stage{position:fixed;z-index:4;pointer-events:none}
@@ -98,7 +97,7 @@ dialog::backdrop{background:#1d1c1ecc}dialog[open]{animation:pop .45s cubic-bezi
   .say{top:calc(var(--r) + 20vh)}footer{grid-template-columns:1fr 1fr;gap:16px;padding:24px 16px}footer .up{grid-column:1/-1;justify-self:center}footer>span{grid-row:2}.legal{grid-column:2!important}
 }
 @media(max-width:820px) and (orientation:portrait){h1{top:12vh;transform:none;font-size:clamp(60px,20vw,120px)}}
-@media(max-width:820px){.pick,.shoplink{bottom:88px;left:16px}}
+@media(max-width:820px){.shoplink{bottom:88px;left:16px}}
 @media(max-width:480px){#nav{grid-template-columns:1fr auto}.logo{display:none}nav{justify-self:start}nav a{padding:8px 11px;white-space:nowrap}}
 @media(max-width:380px){nav a{padding:8px 9px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.mouse .w,dialog[open]{animation:none}*{transition-duration:.01s!important}}

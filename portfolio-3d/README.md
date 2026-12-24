@@ -13,7 +13,7 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
 
-Der Name im Zimmer: `src/three/name.js`, Modelle aus `blender/name.py wall` und `blender/name.py floor`. In der Vorschau lassen sich beide Varianten unten links umschalten, auf der fertigen Seite erscheint `wall`. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
+Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 
 Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Großansicht `src/three/shirtview.js`, Modelle aus `blender/studio.py` (Zielordner angeben, danach `pack.py`). Neues Shirt:
 

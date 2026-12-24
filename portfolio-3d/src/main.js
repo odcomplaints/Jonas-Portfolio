@@ -7,7 +7,6 @@ import Lenis from 'lenis';
 import { CONTACT, UI, SKILLS, PROJECTS, MORE, SHIRTS } from './content.js';
 import { GROUPS } from './three/stage.js';
 import { createHero } from './three/hero.js';
-import { NAMES } from './three/name.js';
 import { createHolo } from './three/holo.js';
 import { createContact } from './three/contact.js';
 import { BEAT } from './three/hakken.js';
@@ -234,15 +233,7 @@ await document.fonts.load('800 60px "Gabarito Variable"').catch(() => {});
 document.fonts.load('600 20px "Martian Mono Variable"');
 await load('hero', () => createHero($('#hero-stage'), (p) => (bar.style.transform = `scaleX(${p})`)));
 /* ---------- Name in 3D ---------- */
-let naming = 'wall'; try { naming = localStorage.getItem('name') || naming; } catch {}
-naming = new URLSearchParams(location.search).get('name') || naming; if (!NAMES.includes(naming)) naming = 'wall';
-if (stages.hero) try { await stages.hero.setName(naming); root.classList.add('name3d'); } catch (e) { console.warn('3D-Name nicht verfügbar', e); }
-// Umschalter nur in Entwicklung und Vorschau, solange die Entscheidung offen ist
-if (import.meta.env.MODE !== 'production' && stages.hero?.name) {
-  const box = document.createElement('div'); box.className = 'pick'; box.innerHTML = '<span>Name</span><button type="button" data-n="wall">1 · Wand</button><button type="button" data-n="floor">2 · Boden</button>'; $('#start').append(box);
-  const mark = () => $$('button', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === naming)); mark();
-  box.onclick = async (e) => { const b = e.target.closest('button'); if (!b || b.dataset.n === naming) return; naming = b.dataset.n; mark(); try { localStorage.setItem('name', naming); } catch {} await stages.hero.setName(naming); };
-}
+if (stages.hero) try { await stages.hero.setName('wall'); root.classList.add('name3d'); } catch (e) { console.warn('3D-Name nicht verfügbar', e); }
 await load('holo', () => createHolo($('#holo-stage')));
 if (stages.hero && stages.holo) await load('actor', () => createActor($('#actor-stage'), stages.hero, stages.holo, calm));
 $('#loader').classList.add('done');

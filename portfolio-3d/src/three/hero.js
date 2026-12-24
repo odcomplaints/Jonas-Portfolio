@@ -112,7 +112,7 @@ export async function createHero(el, progress) {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
-    off[0] = mobile ? [0, st.name?.kind === 'floor' ? h * 0.04 : -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03];
+    off[0] = mobile ? [0, -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03];
     st.dist2 = mobile ? Math.max(1, 0.86 / a) : Math.max(1, 1.8 / a); cam.setViewOffset(w, h, ...off[0], w, h);
     st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
@@ -127,10 +127,10 @@ export async function createHero(el, progress) {
   };
   /** Bodenpunkt unter einer Stelle des Bildes (-1..1). */
   const onFloor = (x, y) => { const p = new THREE.Vector3(x, y, 0.5).unproject(cam).sub(cam.position); return p.multiplyScalar(-cam.position.y / p.y).add(cam.position); };
-  /* Name: Variante laden, wechseln und passend zum Bildausschnitt aufstellen */
+  /* Name laden und passend zum Bildausschnitt aufstellen */
   const placeName = () => { if (!st.w) return; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
-    if (st.studio) { const g = st.studio.go, low = st.name?.kind === 'floor'; g.size = st.mobile ? 1.05 : low ? 0.68 : 1;
-      g.group.position.copy(st.mobile ? onFloor(-0.52, low ? -0.55 : -0.6) : onFloor(((st.pad + st.cw * (low ? 0.225 : 0.115)) / st.w) * 2 - 1, low ? -0.78 : -0.36));
+    if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
+      g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.115) / st.w) * 2 - 1, -0.36));
       aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.5, -0.5) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
   /* Fotostudio: wird nachgeladen, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
