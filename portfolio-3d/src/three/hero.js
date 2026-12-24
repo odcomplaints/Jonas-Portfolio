@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createName } from './name.js';
-import { createRack } from './rack.js';
+import { createStudio, CX } from './studio.js';
 import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
@@ -98,39 +98,64 @@ export async function createHero(el, progress) {
   }
   st.scene.add(st.chair);
   const cab = GROUPS.indexOf('arcade'); await sign(U, cab, src.userData.piv[cab]).then((l) => { st.scene.add(...l); solid.push(...l); }, (e) => console.warn('Schild fehlt', e));
+  // Dose auf dem Schreibtisch, eigenes kleines Modell
+  const can = await Promise.all([loadModel('can.glb'), loadTexture('can.webp')]).catch((e) => console.warn('Dose fehlt', e));
+  if (can) { const m = new THREE.Mesh(can[0].getObjectByName('can').geometry, propMaterial(can[1], U)); m.frustumCulled = false; st.scene.add(m); solid.push(m); }
   // Weicher Schatten unter der Figur, wenn sie durchs Zimmer läuft
   const blob = (st.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.12,.06,.05,o*pow(max(0.,1.-d),1.6));}' })));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.045; blob.renderOrder = 2; st.scene.add(blob);
 
-  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3();
+  if (can) { const c = (st.canShade = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), blob.material.clone())); c.rotation.x = -Math.PI / 2; c.position.set(0.575, 0.7765, -0.892); c.renderOrder = 1; st.scene.add(c); }
+
+  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(CX + 2, 2.8, 7), look2 = new THREE.Vector3(CX + 0.05, 1.05, -0.3), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
   st.frame = (w, h) => {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
-    if (mobile) cam.setViewOffset(w, h, 0, st.name?.kind === 'floor' ? h * 0.04 : -h * 0.15, w, h); else cam.setViewOffset(w, h, -st.cw * 0.17, -h * 0.035, w, h);
+    off[0] = mobile ? [0, st.name?.kind === 'floor' ? h * 0.04 : -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03];
+    st.dist2 = mobile ? Math.max(1, 0.86 / a) : Math.max(1, 1.8 / a); cam.setViewOffset(w, h, ...off[0], w, h);
     st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
-  const aim = (x, y) => { cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += x; cam.position.y += y; cam.lookAt(look); };
+  /** Kamera ausrichten. e: 0 im Zimmer, 1 im Fotostudio, dazwischen im Bogen hinüber. */
+  let shown = 0;
+  const aim = (x, y, e = 0) => {
+    cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
+    if (e > 0) { const up = Math.sin(e * Math.PI); eye.copy(base2).sub(look2).multiplyScalar(st.dist2).add(look2); cam.position.lerp(eye, e); cam.position.z += up * 1.1; to.lerp(look2, e); to.x += up * (st.k > st.kWas ? -1.4 : 1.4) * 0.6; }
+    cam.position.x += x; cam.position.y += y; cam.lookAt(to);
+    if (e !== shown && cam.view) { shown = e; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e; cam.updateProjectionMatrix(); }
+  };
+  /** Bodenpunkt unter einer Stelle des Bildes (-1..1). */
+  const onFloor = (x, y) => { const p = new THREE.Vector3(x, y, 0.5).unproject(cam).sub(cam.position); return p.multiplyScalar(-cam.position.y / p.y).add(cam.position); };
   /* Name: Variante laden, wechseln und passend zum Bildausschnitt aufstellen */
-  const placeName = () => { if (!st.name || !st.w) return; aim(0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name.place(cam, st.w, st.pad, st.mobile); };
+  const placeName = () => { if (!st.w) return; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
+    if (st.studio) { const g = st.studio.go, low = st.name?.kind === 'floor'; g.size = st.mobile ? 1.05 : low ? 0.68 : 1;
+      g.group.position.copy(st.mobile ? onFloor(-0.52, low ? -0.55 : -0.6) : onFloor(((st.pad + st.cw * (low ? 0.225 : 0.115)) / st.w) * 2 - 1, low ? -0.78 : -0.36));
+      aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.5, -0.5) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
-  st.rack = await createRack(st.scene).catch((e) => console.warn('Kleiderstange fehlt', e));
+  /* Fotostudio: wird nachgeladen, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
+  st.k = 0; st.kWas = 0; st.s = 0; let room = true;
+  st.openStudio = async () => { st.studio = await createStudio(st.scene); st.resize(); return st.studio; };
+  const over = () => { const x = Math.min(1, Math.max(0, (st.s - 0.02) / 0.26)); return st.k * (1 - x * x * (3 - 2 * x)); };
+  /** Ganz drüben wird das Zimmer nicht mehr gezeichnet. */
+  const showRoom = (v) => { if (v === room) return; room = v; for (const o of st.scene.children) if (o !== st.studio?.root) o.visible = v; };
   /* Aufbau und Reaktionen */
   const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
   st.skip = () => { U.uIn.value = END; st.name?.skip(); };
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
+  const ar = new THREE.Raycaster(), pickArrow = (x, y) => { ar.setFromCamera({ x, y: -y }, cam); return ar.intersectObject(st.studio.go.mesh)[0]; };
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y), r = st.rack?.at(st, x, y); if (r && r.d < h.d) return 'shirt' + r.i; const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st.studio ? st.studio.at(st, x, y) : null; if (st.studio?.go.group.visible) { const a = pickArrow(x, y); if (a) return 'arrow'; } const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
-    st.rack?.update(t, dt, U.uIn.value - 0.75);
+    const e = over(); showRoom(e < 0.999); if (st.canShade) st.canShade.material.uniforms.o.value = 1.5 * Math.min(1, Math.max(0, (U.uIn.value - END + 0.4) / 0.4));
+    st.studio?.update(t, dt, e, U.uIn.value >= END && st.k === 0);
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
-    aim(st.sway.x * 0.28, -st.sway.y * 0.16);
+    aim(st.sway.x * 0.28, -st.sway.y * 0.16, e); st.kWas = st.k;
     if (st.name) { if (U.uIn.value > 0.5) st.name.play = true; st.name.update(t, dt); }
     // Ab und zu rührt sich etwas von allein
     wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) st.hit([5, 6, 7, 8, 9, 10, 3][Math.floor(Math.random() * 7)]); }

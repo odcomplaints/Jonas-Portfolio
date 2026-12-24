@@ -21,14 +21,14 @@ async function build() {
   };
   st.ready = true;
 }
-/** Zeigt Shirt i im Element box. */
-export async function showShirt(box, i, id) {
+/** Zeigt ein Shirt aus SHIRTS im Element box. */
+export async function showShirt(box, shirt) {
   const me = ++wanted; if (!st) await build();
-  const [src, map, back] = await Promise.all([loadModel('rack.glb'), loadTexture(`${id}.webp`), loadTexture(`shirt${i}_back.webp`)]); if (me !== wanted) return st;
-  group.clear(); const c = src.userData.piv[i + 1];
-  for (const part of ['front', 'back']) {
-    const g = src.getObjectByName(`shirt${i}_${part}`).geometry; if (!g.attributes.normal) g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: part === 'front' ? map : back, roughness: 0.92, side: THREE.DoubleSide })); m.position.set(-c.x, -2.13, 1.12); group.add(m);
+  const [src, map, hang] = await Promise.all([loadModel('shirt.glb'), loadTexture(`shirt_${shirt.id}.webp`), loadTexture('hanger.webp')]); if (me !== wanted) return st;
+  group.clear();
+  for (const [part, o] of [['front', { map }], ['back', { color: shirt.cloth }], ['hanger', { map: hang }]]) {
+    const g = src.getObjectByName(part).geometry; if (!g.attributes.normal) g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...o, roughness: 0.92, side: THREE.DoubleSide })); m.position.y = 0.385; group.add(m);
   }
   box.append(st.el); st.resize(); st.spin(3.2); return st;
 }

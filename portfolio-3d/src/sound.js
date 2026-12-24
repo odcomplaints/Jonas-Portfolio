@@ -54,6 +54,7 @@ export class Sound {
       buzz: () => { const g = this.env(0.06 * v, t, 0.03, 0.55); const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 1500; b.connect(g); this.osc('sawtooth', 112, t, 0.55, b, 118); this.osc('square', 56, t, 0.55, b); },
       shutter: () => { this.hiss(t, 0.02, 'highpass', 3500, 0.8, 0.2); this.hiss(t + 0.09, 0.03, 'highpass', 2200, 0.8, 0.16); one('sawtooth', 210, 260, 0.45, 0.018, 0.16, 0.05); },
       arcade: () => [76, 79, 84, 88].forEach((n, i) => one('square', hz(n), 0, 0.07, 0.07, i * 0.07)),
+      fizz: () => { this.hiss(t, 0.03, 'highpass', 2500, 0.8, 0.3 * v); one('triangle', 900, 420, 0.05, 0.1); this.hiss(t + 0.05, 0.7, 'highpass', 5200, 0.6, 0.12 * v, 0.02); },
       open: () => { this.hiss(t, 0.2, 'bandpass', 600, 0.8, 0.1, 0.05, this.fx, 2400); one('sine', hz(72), 0, 0.3, 0.09, 0.05); one('sine', hz(79), 0, 0.4, 0.09, 0.12); },
       close: () => { one('sine', hz(79), 0, 0.2, 0.08); one('sine', hz(72), 0, 0.3, 0.08, 0.08); },
     })[name]?.();

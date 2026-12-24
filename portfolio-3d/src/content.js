@@ -12,7 +12,7 @@ export const UI = {
     about: 'Über mich', projects: 'Projekte', contact: 'Kontakt', cta: 'Schreib mir', sound: 'Ton an', soundOn: 'Ton ausschalten', soundOff: 'Ton einschalten',
     place: 'Deutschland', holoText: 'Gestaltet und baut digitale Erlebnisse, die intuitiv sind und hängen bleiben.',
     skills: 'Skills', selected: 'Ausgewählte', projectsTitle: 'Projekte',
-    more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', shirtFrom: 'Aus meinem Shop-Projekt OD Complaints. Weitere Shirts folgen.', shop: 'Zum Shop', about2: 'Mehr zum Projekt', drag: 'Zum Drehen ziehen', close: 'Schließen',
+    more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', shirtFrom: 'Aus meinem Shop-Projekt OD Complaints.', shirtDraft: 'Entwurf für mein Shop-Projekt OD Complaints.', toStudio: 'Zu den Shirts im Fotostudio', toRoom: 'Zurück ins Zimmer', shopLink: 'Zum Shop: OD Complaints', shop: 'Zum Shop', about2: 'Mehr zum Projekt', drag: 'Zum Drehen ziehen', close: 'Schließen',
     contactTitle: ['Lass uns was', 'bauen!'], contactText: 'Die Kisten sind gepackt. Fehlt nur noch deine Idee.',
     top: 'Nach oben', imprint: 'Impressum', privacy: 'Datenschutz', scroll: 'Weiter scrollen', facts: 'Fakten', lang: 'EN', langLabel: 'Switch to English',
   },
@@ -20,7 +20,7 @@ export const UI = {
     about: 'About', projects: 'Projects', contact: 'Contact', cta: 'Get in touch', sound: 'Sound on', soundOn: 'Turn sound off', soundOff: 'Turn sound on',
     place: 'Germany', holoText: 'Designs and builds digital experiences that feel intuitive and stick with you.',
     skills: 'Skills', selected: 'Selected', projectsTitle: 'Projects',
-    more: 'More projects', less: 'Show less', open: 'Visit project', shirtFrom: 'From my shop project OD Complaints. More shirts to come.', shop: 'Visit the shop', about2: 'About the project', drag: 'Drag to rotate', close: 'Close',
+    more: 'More projects', less: 'Show less', open: 'Visit project', shirtFrom: 'From my shop project OD Complaints.', shirtDraft: 'Draft for my shop project OD Complaints.', toStudio: 'To the shirts in the photo studio', toRoom: 'Back to the room', shopLink: 'Visit the shop: OD Complaints', shop: 'Visit the shop', about2: 'About the project', drag: 'Drag to rotate', close: 'Close',
     contactTitle: ['Let’s build', 'something!'], contactText: 'The boxes are packed. All that’s missing is your idea.',
     top: 'Back to top', imprint: 'Legal notice', privacy: 'Privacy', scroll: 'Scroll on', facts: 'Facts', lang: 'DE', langLabel: 'Auf Deutsch umschalten',
   },
@@ -28,9 +28,15 @@ export const UI = {
 
 export const SKILLS = ['Three.js & GSAP', 'React & Vite', 'Node.js & Docker', 'Figma & Photoshop', 'Blender & After Effects'];
 
-// T-Shirts an der Kleiderstange. Reihenfolge wie SHIRTS in blender/rack.py, id = Dateiname des Shirts.
+// T-Shirts an der Kleiderstange im Fotostudio, von links nach rechts. Bild: models/shirt_<id>.webp aus blender/shirts.py, cloth = Stofffarbe hinten.
+// draft: Platzhalter, bis es das echte Shirt gibt.
 export const SHIRTS = [
-  { id: 'npm-run-dev', title: 'npm run dev', de: 'Schwarzes Boxy-Shirt mit rotem Terminal-Print: einmal abbrechen, neu starten, weiter geht’s.', en: 'Black boxy tee with a red terminal print: cancel, restart, carry on.' },
+  { id: 'git-push', cloth: '#ece4d8', draft: true, title: 'git push --force', de: 'Helles Boxy-Shirt mit rotem Pixel-Print. Für alle, die sich ganz sicher sind.', en: 'Off-white boxy tee with a red pixel print. For people who are absolutely sure.' },
+  { id: 'od-world', cloth: '#242227', draft: true, title: 'World', de: 'Schwarzes Boxy-Shirt mit der Weltkugel aus OD Complaints.', en: 'Black boxy tee with the globe from OD Complaints.' },
+  { id: '404-sleep', cloth: '#d62c26', draft: true, title: 'sleep not found', de: 'Rotes Boxy-Shirt mit hellem Pixel-Print. Fehler 404, wieder zu spät geworden.', en: 'Red boxy tee with a light pixel print. Error 404, stayed up too late again.' },
+  { id: 'dialog', cloth: '#c4beba', draft: true, title: 'ok / no', de: 'Graues Boxy-Shirt mit einem Fehlerfenster, das nicht mehr weggeht.', en: 'Grey boxy tee with an error window that just won’t go away.' },
+  { id: 'sudo-coffee', cloth: '#242227', draft: true, title: 'sudo make coffee', de: 'Schwarzes Boxy-Shirt mit hellem Pixel-Print. Der wichtigste Befehl am Morgen.', en: 'Black boxy tee with a light pixel print. The most important command of the morning.' },
+  { id: 'npm-run-dev', cloth: '#242227', title: 'npm run dev', de: 'Schwarzes Boxy-Shirt mit rotem Terminal-Print: einmal abbrechen, neu starten, weiter geht’s.', en: 'Black boxy tee with a red terminal print: cancel, restart, carry on.' },
 ];
 
 export const PROJECTS = [

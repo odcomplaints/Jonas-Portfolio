@@ -13,7 +13,7 @@ async function fetchModel(u) {
 }
 /** Gegenstände, die um ihre Mitte statt um ihre Standfläche wachsen (hängen an der Wand). */
 const MID = ['bar', 'poster', 'photo0', 'photo1', 'photo2'];
-export const GROUPS = ['rug', 'desk', 'monitor', 'laptop', 'keyboard', 'tattoo', 'ink', 'camera', 'cup', 'arcade', 'pi', 'bar', 'poster', 'photo0', 'photo1', 'photo2', 'chair'];
+export const GROUPS = ['rug', 'desk', 'monitor', 'laptop', 'keyboard', 'tattoo', 'ink', 'camera', 'cup', 'arcade', 'pi', 'bar', 'poster', 'photo0', 'photo1', 'photo2', 'chair', 'can'];
 /** Verkleinerte Koordinaten auspacken und jedem Punkt den Drehpunkt seines Gegenstands geben. */
 function prepare(scene) {
   scene.updateMatrixWorld(true); const v = new THREE.Vector3(), box = {}, list = [];

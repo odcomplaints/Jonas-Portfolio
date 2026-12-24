@@ -77,12 +77,12 @@ dlg.addEventListener('close', () => (shirtStage = null));
 const pauseABit = () => new Promise((r) => setTimeout(r, 30)); // das alte Fenster erst ganz schließen lassen
 async function openShirt(i) {
   const s = SHIRTS[i], t = UI[lang], shop = PROJECTS.find((p) => p.id === 'od-complaints'); if (dlg.open) { dlg.close(); await pauseABit(); }
-  show(`<div class="shirt"><div class="view"><small>${t.drag}</small></div><div class="dtx"><h3>${s.title}</h3><p>${s[lang]}</p><p>${t.shirtFrom}</p>
+  show(`<div class="shirt"><div class="view"><small>${t.drag}</small></div><div class="dtx"><h3>${s.title}</h3><p>${s[lang]}</p><p>${s.draft ? t.shirtDraft : t.shirtFrom}</p>
     ${SHIRTS.length > 1 ? `<div class="rail">${SHIRTS.map((q, k) => `<button type="button" data-shirt="${k}" aria-pressed="${k === i}">${q.title}</button>`).join('')}</div>` : ''}
     <div class="acts"><a class="btn" href="${shop.link}" target="_blank" rel="noopener">${t.shop}</a><button class="btn alt" type="button" data-more="${shop.id}">${t.about2}</button></div></div></div>`);
   const box = $('.shirt .view', dlg);
-  try { const { showShirt } = await import('./three/shirtview.js'); const v = await showShirt(box, i, s.id); if (box.isConnected && dlg.open) shirtStage = v; }
-  catch (e) { console.warn('3D-Ansicht nicht verfügbar', e); box.innerHTML = `<img src="${BASE}models/${s.id}.webp" alt="${s.title}">`; }
+  try { const { showShirt } = await import('./three/shirtview.js'); const v = await showShirt(box, s); if (box.isConnected && dlg.open) shirtStage = v; }
+  catch (e) { console.warn('3D-Ansicht nicht verfügbar', e); box.innerHTML = `<img src="${BASE}models/shirt_${s.id}.webp" alt="${s.title}">`; }
 }
 dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-shirt],[data-more]'); if (!b) return; if (b.dataset.more) { dlg.close(); pauseABit().then(() => openProject(b.dataset.more)); } else openShirt(+b.dataset.shirt); });
 
@@ -121,18 +121,29 @@ const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).ca
 const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; for (const k in stages) if (stages[k]) stages[k].pointer = { x, y }; };
 if (!calm) addEventListener('pointermove', px, { passive: true });
 /* Gegenstände reagieren auf Klicks, jeder mit seinem eigenen Ton */
-const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step' };
+const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
+const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 $('#hero-stage').onclick = (e) => {
   const h = at('hero', e); if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
-  if (h.startsWith('shirt')) { const i = +h.slice(5); stages.hero.rack.push(i, 1.6); sound.play('paper'); setTimeout(() => dlg.open || openShirt(i), calm ? 0 : 420); return; }
+  if (h === 'arrow') return walk(true); if (h === 'home') return walk(false);
+  if (h.startsWith('s:')) { const n = h.slice(2), S = stages.hero.studio; if (n === 'tripod' || n === 'softbox') { sound.play('shutter'); calm ? S.hit(n) : S.flash(); } else { S.hit(n); sound.play(VOICE2[n] || 'hover'); } return; }
+  if (h.startsWith('shirt')) { const i = +h.slice(5); stages.hero.studio.push(i, 1.6); sound.play('paper'); setTimeout(() => dlg.open || openShirt(i), calm ? 0 : 420); return; }
   if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
   stages.hero.hit(GROUPS.indexOf(h)); sound.play(VOICE[h] || 'pop');
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
+/** Schwenk ins Fotostudio (true) oder zurück ins Zimmer (false). */
+function walk(on) {
+  const h = stages.hero, S = h?.studio; if (!S || S.open === on || pos > 0.3) return; S.open = on; S.over = -1; S.go.over = S.home.over = false; root.classList.toggle('studio', on);
+  $('.to-studio').hidden = on; $('.to-room').hidden = !on; if (document.activeElement?.matches?.('.walk')) $(on ? '.to-room' : '.to-studio').focus();
+  gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = on ? 1 : 0; S.skip(); } else gsap.to(h, { k: on ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
+}
+$('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open) walk(false); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
-if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (h !== over && String(h).startsWith('shirt')) { stages.hero.rack.push(+h.slice(5), 0.7); sound.play('paper', 1, 0.3); } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
+if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
 
 let last = 0;
@@ -157,7 +168,7 @@ let pos = 0, scan = 0, speed = 0, lastY = scrollY;
 let still = 0, pause = 9;
 for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => (still = 0), { passive: true });
 if (!calm) setInterval(() => {
-  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || dlg.open || a.resting() || a.pop < 0.99) { still = 0; return; }
+  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || a.resting() || a.pop < 0.99) { still = 0; return; }
   still += 0.5; if (still >= pause) { still = 0; pause = 20 + Math.random() * 15; a.onCue = (n, v) => sound.play(n, v); a.rest(); }
 }, 500);
 
@@ -169,7 +180,8 @@ function direct() {
   const cues = [[0.1, () => sound.play('creak', 1, 0.5)], [0.36, () => sound.play('whoosh', 1, 0.4)], [0.56, () => sound.play('step')], [0.7, () => sound.play('step')], [0.84, () => { sound.play('land', 1, 0.6); stages.holo?.ping(); }]];
   const place = () => {
     const y = Math.max(0, scrollY), s = y / innerHeight, was = pos, before = scan; speed += Math.abs(y - lastY) * 0.12; lastY = y; pos = s; scan = scanAt(s);
-    if (stages.holo) { stages.holo.s = s; stages.holo.scan = scan; } if (stages.actor) stages.actor.s = s;
+    if (stages.holo) { stages.holo.s = s; stages.holo.scan = scan; } if (stages.actor) stages.actor.s = s; const h0 = stages.hero;
+    if (h0) { h0.s = s; if (h0.studio?.open && s > 0.3) { h0.studio.open = false; gsap.killTweensOf(h0, 'k'); h0.k = 0; root.classList.remove('studio'); $('.to-studio').hidden = false; $('.to-room').hidden = true; } }
     over.style.visibility = s < 1 ? 'visible' : 'hidden';
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();
@@ -237,5 +249,8 @@ $('#loader').classList.add('done');
 if (stages.hero) { const h = stages.hero; h.onPop = () => sound.play('pop', 0.7); if (calm || scrollY > innerHeight * 0.3) h.skip(); else h.play = true; }
 if (!calm && !root.classList.contains('name3d')) gsap.from('h1 i', { yPercent: 70, opacity: 0, rotation: 8, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)', delay: 0.15 });
 direct(); movePill();
-setTimeout(async () => { await load('contact', () => createContact($('#contact-stage'), calm)); arrive(); }, 1200);
+setTimeout(async () => {
+  try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); $('.to-studio').hidden = false; } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
+  await load('contact', () => createContact($('#contact-stage'), calm)); arrive();
+}, 900);
 if (import.meta.env.DEV) Object.assign(window, { __stages: stages, __sound: sound });
