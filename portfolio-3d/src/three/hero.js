@@ -68,7 +68,7 @@ export async function createHero(el, progress) {
   fig.setPose('sit'); fig.offset.type = 1;
 
   // Beim Klick auf die Figur dreht sie sich kurz um und winkt.
-  const greet = { ...POSES.sit, torso: [0.02, -0.55, 0], head: [-0.06, -0.75, 0.05], hr: [-0.5, 1.2, 0.12], hrr: [0, -1.6, 2.9], pr: [-1, -0.4, 0] };
+  const greet = { ...POSES.sit, torso: [0.02, -0.8, 0], head: [-0.04, -1.25, 0.04], hr: [-0.6, 1.24, -0.02], hrr: [0, -2.2, 2.9], pr: [-1, -0.5, -0.2], hl: [0.1, 0.84, 0.46] };
   let hi = 0, hiT = 0;
   st.wave = () => (hiT = 2.6);
   const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), sway = { x: 0, y: 0 };

@@ -75,7 +75,7 @@ function movePill() {
   if (a) { p.style.width = a.offsetWidth + 'px'; p.style.transform = `translateX(${a.offsetLeft}px)`; } p.style.opacity = a ? 1 : 0;
 }
 const lenis = calm ? null : new Lenis({ autoRaf: false, lerp: 0.11 });
-const target = (h) => (h === '#start' ? 0 : h === '#about' ? $('#about').offsetTop + innerHeight * 2.75 : $(h).getBoundingClientRect().top + scrollY - (h === '#projects' ? 0 : 0));
+const target = (h) => (h === '#start' ? 0 : h === '#about' ? $('#about').offsetTop + innerHeight * 2.75 : $(h).getBoundingClientRect().top + scrollY - (h === '#contact' ? -90 : 0));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault();
   const y = target(a.hash); lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo(0, y);
@@ -83,7 +83,9 @@ document.addEventListener('click', (e) => {
 
 /* ---------- Bühnen ---------- */
 const stages = {};
-const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).catch((e) => console.warn('3D nicht verfügbar:', k, e));
+const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).catch((e) => {
+  console.warn('3D nicht verfügbar:', k, e); const el = $(`#${k}-stage`); el.style.setProperty('--f', `url(${BASE}models/still-${k}.webp)`); el.classList.add('fail');
+});
 const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; for (const k in stages) if (stages[k]) stages[k].pointer = { x, y }; };
 if (!calm) addEventListener('pointermove', px, { passive: true });
 $('#hero-stage').onclick = () => stages.hero?.wave();
@@ -118,6 +120,7 @@ function spy() {
   const a = top('#contact') < mid ? '#contact' : top('#projects') < mid ? '#projects' : y > innerHeight * 0.6 ? '#about' : null;
   if (a !== active) { active = a; movePill(); }
   root.classList.toggle('scrolled', y > innerHeight * 0.5);
+  root.classList.toggle('at-contact', top('#contact') < 40);
   root.classList.toggle('dark', y > innerHeight * 0.93 && top('#projects') > 50);
 }
 

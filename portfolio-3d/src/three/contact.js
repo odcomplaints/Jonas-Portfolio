@@ -12,7 +12,7 @@ export async function createContact(el) {
   st.wave = (sec = 2.4) => (left = sec);
   st.frame = (w, h) => {
     const mob = w < 821, a = w / h; st.dist = mob ? Math.max(1, 0.62 / a) * 1.12 : Math.max(1, 1.45 / a);
-    cam.setViewOffset(w, h, mob ? w * 0.12 : -w * 0.03, mob ? -h * 0.2 : -h * 0.14, w, h);
+    cam.setViewOffset(w, h, mob ? w * 0.08 : -w * 0.03, mob ? -h * 0.24 : -h * 0.15, w, h);
   };
   st.update = (t, dt) => {
     s.x += (st.pointer.x - s.x) * Math.min(1, dt * 4); s.y += (st.pointer.y - s.y) * Math.min(1, dt * 4);
