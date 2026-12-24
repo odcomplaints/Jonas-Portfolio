@@ -84,7 +84,7 @@ document.addEventListener('click', (e) => {
 /* ---------- Bühnen ---------- */
 const stages = {};
 const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).catch((e) => {
-  console.warn('3D nicht verfügbar:', k, e); const el = $(`#${k}-stage`); el.style.setProperty('--f', `url(${BASE}models/still-${k}.webp)`); el.classList.add('fail');
+  console.warn('3D nicht verfügbar:', k, e); const el = $(`#${k}-stage`); el.style.setProperty('--f', `url(${new URL(`${BASE}models/still-${k}.webp`, document.baseURI).href})`); el.classList.add('fail');
 });
 const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; for (const k in stages) if (stages[k]) stages[k].pointer = { x, y }; };
 if (!calm) addEventListener('pointermove', px, { passive: true });

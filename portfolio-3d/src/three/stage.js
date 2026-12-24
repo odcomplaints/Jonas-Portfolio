@@ -2,7 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const gltf = new GLTFLoader(), texl = new THREE.TextureLoader();
-export const loadModel = (u) => gltf.loadAsync(import.meta.env.BASE_URL + 'models/' + u).then((g) => g.scene);
+export async function loadModel(u) {
+  const url = import.meta.env.BASE_URL + 'models/' + u;
+  // Manche Vorschau-Server liefern keine .glb-Dateien aus, dort liegt dasselbe Modell als Text (npm run build:preview).
+  if (import.meta.env.MODE !== 'preview') return (await gltf.loadAsync(url)).scene;
+  const { data } = await (await fetch(url.replace('.glb', '.json'))).json();
+  return (await gltf.parseAsync(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer, '')).scene;
+}
 export const loadTexture = (u) => texl.loadAsync(import.meta.env.BASE_URL + 'models/' + u).then((t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
 
 /** Licht für die Figur, passend zum gebackenen Licht der Räume. */
