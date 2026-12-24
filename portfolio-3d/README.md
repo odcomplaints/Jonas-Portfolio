@@ -14,3 +14,5 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
 
 Der Name im Zimmer: `src/three/name.js`, Modelle aus `blender/name.py wall` und `blender/name.py floor`. In der Vorschau lassen sich beide Varianten unten links umschalten, auf der fertigen Seite erscheint `wall`. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
+
+Die Kleiderstange: `src/three/rack.js`, Großansicht `src/three/shirtview.js`, Modell aus `blender/rack.py`. Neues Shirt: freigestelltes Foto der Vorderseite nach `blender/shirts/`, Dateinamen in `SHIRTS` in `rack.py` eintragen, `python rack.py <Ordner>` und `pack.py <Ordner>` laufen lassen, danach den Eintrag in `SHIRTS` in `src/content.js` an derselben Stelle ergänzen.

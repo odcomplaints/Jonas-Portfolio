@@ -12,7 +12,7 @@ export const UI = {
     about: 'Über mich', projects: 'Projekte', contact: 'Kontakt', cta: 'Schreib mir', sound: 'Ton an', soundOn: 'Ton ausschalten', soundOff: 'Ton einschalten',
     place: 'Deutschland', holoText: 'Gestaltet und baut digitale Erlebnisse, die intuitiv sind und hängen bleiben.',
     skills: 'Skills', selected: 'Ausgewählte', projectsTitle: 'Projekte',
-    more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', close: 'Schließen',
+    more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', shirtFrom: 'Aus meinem Shop-Projekt OD Complaints. Weitere Shirts folgen.', shop: 'Zum Shop', about2: 'Mehr zum Projekt', drag: 'Zum Drehen ziehen', close: 'Schließen',
     contactTitle: ['Lass uns was', 'bauen!'], contactText: 'Die Kisten sind gepackt. Fehlt nur noch deine Idee.',
     top: 'Nach oben', imprint: 'Impressum', privacy: 'Datenschutz', scroll: 'Weiter scrollen', facts: 'Fakten', lang: 'EN', langLabel: 'Switch to English',
   },
@@ -20,13 +20,18 @@ export const UI = {
     about: 'About', projects: 'Projects', contact: 'Contact', cta: 'Get in touch', sound: 'Sound on', soundOn: 'Turn sound off', soundOff: 'Turn sound on',
     place: 'Germany', holoText: 'Designs and builds digital experiences that feel intuitive and stick with you.',
     skills: 'Skills', selected: 'Selected', projectsTitle: 'Projects',
-    more: 'More projects', less: 'Show less', open: 'Visit project', close: 'Close',
+    more: 'More projects', less: 'Show less', open: 'Visit project', shirtFrom: 'From my shop project OD Complaints. More shirts to come.', shop: 'Visit the shop', about2: 'About the project', drag: 'Drag to rotate', close: 'Close',
     contactTitle: ['Let’s build', 'something!'], contactText: 'The boxes are packed. All that’s missing is your idea.',
     top: 'Back to top', imprint: 'Legal notice', privacy: 'Privacy', scroll: 'Scroll on', facts: 'Facts', lang: 'DE', langLabel: 'Auf Deutsch umschalten',
   },
 };
 
 export const SKILLS = ['Three.js & GSAP', 'React & Vite', 'Node.js & Docker', 'Figma & Photoshop', 'Blender & After Effects'];
+
+// T-Shirts an der Kleiderstange. Reihenfolge wie SHIRTS in blender/rack.py, id = Dateiname des Shirts.
+export const SHIRTS = [
+  { id: 'npm-run-dev', title: 'npm run dev', de: 'Schwarzes Boxy-Shirt mit rotem Terminal-Print: einmal abbrechen, neu starten, weiter geht’s.', en: 'Black boxy tee with a red terminal print: cancel, restart, carry on.' },
+];
 
 export const PROJECTS = [
   {

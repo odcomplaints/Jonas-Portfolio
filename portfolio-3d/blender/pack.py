@@ -3,7 +3,7 @@ import sys, os, shutil, numpy as np
 from PIL import Image, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); B, O = sys.argv[1] + '/', H + '/../public/models/'
 os.makedirs(O, exist_ok=True)
-NAME = 'name_wall' if os.path.exists(B + 'glow.webp') else 'name_floor'   # Ordner aus name.py
+NAME = 'name_wall' if os.path.exists(B + 'glow.webp') else 'rack' if os.path.exists(B + 'rack.glb') else 'name_floor'   # Ordner aus name.py oder rack.py
 for n in ('room_a', 'room_b', 'boxes'):
     if os.path.exists(B + n + '.png') and Image.open(B + n + '.png').size[0] == 2048: Image.open(B + n + '.png').convert('RGB').save(O + n + '.webp', quality=88, method=5)
 f = lambda p: np.asarray(Image.open(p).convert('RGB').filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
@@ -17,6 +17,10 @@ for n in ('floor', 'wall', 'bfloor', 'shade'):
     h, w = a.shape; y, x = np.mgrid[0:h, 0:w]; top = y if n != 'floor' else y + w; bot = h-1-y if n != 'wall' else h-1-y + w   # an der Raumkante nicht ausblenden
     e = np.minimum.reduce([x, top, w-1-x, bot]) / (w * (.12 if n == 'shade' else .06)); a = a * np.clip(e, 0, 1)
     Image.fromarray((np.dstack([c, a]) * 255).astype('uint8'), 'RGBA').save(O + (NAME + '_shade' if n == 'shade' else n) + '.webp', quality=90, method=5, exact=True)
+if NAME == 'rack':
+    for p in os.listdir(B):
+        if p.endswith('.png') and not p.startswith('shade'): Image.open(B + p).convert('RGB').save(O + ('rack' if p == 'rail.png' else p[:-4]) + '.webp', quality=88, method=5)
+    shutil.copy(B + 'rack.glb', O); sys.exit()
 if os.path.exists(B + 'letters.png'):
     Image.open(B + 'letters.png').convert('RGB').save(O + NAME + '.webp', quality=88, method=5); shutil.copy(B + 'name.glb', O + NAME + '.glb')
     if os.path.exists(B + 'glow.webp'): shutil.copy(B + 'glow.webp', O + 'name_glow.webp')

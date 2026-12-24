@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createName } from './name.js';
+import { createRack } from './rack.js';
 import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
@@ -114,6 +115,7 @@ export async function createHero(el, progress) {
   /* Name: Variante laden, wechseln und passend zum Bildausschnitt aufstellen */
   const placeName = () => { if (!st.name || !st.w) return; aim(0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name.place(cam, st.w, st.pad, st.mobile); };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
+  st.rack = await createRack(st.scene).catch((e) => console.warn('Kleiderstange fehlt', e));
   /* Aufbau und Reaktionen */
   const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
@@ -121,11 +123,12 @@ export async function createHero(el, progress) {
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y), f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y), r = st.rack?.at(st, x, y); if (r && r.d < h.d) return 'shirt' + r.i; const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
+    st.rack?.update(t, dt, U.uIn.value - 0.75);
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
     aim(st.sway.x * 0.28, -st.sway.y * 0.16);
     if (st.name) { if (U.uIn.value > 0.5) st.name.play = true; st.name.update(t, dt); }

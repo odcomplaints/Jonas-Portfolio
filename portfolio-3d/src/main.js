@@ -4,7 +4,7 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { CONTACT, UI, SKILLS, PROJECTS, MORE } from './content.js';
+import { CONTACT, UI, SKILLS, PROJECTS, MORE, SHIRTS } from './content.js';
 import { GROUPS } from './three/stage.js';
 import { createHero } from './three/hero.js';
 import { NAMES } from './three/name.js';
@@ -71,6 +71,21 @@ function openProject(id) {
   const p = [...PROJECTS, ...MORE].find((q) => q.id === id), en = lang === 'en';
   show(`<div class="dpic${FULL.has(p.id) ? ' full' : ''}" style="${bg(p)}"><img src="${BASE}projects/${p.id}.webp" alt=""></div><div class="dtx"><h3>${p.title}</h3><p>${p[lang][1]}</p>${p.facts.length ? `<dl class="facts">${p.facts.map((f) => `<div><dt>${(en && f[3]) || f[0]}</dt><dd>${en ? f[2] : f[1]}</dd></div>`).join('')}</dl>` : ''}<ul class="tags">${p.tags.map((t) => `<li>${t}</li>`).join('')}</ul>${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${UI[lang].open}</a>` : ''}</div>`);
 }
+/* ---------- Shirt-Fenster ---------- */
+let shirtStage = null;
+dlg.addEventListener('close', () => (shirtStage = null));
+const pauseABit = () => new Promise((r) => setTimeout(r, 30)); // das alte Fenster erst ganz schließen lassen
+async function openShirt(i) {
+  const s = SHIRTS[i], t = UI[lang], shop = PROJECTS.find((p) => p.id === 'od-complaints'); if (dlg.open) { dlg.close(); await pauseABit(); }
+  show(`<div class="shirt"><div class="view"><small>${t.drag}</small></div><div class="dtx"><h3>${s.title}</h3><p>${s[lang]}</p><p>${t.shirtFrom}</p>
+    ${SHIRTS.length > 1 ? `<div class="rail">${SHIRTS.map((q, k) => `<button type="button" data-shirt="${k}" aria-pressed="${k === i}">${q.title}</button>`).join('')}</div>` : ''}
+    <div class="acts"><a class="btn" href="${shop.link}" target="_blank" rel="noopener">${t.shop}</a><button class="btn alt" type="button" data-more="${shop.id}">${t.about2}</button></div></div></div>`);
+  const box = $('.shirt .view', dlg);
+  try { const { showShirt } = await import('./three/shirtview.js'); const v = await showShirt(box, i, s.id); if (box.isConnected && dlg.open) shirtStage = v; }
+  catch (e) { console.warn('3D-Ansicht nicht verfügbar', e); box.innerHTML = `<img src="${BASE}models/${s.id}.webp" alt="${s.title}">`; }
+}
+dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-shirt],[data-more]'); if (!b) return; if (b.dataset.more) { dlg.close(); pauseABit().then(() => openProject(b.dataset.more)); } else openShirt(+b.dataset.shirt); });
+
 $$('[data-legal]').forEach((b) => (b.onclick = () => show(`<div class="dtx"><h3>${UI[lang][b.dataset.legal]}</h3>${b.dataset.legal === 'imprint'
   ? `<p>Jonas Geiger<br>Unterer Weiler 5, Wustenriet<br>73527 Schwäbisch Gmünd</p><p>${CONTACT.mail}</p>`
   : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Sprachwahl wird lokal in deinem Browser gespeichert.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your language choice is stored locally in your browser.'}</p>`}</div>`)));
@@ -110,13 +125,14 @@ const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip',
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 $('#hero-stage').onclick = (e) => {
   const h = at('hero', e); if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
+  if (h.startsWith('shirt')) { const i = +h.slice(5); stages.hero.rack.push(i, 1.6); sound.play('paper'); setTimeout(() => dlg.open || openShirt(i), calm ? 0 : 420); return; }
   if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
   stages.hero.hit(GROUPS.indexOf(h)); sound.play(VOICE[h] || 'pop');
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
-if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
+if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (h !== over && String(h).startsWith('shirt')) { stages.hero.rack.push(+h.slice(5), 0.7); sound.play('paper', 1, 0.3); } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
 
 let last = 0;
@@ -126,6 +142,7 @@ gsap.ticker.add((t) => {
   if (document.hidden) return;
   if (stages.actor && stages.hero) { const x = stages.hero.grown('chair'); stages.actor.pop = Math.max(0, x); }
   for (const k in stages) { if (k === 'holo' ? pos < 0.01 : k === 'actor' && pos >= 1) continue; stages[k]?.render(t, dt); }
+  shirtStage?.render(t, dt);
   speed *= Math.exp(-dt * 6);
   if (sound.on && sound.core) {
     const near = Math.min(1, Math.max(0, (pos - 0.7) / 0.4)) * Math.min(1, Math.max(0, (3.7 - pos) / 0.7)); sound.core.holo(near, scan, Math.min(1, speed / 40));
