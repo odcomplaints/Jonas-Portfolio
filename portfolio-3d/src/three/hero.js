@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createName } from './name.js';
 import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
@@ -59,7 +60,24 @@ function arcade(g, w, h, f) {
 }
 function marquee(g, w, h) {
   g.fillStyle = '#efe6da'; g.fillRect(0, 0, w, h); g.fillStyle = '#e5322d'; g.fillRect(0, h - 18, w, 18); g.fillRect(0, 0, w, 8);
-  g.fillStyle = '#1d1c1e'; g.font = '800 78px "Gabarito Variable", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PI ARCADE', w / 2, h / 2 - 2);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.fillStyle = i ? '#1d1c1e' : '#e5322d'; g.beginPath(); g.roundRect(w / 2 + s * (150 + i * 42) - 13, h / 2 - 19, 26, 26, 6); g.fill(); }
+}
+/** Pi-hole-Zeichen als ausgeschnittenes Schild vorne auf dem Automaten. */
+async function sign(U, grp, piv) {
+  const img = new Image(); img.src = import.meta.env.BASE_URL + 'projects/pi-hole-ad-block.webp'; await img.decode();
+  const H = 512, r = 20, ih = H - 2 * r - 8, iw = (ih * img.naturalWidth) / img.naturalHeight, W = Math.round(iw + 2 * r + 8), mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const a = mk(), b = mk(), ga = a.getContext('2d'), gb = b.getContext('2d'), x = (W - iw) / 2, y = (H - ih) / 2;
+  for (let i = 0; i < 40; i++) { const k = (i / 40) * 6.2832; ga.drawImage(img, x + Math.cos(k) * r, y + Math.sin(k) * r, iw, ih); }
+  ga.globalCompositeOperation = 'source-over'; ga.fillStyle = '#000'; ga.beginPath(); ga.arc(W / 2, y + ih * 0.66, iw * 0.2, 0, 7); ga.fill(); ga.globalCompositeOperation = 'source-in';
+  gb.fillStyle = '#b9aea2'; ga.fillStyle = '#f7f1ea'; ga.fillRect(0, 0, W, H); gb.drawImage(a, 0, 0); gb.globalCompositeOperation = 'source-in'; gb.fillRect(0, 0, W, H);
+  ga.globalCompositeOperation = 'source-over'; ga.drawImage(img, x, y, iw, ih);
+  const h = 0.36, w = (h * W) / H, at = new THREE.Matrix4().makeRotationY(-Math.PI / 18).setPosition(1.8, 1.665, -0.53);
+  // Mehrere Lagen hintereinander ergeben die Dicke
+  return [b, b, b, b, a].map((c, i) => {
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const geo = new THREE.PlaneGeometry(w, h).translate(0, 0, (i - 4) * 0.006).applyMatrix4(at);
+    geo.setAttribute('_grp', new THREE.Float32BufferAttribute(Array(4).fill(grp), 1)); geo.setAttribute('_piv', new THREE.Float32BufferAttribute([0, 1, 2, 3].flatMap(() => piv.toArray()), 3));
+    const m = new THREE.Mesh(geo, propMaterial(t, U, { alphaTest: 0.5 })); m.frustumCulled = false; return m;
+  });
 }
 
 export async function createHero(el, progress) {
@@ -78,6 +96,7 @@ export async function createHero(el, progress) {
     if (n === 'chair') { c.position.set(0.12, 0, 0.02); st.chair.add(c); } else st.scene.add(c);
   }
   st.scene.add(st.chair);
+  const cab = GROUPS.indexOf('arcade'); await sign(U, cab, src.userData.piv[cab]).then((l) => { st.scene.add(...l); solid.push(...l); }, (e) => console.warn('Schild fehlt', e));
   // Weicher Schatten unter der Figur, wenn sie durchs Zimmer läuft
   const blob = (st.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.12,.06,.05,o*pow(max(0.,1.-d),1.6));}' })));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.045; blob.renderOrder = 2; st.scene.add(blob);
@@ -87,28 +106,35 @@ export async function createHero(el, progress) {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
-    if (mobile) cam.setViewOffset(w, h, 0, -h * 0.15, w, h); else cam.setViewOffset(w, h, -st.cw * 0.17, -h * 0.035, w, h);
+    if (mobile) cam.setViewOffset(w, h, 0, st.name?.kind === 'floor' ? h * 0.04 : -h * 0.15, w, h); else cam.setViewOffset(w, h, -st.cw * 0.17, -h * 0.035, w, h);
+    st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
+  const aim = (x, y) => { cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += x; cam.position.y += y; cam.lookAt(look); };
+  /* Name: Variante laden, wechseln und passend zum Bildausschnitt aufstellen */
+  const placeName = () => { if (!st.name || !st.w) return; aim(0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name.place(cam, st.w, st.pad, st.mobile); };
+  st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
   /* Aufbau und Reaktionen */
   const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
-  st.skip = () => { U.uIn.value = END; };
+  st.skip = () => { U.uIn.value = END; st.name?.skip(); };
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { const h = pick(st, solid, x, y), f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y), f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
-    cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); cam.position.x += st.sway.x * 0.28; cam.position.y -= st.sway.y * 0.16; cam.lookAt(look);
+    aim(st.sway.x * 0.28, -st.sway.y * 0.16);
+    if (st.name) { if (U.uIn.value > 0.5) st.name.play = true; st.name.update(t, dt); }
     // Ab und zu rührt sich etwas von allein
     wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) st.hit([5, 6, 7, 8, 9, 10, 3][Math.floor(Math.random() * 7)]); }
     // Der Code auf dem Monitor wächst nur, solange auch getippt wird
     typed += dt * st.busy; for (const k in screens) screens[k].tick(k === 'mon_screen' ? typed : t);
   };
+  const size = st.resize.bind(st); st.resize = () => { size(); placeName(); };
   st.ready = true; st.resize(); el.classList.add('on');
   return st;
 }

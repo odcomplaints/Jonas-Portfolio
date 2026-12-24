@@ -39,6 +39,7 @@ export class Sound {
       pop: () => one('sine', 260 + r * 140, 620 + r * 200, 0.09, 0.16),
       creak: () => { one('sawtooth', 128, 92, 0.2, 0.05, 0, 0.05); one('sawtooth', 96, 142, 0.16, 0.045, 0.2, 0.04); this.hiss(t, 0.4, 'bandpass', 700, 1.4, 0.16, 0.1); },
       step: () => { one('sine', 130 + r * 20, 58, 0.1, 0.3); this.hiss(t, 0.05, 'lowpass', 1100, 0.7, 0.12 * v); },
+      stomp: () => { one('sine', 165, 46, 0.13, 0.4); one('triangle', 90, 50, 0.07, 0.1); this.hiss(t, 0.035, 'bandpass', 1700, 0.8, 0.12 * v); },
       whoosh: () => this.hiss(t, 0.55, 'bandpass', 380, 0.9, 0.5 * v, 0.16, this.fx, 1900),
       land: () => { one('sine', 150, 42, 0.45, 0.45); [65, 72, 76, 79].forEach((n, i) => one('sine', hz(n), 0, 0.8, 0.055, 0.05 + i * 0.05)); this.hiss(t, 0.3, 'lowpass', 900, 0.7, 0.14); },
       blip: () => { one('square', hz(81), 0, 0.05, 0.022); one('square', hz(88), 0, 0.09, 0.022, 0.07); one('sine', hz(76), 0, 0.3, 0.06); },

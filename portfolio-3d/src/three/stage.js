@@ -23,8 +23,8 @@ function prepare(scene) {
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(out, i * 3); if (g) (box[Math.round(g.getX(i))] ??= new THREE.Box3()).expandByPoint(v); }
     m.geometry.setAttribute('position', new THREE.BufferAttribute(out, 3)); m.geometry.boundingSphere = null; m.geometry.boundingBox = null;
   }
-  const wall = scene.getObjectByName('room_a'), piv = {};
-  for (const k in box) { piv[k] = box[k].getCenter(new THREE.Vector3()); if (!wall || !MID.includes(GROUPS[k])) piv[k].y = box[k].min.y; }
+  const room = scene.getObjectByName('room_a'), piv = {};
+  for (const k in box) { piv[k] = box[k].getCenter(new THREE.Vector3()); if (!room || !MID.includes(GROUPS[k])) piv[k].y = box[k].min.y; }
   for (const m of list) {
     m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); m.updateMatrix();
     const g = m.geometry.attributes._grp; if (!g) continue; const a = new Float32Array(g.count * 3);
@@ -56,10 +56,10 @@ export function propMaterial(map, u, o = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec3 _piv; attribute float _grp; uniform float uIn, uDrop, uHot, uHit, uTime;
+      attribute vec3 _piv; attribute float _grp; uniform float uIn, uGap, uDrop, uHot, uHit, uTime;
       float back(float x){ x=clamp(x,0.,1.); float c=1.9; float y=x-1.; return 1.+(c+1.)*y*y*y+c*y*y; }`)
       .replace('#include <begin_vertex>', `vec3 transformed=position;
-      float q=(uIn-_grp*.075)/.75; vec3 r=transformed-_piv;
+      float q=(uIn-_grp*uGap)/.75; vec3 r=transformed-_piv;
       if(uDrop>.5){ float d=clamp(q,0.,1.); float h=1.-d; float fall=d<.62?1.-pow(d/.62,2.):.09*sin((d-.62)/.38*3.1416)*(1.-d)*2.6;
         float sq=d>.62?sin((d-.62)/.38*6.283)*.07*(1.-d)*2.6:0.; r.y*=1.-sq; r.xz*=1.+sq*.6; float a=fall*.5*(mod(_grp,2.)*2.-1.); if(d<.62){ float c=cos(a),s2=sin(a); r.xy=mat2(c,-s2,s2,c)*r.xy; }
         r*=smoothstep(0.,.12,d); transformed=_piv+r; transformed.y+=fall*2.6; }
@@ -68,7 +68,7 @@ export function propMaterial(map, u, o = {}) {
   };
   return m;
 }
-export const propUniforms = (drop = 0) => ({ uIn: { value: 0 }, uDrop: { value: drop }, uHot: { value: -9 }, uHit: { value: 9 }, uTime: { value: 0 } });
+export const propUniforms = (drop = 0, gap = 0.075) => ({ uIn: { value: 0 }, uGap: { value: gap }, uDrop: { value: drop }, uHot: { value: -9 }, uHit: { value: 9 }, uTime: { value: 0 } });
 
 /** Eine Leinwand pro Abschnitt; rechnet nur, solange sie zu sehen ist. */
 export class Stage {

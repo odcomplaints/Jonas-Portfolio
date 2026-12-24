@@ -7,8 +7,10 @@ import Lenis from 'lenis';
 import { CONTACT, UI, SKILLS, PROJECTS, MORE } from './content.js';
 import { GROUPS } from './three/stage.js';
 import { createHero } from './three/hero.js';
+import { NAMES } from './three/name.js';
 import { createHolo } from './three/holo.js';
 import { createContact } from './three/contact.js';
+import { BEAT } from './three/hakken.js';
 import { createActor, cardAt, scanAt } from './three/actor.js';
 import { sound } from './sound.js';
 
@@ -64,11 +66,11 @@ const dlg = $('#detail'), X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path
 const show = (html) => { $('article', dlg).innerHTML = `<button class="x" type="button" aria-label="${UI[lang].close}">${X}</button>` + html; dlg.showModal(); sound.play('open'); dlg.scrollTop = 0; lenis?.stop(); };
 dlg.addEventListener('close', () => { lenis?.start(); sound.play('close'); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('.tile'); if (!b) return;
-  const p = [...PROJECTS, ...MORE].find((q) => q.id === b.dataset.id), en = lang === 'en';
+document.addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) openProject(b.dataset.id); });
+function openProject(id) {
+  const p = [...PROJECTS, ...MORE].find((q) => q.id === id), en = lang === 'en';
   show(`<div class="dpic${FULL.has(p.id) ? ' full' : ''}" style="${bg(p)}"><img src="${BASE}projects/${p.id}.webp" alt=""></div><div class="dtx"><h3>${p.title}</h3><p>${p[lang][1]}</p>${p.facts.length ? `<dl class="facts">${p.facts.map((f) => `<div><dt>${(en && f[3]) || f[0]}</dt><dd>${en ? f[2] : f[1]}</dd></div>`).join('')}</dl>` : ''}<ul class="tags">${p.tags.map((t) => `<li>${t}</li>`).join('')}</ul>${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${UI[lang].open}</a>` : ''}</div>`);
-});
+}
 $$('[data-legal]').forEach((b) => (b.onclick = () => show(`<div class="dtx"><h3>${UI[lang][b.dataset.legal]}</h3>${b.dataset.legal === 'imprint'
   ? `<p>Jonas Geiger<br>Unterer Weiler 5, Wustenriet<br>73527 Schwäbisch Gmünd</p><p>${CONTACT.mail}</p>`
   : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Sprachwahl wird lokal in deinem Browser gespeichert.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your language choice is stored locally in your browser.'}</p>`}</div>`)));
@@ -108,10 +110,13 @@ const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip',
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 $('#hero-stage').onclick = (e) => {
   const h = at('hero', e); if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
+  if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
   stages.hero.hit(GROUPS.indexOf(h)); sound.play(VOICE[h] || 'pop');
+  // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
+  if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
-$('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.wave(); stages.contact.hop(); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
-if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; $(`#${k}-stage`).style.cursor = (at(k, e) ?? null) === null ? '' : 'pointer'; }, { passive: true }); }
+$('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
+if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
 
 let last = 0;
@@ -172,7 +177,10 @@ function direct() {
 let arrived = false;
 function arrive() {
   const c = stages.contact; if (!arrived || !c || c.greeted) return; c.greeted = true; c.play = true;
-  c.onLand = (g) => sound.play(g < 5 ? 'thud' : 'paper', 1, 0.02); setTimeout(() => { c.hop(); c.wave(2.8); sound.play('hey'); }, calm ? 0 : 1500);
+  c.onLand = (g) => sound.play(g < 5 ? 'thud' : 'paper', 1, 0.02); c.onBeat = (n) => sound.play('stomp', n % 4 ? 0.75 : 1, 0.1);
+  if (calm) { c.wave(2.8); return; }
+  // Hakken, bis alle Kisten liegen und noch ein paar Schläge länger, dann winken
+  const sec = Math.ceil((c.fall + 1.4) / BEAT / 4) * 4 * BEAT; c.dance(sec); setTimeout(() => { c.wave(2.8); sound.play('hey'); }, sec * 1000 + 250);
 }
 /** Text einer Infokarte entschlüsselt sich Zeichen für Zeichen. */
 function decode(card) {
@@ -196,11 +204,21 @@ const bar = $('.bar i');
 await document.fonts.load('800 60px "Gabarito Variable"').catch(() => {});
 document.fonts.load('600 20px "Martian Mono Variable"');
 await load('hero', () => createHero($('#hero-stage'), (p) => (bar.style.transform = `scaleX(${p})`)));
+/* ---------- Name in 3D ---------- */
+let naming = 'wall'; try { naming = localStorage.getItem('name') || naming; } catch {}
+naming = new URLSearchParams(location.search).get('name') || naming; if (!NAMES.includes(naming)) naming = 'wall';
+if (stages.hero) try { await stages.hero.setName(naming); root.classList.add('name3d'); } catch (e) { console.warn('3D-Name nicht verfügbar', e); }
+// Umschalter nur in Entwicklung und Vorschau, solange die Entscheidung offen ist
+if (import.meta.env.MODE !== 'production' && stages.hero?.name) {
+  const box = document.createElement('div'); box.className = 'pick'; box.innerHTML = '<span>Name</span><button type="button" data-n="wall">1 · Wand</button><button type="button" data-n="floor">2 · Boden</button>'; $('#start').append(box);
+  const mark = () => $$('button', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === naming)); mark();
+  box.onclick = async (e) => { const b = e.target.closest('button'); if (!b || b.dataset.n === naming) return; naming = b.dataset.n; mark(); try { localStorage.setItem('name', naming); } catch {} await stages.hero.setName(naming); };
+}
 await load('holo', () => createHolo($('#holo-stage')));
 if (stages.hero && stages.holo) await load('actor', () => createActor($('#actor-stage'), stages.hero, stages.holo, calm));
 $('#loader').classList.add('done');
 if (stages.hero) { const h = stages.hero; h.onPop = () => sound.play('pop', 0.7); if (calm || scrollY > innerHeight * 0.3) h.skip(); else h.play = true; }
-if (!calm) gsap.from('h1 i', { yPercent: 70, opacity: 0, rotation: 8, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)', delay: 0.15 });
+if (!calm && !root.classList.contains('name3d')) gsap.from('h1 i', { yPercent: 70, opacity: 0, rotation: 8, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)', delay: 0.15 });
 direct(); movePill();
 setTimeout(async () => { await load('contact', () => createContact($('#contact-stage'), calm)); arrive(); }, 1200);
 if (import.meta.env.DEV) Object.assign(window, { __stages: stages, __sound: sound });

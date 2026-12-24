@@ -12,3 +12,5 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 - Zimmer und Kartons entstehen in Python mit Blender: `blender/room.py`, `blender/boxes.py`. Beide brauchen einen Zielordner, zum Beispiel `python room.py /tmp/bake`. Danach `blender/pack.py <Ordner mit den gebackenen Bildern>`. Zum Ausprobieren `python room.py preview`, nur Formen neu ausgeben `python room.py geo <Ordner>`.
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
+
+Der Name im Zimmer: `src/three/name.js`, Modelle aus `blender/name.py wall` und `blender/name.py floor`. In der Vorschau lassen sich beide Varianten unten links umschalten, auf der fertigen Seite erscheint `wall`. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
