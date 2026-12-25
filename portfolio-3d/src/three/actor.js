@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Stage, loadModel } from './stage.js';
 import { Figure, POSES, blendPose } from './figure.js';
 import { breakAt, LENGTH, CUES } from './break.js';
+import { shootAt, toRoom, SHOOT_END, SHOOT_CUES, RELEASE } from './shoot.js';
+import { paperBall } from './name.js';
 import { HOT } from './holo.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -45,12 +47,13 @@ export async function createActor(el, hero, holo, calm) {
   const dirs = [[key, [-3, 4, 4]], [rim, [3, 3, -3]], [hemi, [0, 1, 0]]].map(([l, v]) => [l, new THREE.Vector3(...v)]), d0 = new THREE.Vector3(), d1 = new THREE.Vector3();
   const greet = { ...POSES.sit, torso: [0.02, -0.8, 0], head: [-0.04, -1.25, 0.04], hr: [-0.6, 1.24, 0.02], hrr: [0, -2.2, 2.9], pr: [-1, -0.5, -0.2], hl: [0.1, 0.84, 0.5] };
   let hi = 0, hiT = 0;
-  /** Wurfbewegung: kurz umdrehen, Arm hoch. */
-  st.throwing = () => { if (bt < 0) hiT = Math.max(hiT, 0.75); };
   st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
   /* Klimmzug-Pause: bt läuft in Sekunden, w blendet sie ein und beim Scrollen schnell wieder aus */
-  let bt = -1, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
-  st.onCue = null; st.rest = () => { if (bt < 0 && st.s < 0.01 && hiT <= 0) { bt = 0; w = 1; cue = 0; } }; st.resting = () => bt >= 0;
+  let mode = null, goal = null, release = null, bt = -1, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
+  st.onCue = null; st.rest = () => { if (bt < 0 && st.s < 0.01 && hiT <= 0) { bt = 0; w = 1; cue = 0; mode = null; } };
+  /* Korbwurf: gleicher Ablauf mit anderer Bewegung, let go meldet, wo der Ball die Hände verlässt */
+  const held = paperBall(); held.visible = false; fig.root.add(held);
+  st.shoot = (to, letGo) => { if (bt >= 0 || st.s > 0.01) return false; bt = 0; w = 1; cue = 0; mode = 'shoot'; goal = to; release = letGo; hiT = 0; return true; }; st.resting = () => bt >= 0;
   st.seek = (x) => { st.rest(); bt = x; };
   st.s = 0; st.pop = 0; st.type = 1;
 
@@ -61,9 +64,11 @@ export async function createActor(el, hero, holo, calm) {
     let br = null; hop += dt;
     if (bt >= 0) {
       if (s > 0.012) w = Math.max(0, w - dt / 0.42); else if (w >= 1) bt += dt;
-      if (w >= 1) while (cue < CUES.length && CUES[cue][0] <= bt) { st.onCue?.(CUES[cue][1], CUES[cue][2]); cue++; }
-      if (bt >= LENGTH || w <= 0) { bt = -1; w = 0; } else br = breakAt(bt);
+      const cues = mode ? SHOOT_CUES : CUES; if (w >= 1) while (cue < cues.length && cues[cue][0] <= bt) { st.onCue?.(cues[cue][1], cues[cue][2]); cue++; }
+      if (bt >= (mode ? SHOOT_END : LENGTH) || w <= 0) { bt = -1; w = 0; } else br = mode ? shootAt(bt, goal) : breakAt(bt);
+      if (br && release && mode && bt >= RELEASE) { const r = shootAt(RELEASE - 1e-4, goal); release(toRoom(r.ball, r)); release = null; }
     }
+    held.visible = !!br?.ball; if (held.visible) { held.position.set(...br.ball); held.scale.setScalar(Math.max(0.001, br.grow * w)); }
     const out = br ? w * w * (3 - 2 * w) : 0;
     fig.pose = hi > 0.002 ? blendPose(poseAt(s), greet, hi) : poseAt(s);
     st.type = (1 - span(s, 0.005, 0.05)) * (1 - hi) * (br ? 0 : 1); hero.busy = st.type; fig.offset.type = st.type; fig.offset.wave = hi;

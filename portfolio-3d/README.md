@@ -13,7 +13,7 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
 
-Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden wirft eine Papierkugel. Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`.
+Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden startet den beidhändigen Wurf (`src/three/shoot.js`). Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`.
 
 Outfits: Die Figur trägt eines der Shirts aus `SHIRTS` (`src/content.js`) oder `classic` (Camo-Hoodie mit Weste). Neue Shirts erscheinen von selbst im Umkleide-Menü hinter dem Spiegel (`src/three/dressing.js`). Startoutfit: `START` in `src/three/figure.js`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 

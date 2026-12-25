@@ -155,11 +155,11 @@ $('#hero-stage').onclick = (e) => {
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
-/** Die Figur wirft eine Papierkugel durch den Korb in den Mülleimer. */
+/** Die Figur dreht sich zum Korb und wirft eine Papierkugel mit beiden Händen. Ist sie gerade beschäftigt, wackelt nur das Netz. */
 function toss() {
-  const h = stages.hero, n = h.name; if (calm) { n.hit(1); return; }
-  if (!n.toss({ x: (h.body.min.x + h.body.max.x) / 2 - 0.25, y: h.body.max.y - 0.3, z: h.body.max.z })) return;
-  stages.actor?.throwing(); sound.play('whoosh', 0.6); n.onNet = () => sound.play('net'); n.onBin = () => { sound.play('thud', 0.6); sound.play('paper'); };
+  const n = stages.hero.name, a = stages.actor, cue = (k, v) => sound.play(k, v);
+  n.onNet = () => cue('net'); n.onBin = () => { cue('thud', 0.6); cue('paper'); };
+  if (a) a.onCue = cue; if (calm || !a?.shoot(n.hoop, (from) => n.toss(from))) { n.hit(1); cue('net'); }
 }
 /** Schwenk ins Fotostudio (true) oder zurück ins Zimmer (false). */
 function walk(on) {

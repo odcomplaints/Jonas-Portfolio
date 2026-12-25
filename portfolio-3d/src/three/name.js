@@ -14,7 +14,7 @@ const PLACE = {
 /** Weicher runder Schatten auf dem Boden. */
 const softShadow = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.12,.06,.05,o*pow(max(0.,1.-d),1.5));}' });
 /** Zerknülltes rotes Papier, jede Fläche fest nach ihrer Richtung schattiert. */
-function paperBall() {
+export function paperBall() {
   const g = new THREE.IcosahedronGeometry(0.075, 2), p = g.attributes.position, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), col = [];
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(); v.multiplyScalar(0.86 + 0.16 * Math.sin(n.x * 9 + n.y * 5) * Math.sin(n.z * 8 - n.y * 6)); p.setXYZ(i, v.x, v.y, v.z); }
   for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); a.fromBufferAttribute(p, i + 1).sub(v); b.fromBufferAttribute(p, i + 2).sub(v); a.cross(b).normalize(); const l = 0.8 + 0.2 * (a.x * -0.4 + a.y * 0.7 + a.z * 0.5); for (let k = 0; k < 3; k++) col.push(l * l * 0.82, l * l * 0.03, l * l * 0.022); }
@@ -43,7 +43,7 @@ export async function createName(kind, scene) {
   const balls = Array.from({ length: 4 }, () => { const m = paperBall(); m.visible = false; scene.add(m); return { m, t: -1, from: new THREE.Vector3(), in: false }; }), hoop = new THREE.Vector3();
   const FLY = 0.95, DROP = 0.42;
 
-  const st = { kind, mesh, bin, play: false, onPop: null, onNet: null, onBin: null };
+  const st = { kind, mesh, bin, hoop, play: false, onPop: null, onNet: null, onBin: null };
   /** Wirft eine Papierkugel von einem Punkt im Zimmer durch den Korb in den Mülleimer. */
   st.toss = (from) => { const b = balls.find((q) => q.t < 0); if (!b) return false; b.from.copy(from); b.t = 0; b.in = false; return true; };
   st.hitBin = () => { Ub.uHot.value = 0; Ub.uHit.value = 0; };

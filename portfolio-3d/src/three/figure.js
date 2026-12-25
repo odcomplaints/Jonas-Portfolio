@@ -257,14 +257,14 @@ export class Figure {
       W(new THREE.CapsuleGeometry(0.0085, 0.02, 4, 8), red, torso, [s * 0.054, s > 0 ? 0.28 : 0.3, 0.176]);
     }
 
-    /* Shirt: vorn und hinten je eine Hälfte, damit der Druck auf beiden Seiten richtig herum sitzt */
+    /* Shirt: vorn und hinten je eine Hälfte, der Druck sitzt nur vorn */
     const cloth = (this.cloth = S('#242227', 0.92, { side: THREE.DoubleSide })), print = (this.print = S('#ffffff', 0.92, { side: THREE.DoubleSide })), trim = (this.trim = S('#242227', 0.95));
     const cut = [[0.2, -0.075], [0.214, -0.078], [0.219, -0.06], [0.216, 0.02], [0.212, 0.12], [0.211, 0.22], [0.212, 0.3], [0.207, 0.355], [0.19, 0.4], [0.16, 0.436], [0.125, 0.462], [0.095, 0.476]].map((q) => new THREE.Vector2(...q));
     const side = new THREE.SplineCurve(cut).getPoints(44);
     for (const back of [0, 1]) {
       const g = new THREE.LatheGeometry(side, 32, back ? Math.PI / 2 : -Math.PI / 2, Math.PI), q = g.attributes.position, uv = g.attributes.uv;
-      for (let i = 0; i < q.count; i++) uv.setXY(i, 0.5 + ((back ? -1 : 1) * q.getX(i)) / 0.66, (0.47 - q.getY(i)) / 0.55);
-      L(g, print, torso, [0, 0, 0], [1, 1, 0.8]);
+      for (let i = 0; i < q.count; i++) uv.setXY(i, 0.5 + q.getX(i) / 0.66, (0.47 - q.getY(i)) / 0.55);
+      L(g, back ? cloth : print, torso, [0, 0, 0], [1, 1, 0.8]);
     }
     L(new THREE.TorusGeometry(0.092, 0.013, 12, 40), trim, torso, [0, 0.474, 0.0], [1.04, 0.86, 1], [Math.PI / 2 + 0.1, 0, 0]);
     /* Haare statt Kapuze */
