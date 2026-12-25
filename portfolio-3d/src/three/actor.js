@@ -2,7 +2,7 @@
 // steht auf und läuft aufs Podest. Dafür liegt eine eigene durchsichtige Leinwand über beiden Abschnitten.
 import * as THREE from 'three';
 import { Stage, loadModel } from './stage.js';
-import { Figure, POSES, blendPose } from './figure.js';
+import { Figure, POSES, blendPose, wear } from './figure.js';
 import { ACTS, solo, leave } from './idle.js';
 import { plan, toRoom, NEXT, BURST } from './shoot.js';
 import { basketball } from './name.js';
@@ -50,7 +50,7 @@ export async function createActor(el, hero, holo, calm) {
   st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
   /* Aktionen: act läuft über bt (Sekunden), w blendet sie beim Scrollen schnell aus. Ein Wurf (tt) hält act so lange an. */
   let act = null, bt = 0, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
-  let tt = -1, shot = null, goal = null, letGo = null, queue = [], alone = false, left = 0, sent = 0, count = 0, tcue = 0, size = 0, flow = 1;
+  let tt = -1, shot = null, goal = null, letGo = null, queue = [], alone = false, hit = 0, left = 0, sent = 0, count = 0, tcue = 0, size = 0, flow = 1;
   st.onCue = null; /* Die Figur will von allein werfen */ st.onSolo = null; st.resting = () => !!act || tt >= 0;
   /** Startet eine Aktion aus idle.js: 'solo', 'look', 'bar', 'arcade' oder 'push'. */
   st.start = (name) => { if (act || tt >= 0 || st.s > 0.01 || hiT > 0) return false; act = name === 'solo' ? solo() : ACTS[name]; bt = 0; w = 1; cue = 0; return true; };
@@ -64,7 +64,7 @@ export async function createActor(el, hero, holo, calm) {
   let since = 99; const last = { x: 9, z: 9 }, fresh = (p) => since > 4 || (since > COOL && Math.hypot(p.x - last.x, p.z - last.z) > AWAY);
   const next = (from, chained) => {
     const step = queue.shift() && fresh(from), calmly = !queue.length && !chained && !alone; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { step: step || alone, chained, solo: alone, trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null });
-    alone = false; left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
+    fig.shade(null); alone = false; left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
   };
   st.waiting = () => queue.length;
   /** Ball werfen, aus jeder Lage. held: Taste wird gehalten, dann nie mit Stepback. own: die Figur wirft von sich aus, ohne hinzusehen. release bekommt den Ort, an dem er die Hände verlässt. */
@@ -89,13 +89,15 @@ export async function createActor(el, hero, holo, calm) {
       if (tt >= 0) {
         tcue = ring(shot.cues, tcue, tt); const R = shot.release;
         if (tt >= R && !sent && w >= 1 && queue.length > 1) while (left < 3 && queue.length) { queue.shift(); left++; }
-        while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; since = 0; last.x = r.x; last.z = r.z; letGo(toRoom(r.ball, r)); }
+        while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; since = 0; last.x = r.x; last.z = r.z; const fly = letGo(toRoom(r.ball, r)); if (shot.solo) hit = shot.lands(fly || 1.1); }
         if (queue.length && w >= 1 && sent >= left && tt >= R + NEXT) next(shot.at(tt), true);
+        // No-Look: genau beim Einschlag sitzt die Sonnenbrille. Von da an trägt sie die Figur, bis man sie umzieht
+        if (tt >= 0 && shot.solo && sent && w >= 1) { if (tt < hit) fig.shade(shot.shades(tt)); else if (fig.slip !== null) { fig.shade(null); wear({ eyes: 'shades' }); st.onCue?.('click'); } }
         // Danach steht die Figur mit dem Ball da und schaut in die Kamera
         if (tt >= shot.len && shot.solo) { const p = shot.at(shot.len); tt = -1; act = leave([[p.x, p.z]], p.yaw); bt = 0; cue = 0; }
         else if (tt >= shot.len) { tt = -1; act = ACTS.look; bt = act.ready; cue = act.cues.findIndex((c) => c[0] > bt); }
       } else { cue = ring(act.cues, cue, bt); if (act.shoot && w >= 1 && bt >= act.shoot) st.onSolo?.(); }
-      if (act && bt >= act.len) act = null; if (w <= 0) { act = null; tt = -1; queue.length = 0; }
+      if (act && bt >= act.len) act = null; if (w <= 0) { fig.shade(null); act = null; tt = -1; queue.length = 0; }
       br = tt >= 0 ? shot.at(tt) : act ? act.at(bt) : null; if (!br) w = 0;
     }
     size += ((br?.ball ? w : 0) - size) * Math.min(1, dt * 16); if (!br?.ball) size = 0; held.visible = !!br?.ball;

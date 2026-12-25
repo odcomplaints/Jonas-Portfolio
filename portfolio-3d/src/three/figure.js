@@ -248,6 +248,17 @@ export class Figure {
     mesh(ball, skin, hd, [0, -0.045, face(0, -0.045) + 0.004], [0.017, 0.014, 0.016]);
     const smile = new THREE.CatmullRomCurve3([-0.034, -0.012, 0.014, 0.038].map((x, i) => { const Y = -0.09 - [0, 0.0095, 0.009, -0.004][i]; return V(x, Y, face(x, Y) + 0.001); }));
     mesh(new THREE.TubeGeometry(smile, 20, 0.0048, 8), black, hd);
+    /* Sonnenbrille: zwei schwarze Gläser, Steg und Bügel bis hinter die Ohren */
+    const glasses = (this.glasses = new THREE.Group()), frame = S('#19181a', 0.3), lens = S('#0d0c0e', 0.08), shine = S('#ffffff', 0.3, { transparent: true, opacity: 0.34 }); glasses.visible = false; hd.add(glasses);
+    for (const s of [1, -1]) {
+      const eye = new THREE.Group(), outline = (k) => { const q = new THREE.Shape(), w = 0.062 * k, u = 0.036 * k, d = 0.044 * k, r = 0.024 * k; q.moveTo(-w + r, u); q.lineTo(w - r * 0.5, u * 1.08); q.quadraticCurveTo(w * 1.04, u, w, u - r); q.lineTo(w * 0.86, -d + r); q.quadraticCurveTo(w * 0.76, -d, w * 0.76 - r, -d); q.lineTo(-w * 0.7 + r, -d); q.quadraticCurveTo(-w * 0.82, -d, -w * 0.9, -d + r); q.lineTo(-w, u - r); q.quadraticCurveTo(-w, u, -w + r, u); return q; };
+      eye.position.set(s * 0.08, -0.008, 0.234); eye.rotation.y = s * 0.3; eye.scale.x = s; glasses.add(eye);
+      mesh(new THREE.ExtrudeGeometry(outline(1), { depth: 0.01, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 8 }), frame, eye, [0, 0, 0]); mesh(new THREE.ShapeGeometry(outline(0.86), 8), lens, eye, [0, -0.001, 0.0146]);
+      const glint = new THREE.Shape([[-0.03, 0.026], [-0.014, 0.026], [-0.034, -0.03], [-0.044, -0.022]].map((q) => new THREE.Vector2(...q))); mesh(new THREE.ShapeGeometry(glint), shine, eye, [0.012, 0, 0.0152]);
+      for (const m of eye.children) m.material.side = THREE.DoubleSide;
+      const arm = new THREE.CatmullRomCurve3([V(s * 0.138, 0.012, 0.215), V(s * 0.2, 0.012, 0.17), V(s * 0.247, 0.008, 0.08), V(s * 0.254, -0.004, 0.02)]); mesh(new THREE.TubeGeometry(arm, 24, 0.0072, 8), frame, glasses);
+    }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.026, 0.008, 0.25), V(0, 0.016, 0.258), V(0.026, 0.008, 0.25)]), 12, 0.0075, 8), frame, glasses);
     // Haarsträhnen unter der Kapuze
     for (const [x, y, r, l] of [[-0.135, 0.135, 0.75, 0.07], [-0.075, 0.155, 0.42, 0.085], [-0.005, 0.163, 0.12, 0.09], [0.066, 0.158, -0.28, 0.085], [0.132, 0.135, -0.7, 0.07]])
       mesh(ball, hair, hd, [x, y, face(x, y) - 0.002], [0.042, l, 0.026], [-0.42, x * 1.6, r]);
@@ -350,8 +361,9 @@ export class Figure {
     this.apply();
   }
 
-  /** Outfit anziehen: { top, head, legs, feet } mit IDs aus outfits.js. */
-  async dress({ top, head, legs, feet }) {
+  /** Outfit anziehen: { top, head, eyes, legs, feet } mit IDs aus outfits.js. */
+  async dress({ top, head, eyes, legs, feet }) {
+    this.shaded = eyes === 'shades'; this.shade(this.slip);
     const s = top === 'classic' ? null : item('top', top), hat = item('head', head), leg = item('legs', legs), foot = item('feet', feet), up = !s && !hat.kind; this.tee = !!s; this.want = top;
     const on = (list, v) => { for (const m of list) m.visible = v; };
     on(this.warm, !s); on(this.light, !!s); on(this.hood, up); on(this.hair, !up); on(this.tufts, !up && !hat.kind); // mit Mütze bleibt die Kapuze unten
@@ -360,6 +372,12 @@ export class Figure {
     if (!s) return; this.cloth.color.set(s.cloth); this.trim.color.set(s.cloth).multiplyScalar(0.82); if (this.has === top) return;
     const map = await loadTexture(`shirt_${top}.webp`).catch(() => null); if (this.want !== top) return;
     this.has = top; this.print.map = map; this.print.color.set(map ? '#ffffff' : s.cloth); this.print.needsUpdate = true;
+  }
+
+  /** Sonnenbrille aufsetzen: k von 0 (in der Hand) bis 1 (sitzt), null: so wie im Kleiderschrank gewählt. */
+  shade(k = null) {
+    this.slip = k; const g = this.glasses, on = k ?? 1; g.visible = this.shaded || (k !== null && k > 0.02); const f = this.shaded ? 0 : 1 - on;
+    g.position.set(-0.05 * f, -0.3 * f, 0.13 * f); g.rotation.set(0.5 * f, 0, -0.35 * f); g.scale.setScalar(this.shaded ? 1 : Math.min(1, 0.3 + on * 4));
   }
 
   setPose(a, b = a, t = 0) { this.pose = blendPose(typeof a === 'string' ? POSES[a] : a, typeof b === 'string' ? POSES[b] : b, t); }

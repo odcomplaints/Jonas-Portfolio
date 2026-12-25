@@ -3,7 +3,7 @@
 import { SHIRTS } from './content.js';
 
 const stripes = (cloth, line) => `linear-gradient(90deg,${cloth} 26%,${line} 0 35%,${cloth} 0 45%,${line} 0 54%,${cloth} 0 64%,${line} 0 73%,${cloth} 0)`;
-export const START = { top: 'od-world', head: 'none', legs: 'black', feet: 'red' };
+export const START = { top: 'od-world', head: 'none', eyes: 'none', legs: 'black', feet: 'red' };
 export const CLOSET = {
   // 'classic' ist der Camo-Hoodie mit Weste, alle anderen sind die Shirts aus content.js
   top: [{ id: 'classic', de: 'Camo-Hoodie mit Weste', en: 'Camo hoodie with vest' }, ...SHIRTS.map((s) => ({ id: s.id, de: s.title, en: s.title, cloth: s.cloth }))],
@@ -13,6 +13,11 @@ export const CLOSET = {
     { id: 'beanie-red', kind: 'beanie', color: '#d62c26', de: 'Rote Mütze', en: 'Red beanie', sw: '#d62c26' },
     { id: 'cap', kind: 'cap', color: '#232225', de: 'Cap', en: 'Cap', sw: 'linear-gradient(#232225 62%,#d62c26 0)' },
     { id: 'cap-back', kind: 'cap', back: true, color: '#ece4d8', de: 'Cap andersrum', en: 'Backwards cap', sw: 'linear-gradient(#ece4d8 62%,#d62c26 0)' },
+  ],
+  // Die Sonnenbrille setzt sich die Figur beim No-Look-Wurf selbst auf
+  eyes: [
+    { id: 'none', de: 'Ohne Brille', en: 'No glasses', sw: 'radial-gradient(circle at 34% 50%,#161416 0 9%,#0000 10%),radial-gradient(circle at 66% 50%,#161416 0 9%,#0000 10%),#e8b393' },
+    { id: 'shades', shades: true, de: 'Sonnenbrille', en: 'Sunglasses', sw: 'linear-gradient(#e8b393 32%,#161416 0 68%,#e8b393 0)' },
   ],
   legs: [
     { id: 'black', cloth: '#242326', line: '#f1ece6', de: 'Schwarz, drei Streifen', en: 'Black, three stripes' },

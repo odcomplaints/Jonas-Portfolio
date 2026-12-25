@@ -56,9 +56,10 @@ export async function createName(kind, scene) {
 
   const st = { kind, mesh, bin, hoop, play: false, onPop: null, onNet: null, onBin: null };
   /** Wirft einen Ball von einem Punkt im Zimmer durch den Korb in den Mülleimer. */
+  /** Gibt die Flugzeit bis zum Netz zurück. */
   st.toss = (from) => { const b = balls.find((q) => q.t < 0); if (!b) return false; b.from.copy(from); b.t = 0;
     // Jeder Wurf bekommt eine eigene Höhe, die Flugzeit folgt daraus wie bei echter Schwerkraft
-    b.top = Math.max(hoop.y, from.y) + 0.8 + Math.random() ** 1.3 * 1.15; b.up = Math.sqrt(b.top - from.y); b.down = Math.sqrt(b.top - hoop.y); b.fly = 0.45 * (b.up + b.down); b.spin = 4 + Math.random() * 6; b.in = false; return true; };
+    b.top = Math.max(hoop.y, from.y) + 0.8 + Math.random() ** 1.3 * 1.15; b.up = Math.sqrt(b.top - from.y); b.down = Math.sqrt(b.top - hoop.y); b.fly = 0.45 * (b.up + b.down); b.spin = 4 + Math.random() * 6; b.in = false; return b.fly; };
   /** Wie weit fliegt gerade eine Kugel über den Bildrand hinaus? Die Kamera geht dann ein Stück mit. */
   st.over = () => balls.reduce((m, b) => (b.t >= 0 && b.t < b.fly * 0.62 ? Math.max(m, b.top - hoop.y - 0.8) : m), 0) * 0.6;
   st.hitBin = () => { Ub.uHot.value = 0; Ub.uHit.value = 0; };

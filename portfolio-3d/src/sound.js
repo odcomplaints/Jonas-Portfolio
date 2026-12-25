@@ -58,6 +58,8 @@ export class Sound {
       switch: () => { this.hiss(t, 0.012, 'bandpass', 3200, 1.2, 0.34); one('sine', 420, 240, 0.03, 0.14); this.hiss(t + 0.05, 0.01, 'bandpass', 2100, 1.2, 0.16); },
       zap: () => { this.hiss(t, 0.2, 'highpass', 1800, 0.6, 0.13, 0.005); one('square', 1500, 180, 0.09, 0.025); },
       kick: () => { one('sine', 210, 62, 0.13, 0.5); this.hiss(t, 0.035, 'bandpass', 1300, 0.9, 0.3); },
+      dart: () => { one('triangle', 340, 150, 0.06, 0.3); this.hiss(t, 0.03, 'bandpass', 1900, 1.4, 0.3); },
+      roll: () => this.hiss(t, 0.2, 'bandpass', 420 + r * 90, 0.9, 0.09 * v, 0.06),
       land2: () => { one('sine', 95, 55, 0.18, 0.25); this.hiss(t, 0.26, 'lowpass', 520, 0.6, 0.22, 0.04); },
       paper: () => this.hiss(t, 0.16, 'highpass', 2600, 0.5, 0.17, 0.03),
       buzz: () => { const g = this.env(0.06 * v, t, 0.03, 0.55); const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 1500; b.connect(g); this.osc('sawtooth', 112, t, 0.55, b, 118); this.osc('square', 56, t, 0.55, b); },

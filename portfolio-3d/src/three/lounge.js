@@ -1,4 +1,4 @@
-// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Teufel-Türme, Lampe und ein Fußball, den man kicken kann.
+// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball, den man kicken kann.
 // Der Pixel-Pfeil über dem Automaten führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
@@ -7,9 +7,9 @@ import { loadModel, loadTexture, propMaterial, propUniforms, pick, screen } from
 /** Mitte des Wohnzimmers im gemeinsamen Raum. */
 export const LX = 12;
 /** Farbe, in die Boden und Wand am Abend auslaufen. Muss zu den gebackenen Rändern passen, pack.py gibt sie aus. */
-const DUSK = '#453e46';
+const DUSK = '#453e47';
 // Reihenfolge der Gruppen in lounge.py
-const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'spkL', 'spkR', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
+const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
 const clamp = (x) => Math.min(1, Math.max(0, x)), back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /* ---------- Fernseher ---------- */
@@ -17,11 +17,11 @@ const PX = 8;
 const dots = (g, rows, x, y, c, s = PX) => { g.fillStyle = c; rows.forEach((r, j) => [...r].forEach((q, i) => q === '1' && g.fillRect(x + i * s, y + j * s, s, s))); };
 const MAN = [['0110', '0110', '1111', '0110', '1001'], ['0110', '0110', '1111', '0110', '0110']];
 /** Kleines Pixel-Fußballspiel, zwei gegen zwei, spielt sich selbst. */
-function football() {
+function football(goalFor) {
   const b = { x: 40, y: 23, u: 14, v: 6 }, men = [[24, 14, 0], [18, 32, 0], [56, 14, 1], [62, 32, 1]].map(([x, y, t]) => ({ x, y, t, hx: x, hy: y })), score = [0, 0]; let flash = 0;
   return (g, w, h, f) => {
     const dt = 1 / 14; b.x += b.u * dt; b.y += b.v * dt; if (b.y < 7 || b.y > 42) { b.v *= -1; b.y = Math.min(42, Math.max(7, b.y)); }
-    if (b.x < 3 || b.x > 77) { const goal = b.y > 17 && b.y < 32; if (goal) { score[b.x < 3 ? 1 : 0]++; if (Math.max(...score) > 9) score.fill(0); flash = 16; b.x = 40; b.y = 24; b.u = (Math.random() < 0.5 ? -1 : 1) * 12; b.v = Math.random() * 16 - 8; } else { b.u *= -1; b.x = Math.min(77, Math.max(3, b.x)); } }
+    if (b.x < 3 || b.x > 77) { const goal = b.y > 17 && b.y < 32; if (goal) { score[b.x < 3 ? 1 : 0]++; if (Math.max(...score) > 9) score.fill(0); flash = 16; if (b.x > 3) goalFor(); b.x = 40; b.y = 24; b.u = (Math.random() < 0.5 ? -1 : 1) * 12; b.v = Math.random() * 16 - 8; } else { b.u *= -1; b.x = Math.min(77, Math.max(3, b.x)); } }
     for (const m of men) {
       const near = Math.abs(b.x - m.x) + Math.abs(b.y - m.y) < 24, tx = near ? b.x + (m.t ? 2 : -2) : m.hx, ty = near ? b.y : m.hy + (b.y - 24) * 0.3, d = Math.hypot(tx - m.x, ty - m.y) || 1, s = Math.min(d, 11 * dt); m.x += ((tx - m.x) / d) * s; m.y += ((ty - m.y) / d) * s;
       if (Math.hypot(b.x - m.x, b.y - m.y) < 3) { const a = (Math.random() - 0.5) * 1.5, k = 24 + Math.random() * 12; b.u = Math.cos(a) * k * (m.t ? -1 : 1); b.v = Math.sin(a) * k; }
@@ -82,11 +82,16 @@ const softBlob = () => new THREE.ShaderMaterial({ transparent: true, depthWrite:
 function football3d(root) {
   const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(BALL, 40, 28), leather()), sh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), softBlob());
   sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(1.75, BALL, 0.55), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion(); let idle = 2.5;
-  const X = [-1.02, 2.72], Z = [-1.42, 1.62], ROUND = [[0.12, 0.42, 0.46], [2.62, -1.55, 0.2]], st = { mesh: m, onBounce: null, shade: sh };
+  const X = [-1.02, 2.72], Z = [-1.42, 1.62], ROUND = [[0.12, 0.42, 0.46], [2.78, -1.62, 0.2]], st = { mesh: m, onBounce: null, shade: sh };
   const hit = (s) => s > 0.7 && st.onBounce?.(Math.min(1, s / 4));
   st.kick = (dx, dz, k = 1) => { const l = Math.hypot(dx, dz) || 1; v.set((dx / l) * 3.3 * k, 2.6 * k + Math.random() * 0.8 * k, (dz / l) * 3.3 * k); idle = 7 + Math.random() * 4; };
-  st.pos = p;
+  st.pos = p; st.held = false; st.speed = () => Math.hypot(v.x, v.z);
+  st.spin = (a) => m.quaternion.premultiply(q.setFromAxisAngle(ax.set(-1, 0, 0), a));
   st.update = (dt, calm) => {
+    if (st.held) { v.set(0, 0, 0); idle = 6; } else step(dt, calm);
+    m.position.copy(p); sh.position.x = p.x; sh.position.z = p.z; const up = p.y - BALL; sh.scale.setScalar(1 + up * 0.7); sh.material.uniforms.o.value = 0.62 / (1 + up * 2.4);
+  };
+  const step = (dt, calm) => {
     if (!calm && (idle -= dt) < 0) { idle = 8 + Math.random() * 5; const a = Math.atan2(0.5 - p.z, 1.6 - p.x) + (Math.random() - 0.5) * 1.6; v.x += Math.cos(a) * 0.9; v.z += Math.sin(a) * 0.9; }
     for (let n = 3, h = dt / 3; n--; ) {
       v.y -= 9.8 * h; p.addScaledVector(v, h);
@@ -96,9 +101,44 @@ function football3d(root) {
       for (const [x, z, r] of ROUND) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), R = r + BALL; if (d < R && p.y < 0.62) { const nx = dx / (d || 1), nz = dz / (d || 1), s = v.x * nx + v.z * nz; p.x = x + nx * R; p.z = z + nz * R; if (s < 0) { hit(-s); v.x -= 1.65 * s * nx; v.z -= 1.65 * s * nz; } } }
       const s = Math.hypot(v.x, v.z); if (s > 0.004) { ax.set(v.z / s, 0, -v.x / s); m.quaternion.premultiply(q.setFromAxisAngle(ax, (s * h) / BALL)); }
     }
-    m.position.copy(p); sh.position.x = p.x; sh.position.z = p.z; const up = p.y - BALL; sh.scale.setScalar(1 + up * 0.7); sh.material.uniforms.o.value = 0.62 / (1 + up * 2.4);
   };
   return st;
+}
+
+/* ---------- Dartscheibe ---------- */
+const BOARD = { x: 2.36, y: 1.72, z: -2.222, r: 0.27 }, RING = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+// Radien wie auf einer echten Scheibe, in Anteilen des Bildes: Bullseye, Bull, Triple, Double
+const BULL = 0.037, OUTER = 0.075, TRI = [0.46, 0.5], DBL = [0.755, 0.8];
+function dartFace() {
+  const c = document.createElement('canvas'), N = 768, g = c.getContext('2d'), M = N / 2; c.width = c.height = N; const ring = (a, b, i, col) => { const w = Math.PI / 10, s = i * w - Math.PI / 2 - w / 2; g.beginPath(); g.arc(M, M, b * M, s, s + w); g.arc(M, M, a * M, s + w, s, true); g.closePath(); g.fillStyle = col; g.fill(); };
+  g.fillStyle = '#1d1c1e'; g.beginPath(); g.arc(M, M, M, 0, 7); g.fill(); RING.forEach((n, i) => { const dark = i % 2 === 0, a = dark ? '#262427' : '#efe6da', b = dark ? '#e5322d' : '#3d7a48'; ring(OUTER, DBL[0], i, a); ring(...TRI, i, b); ring(...DBL, i, b); });
+  g.strokeStyle = '#c9c6c3'; g.lineWidth = 2.2; for (const r of [OUTER, ...TRI, ...DBL]) { g.beginPath(); g.arc(M, M, r * M, 0, 7); g.stroke(); } for (let i = 0; i < 20; i++) { const a = (i + 0.5) * Math.PI / 10; g.beginPath(); g.moveTo(M + Math.cos(a) * OUTER * M, M + Math.sin(a) * OUTER * M); g.lineTo(M + Math.cos(a) * DBL[1] * M, M + Math.sin(a) * DBL[1] * M); g.stroke(); }
+  for (const [r, col] of [[OUTER, '#3d7a48'], [BULL, '#e5322d']]) { g.beginPath(); g.arc(M, M, r * M, 0, 7); g.fillStyle = col; g.fill(); }
+  g.fillStyle = '#efe6da'; g.font = '700 54px "Gabarito Variable",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; RING.forEach((n, i) => { const a = i * Math.PI / 10 - Math.PI / 2; g.fillText(n, M + Math.cos(a) * 0.9 * M, M + Math.sin(a) * 0.9 * M + 3); });
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+/** Punkte für einen Treffer, x und y in Anteilen des Scheibenradius. */
+const points = (x, y) => { const r = Math.hypot(x, y); if (r < BULL) return 50; if (r < OUTER) return 25; if (r > DBL[1]) return 0; const n = RING[((Math.round(Math.atan2(x, y) / (Math.PI / 10)) % 20) + 20) % 20]; return n * (r > TRI[0] && r < TRI[1] ? 3 : r > DBL[0] ? 2 : 1); };
+/** Drei Pfeile. throwFrom wirft den nächsten, liegt schon alles in der Scheibe, werden sie erst herausgezogen. */
+function dartSet(root, onHit) {
+  const M = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide }), steel = M('#8f8a88'), grip = M('#1d1c1e'), wing = M('#e5322d'), mats = [steel, grip, wing].map((m) => [m, m.color.clone()]), list = [], a = new THREE.Vector3(), b = new THREE.Vector3(); let n = 0;
+  for (let i = 0; i < 3; i++) { // Spitze zeigt nach -z und liegt im Ursprung
+    const g = new THREE.Group(), add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); o.position.z = z; g.add(o); }; add(new THREE.CylinderGeometry(0.0035, 0.0012, 0.045, 8).rotateX(Math.PI / 2), steel, 0.02); add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.065, 12).rotateX(Math.PI / 2), grip, 0.072); add(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 8).rotateX(Math.PI / 2), steel, 0.13);
+    const f = new THREE.Shape([[0, 0], [0.032, 0.018], [0.032, 0.055], [0, 0.055], [-0.032, 0.055], [-0.032, 0.018]].map((q) => new THREE.Vector2(...q))), w = new THREE.ShapeGeometry(f).rotateX(Math.PI / 2); add(w, wing, 0.14); add(w.clone().rotateZ(Math.PI / 2), wing, 0.14); g.visible = false; g.scale.setScalar(1.25); root.add(g); list.push({ g, t: 9, from: a.clone(), to: a.clone() });
+  }
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, toneMapped: false })); tag.scale.set(0.5, 0.25, 1); tag.renderOrder = 5; tag.visible = false; root.add(tag); let life = 0;
+  return {
+    clear() { for (const d of list) { d.g.visible = false; d.t = 9; } n = 0; },
+    throwFrom(p) {
+      if (n >= 3) this.clear(); const d = list[n++], s = Math.random() < 0.16 ? 0.02 : 0.26, r = Math.min(0.92, Math.abs((Math.random() + Math.random() + Math.random() - 1.5) * 2 * s * 1.5)), w = Math.random() * 6.283, x = Math.cos(w) * r, y = Math.sin(w) * r; d.from.copy(p); d.to.set(BOARD.x + x * BOARD.r, BOARD.y + y * BOARD.r, BOARD.z); d.t = 0; d.g.visible = true; d.pts = points(x, y); return d.pts;
+    },
+    update(dt, night) {
+      for (const [m, col] of mats) m.color.copy(col).multiplyScalar(1 - night * 0.55);
+      for (const d of list) { if (d.t >= 9) continue; const len = d.from.distanceTo(d.to), T = 0.12 + len * 0.075, at = (u, o) => { o.lerpVectors(d.from, d.to, u); o.y += 4 * u * (1 - u) * 0.05 * len; return o; }; d.t += dt; const u = clamp(d.t / T); at(u, d.g.position); a.copy(d.g.position); at(Math.max(0, u - 0.05), b); if (u < 1) d.g.lookAt(root.localToWorld(b.clone())); d.g.rotation.z = u < 1 ? u * 6 : 6;
+        if (u >= 1) { d.t = 9; life = 1.5; q.clearRect(0, 0, 256, 128); q.font = '800 96px "Gabarito Variable",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 16; q.lineJoin = 'round'; q.strokeStyle = '#f6f2ee'; q.strokeText(d.pts, 128, 68); q.fillStyle = d.pts > 24 ? '#e5322d' : '#1d1c1e'; q.fillText(d.pts, 128, 68); tx.needsUpdate = true; onHit(d.pts); } }
+      life -= dt; tag.visible = life > 0; if (life > 0) { const k = back((1.5 - life) / 0.3) * clamp(life / 0.25); tag.scale.set(0.56 * k + 0.001, 0.28 * k + 0.001, 1); tag.position.set(BOARD.x, BOARD.y + 0.42 + (1.5 - life) * 0.05, BOARD.z + 0.12); }
+    },
+  };
 }
 
 /* ---------- Tag und Abend ---------- */
@@ -117,20 +157,21 @@ export async function createLounge(scene, calm) {
   const root = new THREE.Group(), U = Object.assign(propUniforms(), { uNight: { value: 0 }, uBass: { value: 0 } }), solid = [], geo = (n) => src.getObjectByName(n).geometry; root.position.x = LX; root.visible = false; scene.add(root);
   const add = (o) => { o.frustumCulled = false; root.add(o); return o; };
   for (const n of ['lounge', 'lrug', 'cones']) solid.push(add(new THREE.Mesh(geo(n), dual(T[n], T[n + '_n'], U, n === 'cones' ? PUMP : undefined))));
-  let bass = 0, test1 = -1, ch = 0; const chan = [football(), test, levels(() => bass)], tv = screen(640, 368, (...a) => chan[ch](...a), 14);
+  let bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => bass)], tv = screen(640, 368, (...a) => chan[ch](...a), 14);
   solid.push(add(new THREE.Mesh(geo('tv_screen'), propMaterial(tv.tex, U))));
   const bulb = add(new THREE.Mesh(geo('bulb'), propMaterial(null, U, { color: '#e9dccb' }))), pics = [p0, p1].map((t, i) => { const g = geo('pic' + i); g.computeBoundingBox(); const b = g.boundingBox, r = (b.max.x - b.min.x) / (b.max.y - b.min.y), k = t.image.width / t.image.height; t.repeat.set(Math.min(1, r / k), Math.min(1, k / r)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); const m = add(new THREE.Mesh(g, propMaterial(t, U))); solid.push(m); return m.material; });
+  const disc = add(new THREE.Mesh(geo('dartface'), propMaterial(dartFace(), U, { alphaTest: 0.5 }))); solid.push(disc); pics.push(disc.material);
   // Lichtschein um die Lampe
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,196,120,.85)'); gr.addColorStop(0.35, 'rgba(255,160,90,.28)'); gr.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); bulb.geometry.computeBoundingBox(); bulb.geometry.boundingBox.getCenter(halo.position); halo.position.y -= 0.03; halo.scale.setScalar(1.1); add(halo);
   const plane = (n, order) => { const o = add(new THREE.Mesh(geo(n.replace('_n', '')), new THREE.MeshBasicMaterial({ map: T[n], transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }))); o.renderOrder = order; return o.material; };
   const day = [plane('lfloor', -1), plane('lwall', -1)], dusk = [plane('lfloor_n', -2), plane('lwall_n', -2)];
 
-  const go = goSign(), home = arrow(-1), ball = football3d(root); scene.add(go.group); root.add(home.group); go.size = 0.86; go.group.position.set(1.83, 2.2, -0.45); go.group.rotation.y = -Math.PI / 18;
+  const go = goSign(), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)); scene.add(go.group); root.add(home.group); go.size = 0.86; go.group.position.set(1.83, 2.2, -0.45); go.group.rotation.y = -Math.PI / 18;
   const on = new THREE.Color('#ffe2b0'), off = new THREE.Color('#e9dccb'), ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObject(o, false)[0]; };
   const BEATS = [0, 0.5, 1, 1.25, 1.75, 2, 2.5, 3, 3.25, 3.5, 4]; let beat = 0, was = 0;
   const L = {
-    root, go, home, ball, onPop: null, onBeat: null, dusk: new THREE.Color(DUSK), night: 0, evening: false,
+    root, go, home, ball, onPop: null, onBeat: null, dusk: new THREE.Color(DUSK), night: 0, evening: false, onGoal: null, onDart: null,
     skip: () => { U.uIn.value = END + 9; },
     at(st, x, y) {
       if (hit(st, home.mesh, x, y)) return 'home'; const b = hit(st, ball.mesh, x, y), p = pick(st, solid, x, y); if (b && b.distance < p.d + 0.05) return 'l:ball';
@@ -138,6 +179,12 @@ export async function createLounge(scene, calm) {
     },
     hit: (name) => { U.uHot.value = PROPS.indexOf(name); U.uHit.value = 0; },
     kick() { const x = ball.pos.x, z = ball.pos.z; ball.kick(0.9 - x + (Math.random() - 0.5) * 2.4, z > 0.3 ? -1 - Math.random() : 1 + Math.random(), 0.85 + Math.random() * 0.35); },
+    /** Pfeil auf die Scheibe werfen, gibt die Punkte zurück. */
+    dart: (from) => darts.throwFrom(from), clearDarts: () => darts.clear(),
+    /** Ein Klick wirft von der Kamera aus. */
+    click: () => { L.hit('dart'); darts.throwFrom(new THREE.Vector3(BOARD.x - 0.3, 1.3, 2.6)); },
+    /** Spiel auf den Fernseher legen, für den Mitspieler auf der Couch. */
+    play() { ch = 0; test1 = -1; },
     /** Nächster Sender: Fußballspiel oder Testbild. */
     zap() { ch = ch === 0 ? 1 : 0; test1 = -1; L.hit('tv'); return ch; },
     game() { ch = 0; test1 = -1; L.hit('console'); },
@@ -151,7 +198,7 @@ export async function createLounge(scene, calm) {
       for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k; bulb.material.color.copy(off).lerp(on, n); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
       bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
-      ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; if (e > 0.9) ball.update(dt, calm); else ball.mesh.position.copy(ball.pos);
+      darts.update(dt, n); ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; if (e > 0.9) ball.update(dt, calm); else ball.mesh.position.copy(ball.pos);
     },
   };
   ball.update(0, true); return L;

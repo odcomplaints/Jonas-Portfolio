@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createName } from './name.js';
 import { createStudio, CX } from './studio.js';
 import { createLounge, LX } from './lounge.js';
+import { createVisitor } from './visitor.js';
 import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick, screen } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
@@ -113,7 +114,7 @@ export async function createHero(el, progress) {
   let shown = 0, lift = 0, was = 0;
   const aim = (x, y, e = 0) => {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
-    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.28 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X; to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
+    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.4 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.16 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
     if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };
@@ -130,10 +131,12 @@ export async function createHero(el, progress) {
   /* Nachbarräume: werden nachgeladen. side sagt, welcher dran ist, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
   st.k = 0; st.kWas = 0; st.s = 0; st.side = null; let room = true;
   st.openStudio = async () => { st.studio = await createStudio(st.scene); st.resize(); return st.studio; };
+  /** Jonas selbst kommt in die Nachbarräume nach. */
+  st.openVisitor = async () => { const v = createVisitor(st.scene, { studio: CX, lounge: LX }); await st.renderer.compileAsync(st.scene, cam).catch(() => {}); st.visitor = v; return v; };
   st.openLounge = async (calm) => { st.lounge = await createLounge(st.scene, calm); st.resize(); return st.lounge; };
   const over = () => { const x = Math.min(1, Math.max(0, (st.s - 0.02) / 0.26)); return st.k * (1 - x * x * (3 - 2 * x)); };
   /** Ganz drüben wird das Zimmer nicht mehr gezeichnet. */
-  const showRoom = (v) => { if (v === room) return; room = v; for (const o of st.scene.children) if (o !== st.studio?.root && o !== st.lounge?.root) o.visible = v; };
+  const showRoom = (v) => { if (v === room) return; room = v; for (const o of st.scene.children) if (o !== st.studio?.root && o !== st.lounge?.root && !st.visitor?.owns(o)) o.visible = v; };
   /* Aufbau und Reaktionen */
   const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, glow = 0, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
@@ -142,13 +145,14 @@ export async function createHero(el, progress) {
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   const ar = new THREE.Raycaster(), pickArrow = (r, x, y) => { if (!r?.go.group.visible) return false; ar.setFromCamera({ x, y: -y }, cam); return !!ar.intersectObject(r.go.mesh)[0]; };
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st[st.side] ? st[st.side].at(st, x, y) : null; if (pickArrow(st.studio, x, y)) return 'arrow'; if (pickArrow(st.lounge, x, y)) return 'go'; const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { if (st.k > 0) { if (st.k < 0.97 || !st[st.side]) return null; ar.setFromCamera({ x, y: -y }, cam); const h = st[st.side].at(st, x, y); return h !== 'home' && h !== 'l:ball' && st.visitor?.at(ar.ray) ? 'visitor' : h; } if (pickArrow(st.studio, x, y)) return 'arrow'; if (pickArrow(st.lounge, x, y)) return 'go'; const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
     const e = over(); showRoom(e < 0.999); if (st.canShade) st.canShade.material.uniforms.o.value = 1.5 * Math.min(1, Math.max(0, (U.uIn.value - END + 0.4) / 0.4));
     for (const n of ['studio', 'lounge']) st[n]?.update(t, dt, st.side === n ? e : 0, U.uIn.value >= END && st.k === 0);
+    st.visitor?.update(t, dt, e > 0.97 ? st.side : null, st[st.side], cam, st.side === 'lounge' ? st.lounge?.night || 0 : 0, e > 0.35 ? st.side : null);
     const g = st.lounge?.glow || 0; if (g !== glow) { glow = g; st.renderer.setClearColor(st.lounge.dusk, g); }
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
     const want = st.name && !st.mobile ? st.name.over() : 0; lift = Math.abs(want - lift) < 0.002 ? want : lift + (want - lift) * Math.min(1, dt * 4.5);

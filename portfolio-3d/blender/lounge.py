@@ -1,4 +1,4 @@
-"""Wohnzimmer rechts neben dem Zimmer.  python lounge.py <Zielordner> [preview|day|night]
+"""Wohnzimmer rechts neben dem Zimmer.  python lounge.py <Zielordner> [preview|day|night] [klein]
 preview zeichnet ein Bild. day gibt lounge.glb und die Texturen bei Tag aus, night dieselben am Abend mit Lampe und Fernseher.
 Danach pack.py. Lage im Raum, Kamera und Bewegung stehen in src/three/lounge.js."""
 import sys, os, math
@@ -49,7 +49,7 @@ place(C, (-2.02, .22, 0), 78)
 
 # ---- Couchtisch mit Popcorn, Heften und Controller
 group('table'); TX, TY = .12, -.42; TZ = .375; P += [cyl('top', .46, .04, (TX, TY, TZ), mat(BLK, .45), bev=.012, v=64)]
-for a in (100, 220, 340): a = math.radians(a); P.append(tube('tl', [(TX + math.cos(a) * .3, TY + math.sin(a) * .3, TZ - .01), (TX + math.cos(a) * .37, TY + math.sin(a) * .37, .02)], .018, mat(WOOD, .6)))
+for a in (100, 220, 340): a = math.radians(a); P.append(tube('tl', [(TX + math.cos(a) * .3, TY + math.sin(a) * .3, TZ - .01), (TX + math.cos(a) * .37, TY + math.sin(a) * .37, .02)], .015, mat(BLK, .5)))
 Z = TZ + .02
 P += [box('mag', (.24, .31, .014), (TX - .2, TY - .08, Z + .008), mat(WHT, .7), .003, (0, 0, .5)), box('mag2', (.22, .29, .014), (TX - .19, TY - .07, Z + .022), mat(RED, .7), .003, (0, 0, .22)), box('mt', (.12, .03, .002), (TX - .2, TY + .015, Z + .03), mat(WHT, .7), 0, (0, 0, .22))]
 def lathe(name, prof, loc, m, v=40):
@@ -67,62 +67,62 @@ def pad(x, y, z, rot, c, k=1):
     P.extend(o)
 pad(TX + .12, TY - .24, Z + .024, .4, WHT, 1.25)
 
-# ---- Fernsehbank, Fernseher, Konsole
-group('board'); BX, BY = .62, 1.98; BW = 1.72
-P += [box('bt', (BW, .42, .035), (BX, BY, .44), mat(WOOD, .6), .01), box('bb', (BW, .42, .03), (BX, BY, .13), mat(WOOD, .6), .008), box('bback', (BW - .02, .02, .3), (BX, BY + .2, .285), mat('#8f6440', .7), 0)] + [box('bs', (.032, .42, .3), (BX + x, BY, .285), mat(WOOD, .6), .006) for x in (-BW / 2 + .016, -.28, .28, BW / 2 - .016)] + [box('door', (.545, .018, .275), (BX + .573 - .012, BY - .204, .285), mat(BLK, .5), .006), cyl('kn', .014, .02, (BX + .34, BY - .222, .285), mat(RED, .4), (math.pi / 2, 0, 0), bev=.003)]
-for x in (-.72, .72):
-    for y in (-.15, .15): P.append(cyl('bl', .016, .12, (BX + x, BY + y, .06), mat(BLK, .5), bev=.002))
-for i, (c, w, h) in enumerate([(RED, .018, .19), (BLK, .018, .19), (BONE, .018, .19), (DRD, .02, .19), (GRY, .018, .19), (WHT, .018, .19), (BLK, .022, .19), (RED, .018, .19)]): P.append(box('case', (w, .14, h), (BX - .8 + i * .0245, BY - .08, .147 + h / 2), mat(c, .6), .002, (0, 0 if i < 7 else -.18, 0)))
-for i, c in enumerate([BONE, RED, BLK]): P.append(box('book', (.2, .26, .03), (BX - .42, BY - .05, .162 + i * .031), mat(c, .8), .004, (0, 0, .08 * (i - 1))))
-group('tv'); TVZ, TW, TH = .93, 1.36, .78
-P += [box('tvb', (TW, .035, TH), (BX, BY + .03, TVZ), mat(BLK, .4), .012), box('tvh', (.6, .05, .4), (BX, BY + .065, TVZ - .1), mat(DRK, .6), .02), box('tvn', (.12, .04, .12), (BX, BY + .05, .5), mat(BLK, .4), .008), box('tvf', (.46, .22, .014), (BX, BY + .01, .465), mat(BLK, .4), .006), box('led', (.03, .004, .006), (BX, BY + .011, TVZ - TH / 2 + .012), mat(RED, .5, 2), 0)]
-tvs = quad('tv_screen', TW - .035, TH - .04, (BX, BY + .0115, TVZ + .006), mat(WHT)); tvs['g'] = group.now
-group('console'); KX, KY = BX, BY - .06
-P += [box('kc', (.3, .24, .07), (KX, KY, .192), mat(BLK, .35), .014), box('kt', (.315, .255, .016), (KX, KY, .234), mat(WHT, .5), .007), box('kb', (.315, .255, .016), (KX, KY, .15), mat(WHT, .5), .007), box('kl', (.1, .004, .006), (KX + .06, KY - .121, .205), mat(RED, .4, 1.5), 0), box('ks', (.13, .004, .005), (KX - .06, KY - .121, .185), mat(GRY, .4), 0)]
+# ---- Sideboard aus Hohlblocksteinen und Betonplatten, Fernseher an der Wand, Konsole
+def concrete(name, a, b, scale=5):
+    """Roher Beton: wolkig, mit Poren und leichter Struktur."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links.new; bs = N['Principled BSDF']; bs.inputs['Roughness'].default_value = .95; bs.inputs['Specular IOR Level'].default_value = .1
+    co = N.new('ShaderNodeTexCoord').outputs['Object']; n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = scale; n1.inputs['Detail'].default_value = 8; n1.inputs['Roughness'].default_value = .68; L(co, n1.inputs['Vector'])
+    r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .34; r.color_ramp.elements[1].position = .66; r.color_ramp.elements[0].color = lin(a); r.color_ramp.elements[1].color = lin(b); L(n1.outputs['Fac'], r.inputs['Fac'])
+    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 62; n2.inputs['Detail'].default_value = 2; L(co, n2.inputs['Vector']); r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = .3; r2.color_ramp.elements[1].position = .4; r2.color_ramp.elements[0].color = (.34, .33, .32, 1); L(n2.outputs['Fac'], r2.inputs['Fac'])
+    mx = N.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; L(r.outputs[0], mx.inputs[1]); L(r2.outputs[0], mx.inputs[2]); L(mx.outputs[0], bs.inputs['Base Color'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .008; L(n2.outputs['Fac'], bp.inputs['Height']); L(bp.outputs[0], bs.inputs['Normal']); return m
+CON, CON2 = concrete('beton', '#77746f', '#aaa69f'), concrete('platte', '#8d8a84', '#b9b5ae', 3)
+def carve(o, tools):
+    for c in tools: m = o.modifiers.new('x', 'BOOLEAN'); m.object = c; m.solver = 'EXACT'
+    bpy.context.view_layer.objects.active = o
+    for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
+    for c in tools: bpy.data.objects.remove(c)
+    return o
+def block(x, y, z, rot=0, w=.42, h=.21, d=.36):
+    """Hohlblockstein, die beiden Kammern zeigen nach vorn."""
+    o = box('hb', (w, d, h), (0, 0, 0), CON, .007); carve(o, [box('c', (w / 2 - .055, d * 2, h - .075), (k * (w / 4 - .008), 0, 0), CON, .022) for k in (-1, 1)]); o.location = (x, y, z); o.rotation_euler = (0, 0, rot); return o
+group('board'); BX, BY = .62, 1.98; BW = 1.94; ZB = .53
+P += [block(BX + x, BY + dy, .105, r) for x, dy, r in ((-.72, 0, .03), (.0, .01, -.02), (.72, -.005, .025))] + [box('pl', (BW, .42, .05), (BX, BY, .235), CON2, .008)]
+P += [block(BX + x, BY + dy, .365, r) for x, dy, r in ((-.7, .005, -.03), (.03, 0, .02), (.73, .01, -.02))] + [box('pl', (BW, .43, .055), (BX + .015, BY, .4975), CON2, .008, (0, 0, .008))]
+for i, (c, w, h) in enumerate([(RED, .018, .17), (BLK, .018, .17), (BONE, .018, .17), (DRD, .02, .17), (GRY, .018, .17), (WHT, .018, .17), (BLK, .022, .17), (RED, .018, .17)]): P.append(box('case', (w, .14, h), (BX - .435 + i * .0245, BY - .08, .26 + h / 2), mat(c, .6), .002, (0, 0 if i < 7 else -.2, 0)))
+for i, c in enumerate([BONE, RED, BLK]): P.append(box('book', (.2, .26, .03), (BX + .385, BY - .05, .276 + i * .031), mat(c, .8), .004, (0, 0, .08 * (i - 1))))
+group('tv'); TVY, TVZ, TW, TH = 2.15, 1.45, 1.8, 1.04
+P += [box('tvb', (TW, .035, TH), (BX, TVY, TVZ), mat(BLK, .4), .012), box('tvh', (.8, .05, .5), (BX, TVY + .035, TVZ - .1), mat(DRK, .6), .02), box('tvm', (.3, .1, .3), (BX, TVY + .09, TVZ), mat(BLK, .5), .01), box('led', (.03, .004, .006), (BX, TVY - .019, TVZ - TH / 2 + .012), mat(RED, .5, 2), 0)]
+tvs = quad('tv_screen', TW - .035, TH - .04, (BX, TVY - .0185, TVZ + .006), mat(WHT)); tvs['g'] = group.now
+group('console'); KX, KY, KZ = BX + .42, BY - .04, ZB - .152 + .0
+P += [box('kc', (.3, .24, .07), (KX, KY, KZ + .192), mat(BLK, .35), .014), box('kt', (.315, .255, .016), (KX, KY, KZ + .234), mat(WHT, .5), .007), box('kb', (.315, .255, .016), (KX, KY, KZ + .158), mat(WHT, .5), .007), box('kl', (.1, .004, .006), (KX + .06, KY - .121, KZ + .205), mat(RED, .4, 1.5), 0), box('ks', (.13, .004, .005), (KX - .06, KY - .121, KZ + .185), mat(GRY, .4), 0)]
+pad(BX - .62, BY - .06, ZB + .02, -.5, BLK, 1.15)
 
-# ---- Zwei Türme wie die Teufel Power HiFi: unten Bass (44 x 76 x 39), darüber Mittelton (31), oben Hochtonhorn mit Bedienfeld (20)
+# ---- Eigene Standboxen: Gehäuse aus Beton, schwarze Front, je zwei rote Tieftöner, darüber Mittel- und Hochtöner
 CONE = []
-def tower(name, x, y, deg, mir):
-    group(name); O = []; ST = .38; bl, gr = mat('#232225', .75), mat('#131214', .8); w, d = .44, .392; z = .035; fy = -d / 2
-    def feet(z0): return [cyl('fe', .026, .02, (a * .16, b * .13, z0 - .008), mat(SILV, .3), bev=.003, v=20) for a in (-1, 1) for b in (-1, 1)]
-    def ring(px, pz, r, tilt=0): return [lathe_y('ri', [(r + .013, 0), (r + .013, .012), (r + .004, .018), (r - .004, .012), (r - .004, 0)], (px, fy - .002, pz), mat(SILV, .35), tilt)]
-    def lathe_y(n, prof, loc, m, tilt=0, v=56): o = lathe(n, prof, loc, m, v); o.rotation_euler = (math.pi / 2, 0, tilt); return o
-    def driver(px, pz, r):
-        q = [*ring(px, pz, r), lathe_y('sur', [(r, .0), (r - .012, .013), (r - .03, .002)], (px, fy, pz), mat('#0f0e10', .9))]
-        c = lathe_y('cone', [(r - .03, .002), (r * .38, -.045), (r * .36, -.03), (r * .2, -.012), (0, -.004)], (px, fy, pz), mat('#3a3739', .9)); c['g'] = group.now; CONE.append(c)
-        q += [cyl('scr', .006, .006, (px + math.cos(a) * (r + .006), fy - .017, pz + math.sin(a) * (r + .006)), mat(BLK, .5), (math.pi / 2, 0, 0), bev=0, v=10) for a in [math.pi / 4 + i * math.pi / 4 for i in range(8)]]; return q
-    def handle(z0): return [e for k in (-1, 1) for e in (box('ho', (.006, .17, .07), (k * (w / 2 + .0005), .02, z0), mat('#0c0b0d', .9), .002), box('hg', (.016, .15, .02), (k * (w / 2 + .002), .02, z0 + .02), mat(DRK, .6), .007))]
-    # Bass: zwei 30er schräg versetzt, dazwischen läuft der gefaltete Reflexkanal
-    hb = .75; cz = z + hb / 2; O += feet(z) + [box('sw', (w, d, hb), (0, 0, cz), bl, .018)] + handle(cz + .2)
-    r = .136; a = mir * .062; O += driver(-a, cz + .2, r) + driver(a, cz - .2, r)
-    O += [box('port', (.4, .006, .034), (0, fy, cz), mat('#080708', .9), .002, (0, math.atan2(.09 * mir, .4), 0))]
-    for px, pz in ((mir * .165, cz + .31), (-mir * .165, cz - .31)): O.append(box('po', (.055, .006, .085), (px, fy, pz), mat('#080708', .9), .01))
-    # Mittelton
-    z += hb + .02; hm = .31; cz = z + hm / 2; O += feet(z) + [box('md', (w, d, hm), (0, 0, cz), bl, .018)]
-    def horn(hw, hh, hw2, hh2, dp, m, zc):
-        me = bpy.data.meshes.new('horn'); N = 36; se = lambda q, a, b, e: (math.copysign(abs(math.cos(q)) ** e, math.cos(q)) * a, math.copysign(abs(math.sin(q)) ** e, math.sin(q)) * b); vs = []
-        for k in range(6):
-            u = k / 5; e = .28 + u * .5; cu = u ** .6
-            for i in range(N): q = 2 * math.pi * i / N; X, Z_ = se(q, hw + (hw2 - hw) * cu, hh + (hh2 - hh) * cu, e); vs.append((X, fy - .004 + u * dp, zc + Z_))
-        me.from_pydata(vs, [], [[k * N + i, k * N + (i + 1) % N, (k + 1) * N + (i + 1) % N, (k + 1) * N + i] for k in range(5) for i in range(N)] + [[5 * N + i for i in range(N)]]); o = bpy.data.objects.new('horn', me); bpy.context.collection.objects.link(o); return _fin(o, 'horn', m)
-    def cut(target, hw, hh, zc, dp):
-        c = box('cut', (hw * 2 - .004, dp * 2, hh * 2 - .004), (0, fy, zc), bl, .03); b = target.modifiers.new('x', 'BOOLEAN'); b.object = c; b.solver = 'EXACT'; bpy.context.view_layer.objects.active = target
-        for md in list(target.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
-        bpy.data.objects.remove(c)
-    cut(O[-1], .175, .125, cz, .1); O += [horn(.19, .138, .105, .1, .07, mat('#2b292d', .6), cz)]
-    c = lathe_y('cone', [(.098, .0), (.085, .01), (.07, 0), (.034, -.032), (.02, -.012), (0, -.008)], (0, fy + .062, cz), mat('#3a3739', .9)); c['g'] = group.now; CONE.append(c); O.append(lathe_y('mr', [(.108, 0), (.108, .008), (.098, .01), (.097, 0)], (0, fy + .062, cz), mat(SILV, .35)))
-    # Hochton: breites Horn mit Lamellen, rechts Bedienfeld mit großem Drehknopf
-    z += hm + .02; ht = .2; cz = z + ht / 2; O += feet(z); top = box('tw', (w, d, ht), (0, 0, cz), bl, .018); O.append(top); hx = -.048
-    k = box('cut', (.29, .18, .135), (hx, fy, cz), bl, .02); b = top.modifiers.new('x', 'BOOLEAN'); b.object = k; b.solver = 'EXACT'; bpy.context.view_layer.objects.active = top
-    for md in list(top.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
-    bpy.data.objects.remove(k); h_ = horn(.152, .075, .02, .022, .08, mat('#2b292d', .6), cz); h_.location.x = hx; O += [h_, box('thr', (.06, .004, .05), (hx, fy + .077, cz), mat('#080708', .9), 0)]
-    O += [box('lam', (.008, .06, .134), (hx + i * .046, fy + .026, cz), mat(BLK, .6), .003, (0, 0, -i * .2)) for i in range(-2, 3)]
-    px = .152; O += [box('pan', (.092, .006, .17), (px, fy - .001, cz), mat('#49464a', .4), .004), box('dis', (.066, .004, .026), (px, fy - .005, cz + .058), mat('#0a0a0c', .3), .002), box('dt', (.036, .002, .006), (px - .008, fy - .0075, cz + .058), mat(RED, .5, 2.5), 0), cyl('vol', .0265, .026, (px, fy - .014, cz + .008), mat(SILV, .3), (math.pi / 2, 0, 0), bev=.004), box('vm', (.004, .003, .012), (px, fy - .028, cz + .024), mat(RED, .4), 0)]
-    O += [cyl('eq', .0085, .014, (px + dx, fy - .009, cz - .038), mat(SILV, .35), (math.pi / 2, 0, 0), bev=.002, v=18) for dx in (-.028, 0, .028)] + [cyl('pb', .006, .008, (px + dx, fy - .007, cz - .064), mat(RED if dx < 0 else LGT, .4), (math.pi / 2, 0, 0), bev=0, v=14) for dx in (-.028, 0, .028)]
-    n0 = len(CONE) - 3; place(O, (x, y, 0), deg); bpy.context.view_layer.update()
-    M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(deg), 4, 'Z')
-    for c in CONE[n0:]: c.matrix_world = M @ c.matrix_world
-tower('spkL', -.66, 1.86, -7, 1); tower('spkR', 1.9, 1.86, 7, -1)
+def lathe_y(n, prof, loc, m, v=56): o = lathe(n, prof, loc, m, v); o.rotation_euler = (math.pi / 2, 0, 0); return o
+def tower(name, x, y, deg):
+    group(name); O = []; w, d, h, z0 = .44, .38, 1.2, .07; fy = -d / 2 - .012; cz = z0 + h / 2; front = mat('#19181b', .7)
+    O += [box('gh', (w, d, h), (0, 0, cz), CON2, .014), box('fr', (w - .035, .03, h - .035), (0, -d / 2 + .003, cz), front, .012)] + [cyl('fu', .024, z0, (a * .16, b * .13, z0 / 2), mat(BLK, .4), bev=.003, v=20) for a in (-1, 1) for b in (-1, 1)]
+    def driver(pz, r, col, cap):
+        q = [lathe_y('ri', [(r + .02, 0), (r + .02, .006), (r + .012, .012), (r, .012), (r - .002, 0)], (0, fy, pz), mat('#38363a', .45)), lathe_y('su', [(r, .004), (r - r * .07, .016), (r - r * .17, .004)], (0, fy, pz), mat('#0f0e10', .85))]
+        c = [lathe_y('cone', [(r * .84, .005), (r * .36, -.034), (r * .34, -.034)], (0, fy, pz), mat(col, .8)), lathe_y('cone', [(r * .37, -.035), (r * .3, -.012), (r * .16, 0), (0, .004)], (0, fy, pz), mat(cap, .6))]
+        q += [cyl('scr', .006, .005, (math.cos(a) * (r + .011), fy - .013, pz + math.sin(a) * (r + .011)), mat(SILV, .4), (math.pi / 2, 0, 0), bev=0, v=10) for a in [math.pi / 6 + i * math.pi / 3 for i in range(6)]]
+        for e in c:
+            e['g'] = group.now
+            if sum(f.normal.z * f.area for f in e.data.polygons) < 0: e.data.flip_normals()   # nach vorn, sonst bleibt die Schale beim Backen schwarz
+        CONE.extend(c); C_.extend(c); return q
+    for e in O[:2]: carve(e, [cyl('c', r, .16, (0, -d / 2, pz), mat(BLK), (math.pi / 2, 0, 0), bev=0, v=48) for pz, r in ((z0 + .21, .128), (z0 + .57, .128), (z0 + .875, .066))])
+    C_ = []; O += driver(z0 + .21, .152, RED, '#1d1c1e') + driver(z0 + .57, .152, RED, '#1d1c1e') + driver(z0 + .875, .078, BONE, RED)
+    O += [lathe_y('ht', [(.062, 0), (.06, .008), (.04, .004), (.026, -.006), (.022, -.004), (.012, .006), (0, .009)], (0, fy, z0 + 1.055), mat(SILV, .35)), box('bdg', (.07, .004, .012), (.13, fy - .004, z0 + 1.15), mat(RED, .4), .001)]
+    place(O, (x, y, 0), deg); bpy.context.view_layer.update(); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(deg), 4, 'Z')
+    for c in C_: c.matrix_world = M @ c.matrix_world
+tower('spkL', -.68, 1.84, -8); tower('spkR', 1.94, 1.84, 8)
+
+# ---- Dartscheibe, das Bild der Scheibe zeichnet die Seite
+group('dart'); DX, DZ, DR = 2.36, 1.72, .27
+P += [cyl('dk', DR + .055, .05, (DX, WALL - .026, DZ), mat(BLK, .9), (math.pi / 2, 0, 0), bev=.012, v=72), cyl('ds', DR, .03, (DX, WALL - .06, DZ), mat(BONE, .9), (math.pi / 2, 0, 0), bev=.003, v=72)]
+dartq = quad('dartface', DR * 2, DR * 2, (DX, WALL - .0765, DZ), mat(WHT)); dartq['g'] = group.now
 
 # ---- Bogenlampe hinter der Couch
 group('lamp'); LX, LY = -2.78, 1.72; A = [(LX, LY, .05), (LX, LY, 1.35), (LX + .22, LY - .22, 1.98), (LX + .72, LY - .74, 2.12), (LX + 1.03, LY - 1.06, 1.86)]
@@ -137,7 +137,7 @@ for i, (x, z, w, h) in enumerate(PIC):
     q = quad(f'pic{i}', w - .13, h - .13, (x, WALL - .0395, z), mat(WHT, .9)); q['g'] = group.now; PQ.append(q)
 
 # ---- Zimmerpflanze rechts: Bogenhanf im Topf
-group('plant'); PX, PY = 2.62, 1.55; P += [lathe('pot', [(0, 0), (.13, 0), (.165, .26), (.15, .265), (.14, .22), (0, .22)], (PX, PY, 0), mat(WHT, .6), 48), cyl('soil', .142, .01, (PX, PY, .222), mat('#4a3429', 1), bev=0)]
+group('plant'); PX, PY = 2.78, 1.62; P += [lathe('pot', [(0, 0), (.13, 0), (.165, .26), (.15, .265), (.14, .22), (0, .22)], (PX, PY, 0), mat(WHT, .6), 48), cyl('soil', .142, .01, (PX, PY, .222), mat('#4a3429', 1), bev=0)]
 for i in range(13):
     a = i * 2.4; r = .02 + .075 * math.sqrt(i / 13); h = (.86 - .5 * r / .1) * (1 + .1 * math.sin(i * 5)); lean = .1 + r * 2.2; n = 9; vs = []
     for j in range(n):
@@ -145,12 +145,15 @@ for i in range(13):
         for k, q in ((-1, 0), (0, .009), (1, 0)): vs.append((cx + math.cos(tw) * ww * k + math.cos(a) * -q, cy + math.sin(tw) * ww * k + math.sin(a) * -q, zz))
     me = bpy.data.meshes.new('blade'); me.from_pydata(vs, [], [[j * 3 + k, j * 3 + k + 1, j * 3 + k + 4, j * 3 + k + 3] for j in range(n - 1) for k in range(2)]); o = bpy.data.objects.new('blade', me); bpy.context.collection.objects.link(o); o.modifiers.new('s', 'SOLIDIFY').thickness = .007; P.append(_fin(o, 'blade', mat(['#3d7a48', '#5b9a55', '#4d8447'][i % 3], .7)))
 
-# ---- Teppich: schwarz mit hellen Wellenlinien und rotem Rand
-group('rug'); w, h = 1500, 1040; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx / w * 3, yy / h * 2.08
-f = v * 6.2 + .75 * np.sin(u * 2.3 + .5) + .4 * np.sin(u * 4.6 - v * 2.2) + .5 * np.sin(v * 2.6 + u); q = np.abs((f % 1) - .5) * 2; k = np.clip((.36 + .12 * np.sin(u * 1.9 + v * 3) - q) * 14 + .5, 0, 1)[..., None]
-rgb = lambda c: np.array([int(c[i:i + 2], 16) for i in (5, 3, 1)], np.float32); im = rgb(BONE) * k + rgb(BLK) * (1 - k); d = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]); im[d < 62] = rgb(BLK); im[d < 46] = rgb(RED); cv2.imwrite(T + 'rug_tex.png', im.astype(np.uint8))
+# ---- Teppich: große ruhige Flächen, rote Sonne, dunkler Bogen
+group('rug'); w, h = 1500, 1040; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx / w * 3, yy / h * 2.08; im = np.zeros((h, w, 3), np.float32)
+rgb = lambda c: np.array([int(c[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
+def paint(sd, c): k = np.clip(sd * 260 + .5, 0, 1)[..., None]; im[:] = im * (1 - k) + rgb(c) * k   # sd: Abstand zum Rand in Metern, innen positiv
+paint(np.ones_like(u), '#ddd0bf'); paint(v - (1.28 + .2 * np.sin(u * 1.35 + .4)), '#c9b8a4'); paint(v - (1.7 + .13 * np.sin(u * 1.7 + 2.4)), '#8b8580')
+q = np.hypot(u - 2.2, v - .8); paint(.5 - q, RED); q = np.hypot(u - .92, v - 1.12); paint(np.minimum(.74 - q, q - .52), '#262427'); paint(np.minimum(.36 - q, q - .22), '#262427')
+fib = np.random.RandomState(2).normal(0, 1, (h, w)).astype(np.float32); im *= (1 + .045 * cv2.GaussianBlur(fib, (0, 0), 1.1) * 3 + .02 * np.sin(yy * .75))[..., None]; cv2.imwrite(T + 'rug_tex.png', np.clip(im, 0, 255).astype(np.uint8))
 def rrect(w, d, r, n=12): return [(cx + r * math.cos(math.radians(a + 90 * i / n)), cy + r * math.sin(math.radians(a + 90 * i / n))) for cx, cy, a in [(w / 2 - r, d / 2 - r, 0), (-w / 2 + r, d / 2 - r, 90), (-w / 2 + r, -d / 2 + r, 180), (w / 2 - r, -d / 2 + r, 270)] for i in range(n + 1)]
-rug = slab('lrug', rrect(3.0, 2.08, .16), .022, (.2, -.34, 0), mat(BONE, .95), .008, (0, 0, math.radians(3)))
+rug = slab('lrug', rrect(3.0, 2.08, .05), .022, (.2, -.34, 0), mat(BONE, .95), .008, (0, 0, math.radians(3)))
 m = bpy.data.materials.new('rugm'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0
 tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(T + 'rug_tex.png'); tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'], tx.inputs['Vector']); nt.links.new(tx.outputs[0], b.inputs['Base Color'])
 rug.data.materials.clear(); rug.data.materials.append(m)
@@ -170,15 +173,15 @@ def area(name, loc, to, energy, size, col, sy=None):
 if NIGHT:
     light(.1, 7, (-3.6, -3.6, 4.6), (.1, .6, .6), 3.0, '#a9b4ff')
     bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value = lin('#c9c4e6')
-    area('lamp', (hx, hy, hz - .17), (hx, hy, 0), 34, .26, '#ffb469'); area('tv', (BX, BY - .03, TVZ), (BX, -2, TVZ - .3), 11, 1.3, '#ff8f7a', .7); area('led', (BX, BY + .12, TVZ), (BX, WALL + 1, TVZ), 9, 1.2, '#ff2f26', .6)
+    area('lamp', (hx, hy, hz - .17), (hx, hy, 0), 34, .26, '#ffb469'); area('tv', (BX, TVY - .06, TVZ), (BX, -2, TVZ - .5), 14, 1.7, '#ff9a86', .95); area('led', (BX, TVY + .03, TVZ), (BX, WALL + 1, TVZ), 11, 1.7, '#ff2f26', .94)
 else: light(.82, 165, (-3.6, -3.6, 4.6), (.1, .6, .6), 3.0)
 FL = '#e9e4df'; group.now = -1; floor = quad('lfloor', 10, 7, (0, WALL - 3.5, 0), mat(FL if NIGHT else '#ffffff', 1), (-math.pi / 2, 0, 0)); wall = quad('lwall', 10, 4.4, (0, WALL, 2.2), mat(FL if NIGHT else '#ffffff', 1))
 if PREVIEW:
     col = bpy.data.materials.new('scr'); tvs.data.materials.clear(); tvs.data.materials.append(mat(DRD, .5, .6))
-    close = 'close' in sys.argv; camera((-1.2, -2.6, 1.3) if close else (1.8, -7.5, 2.9), (-.55, 1.8, .7) if close else (.05, .6, .92), 40 if close else 46); s.render.resolution_x, s.render.resolution_y = 1100, 620; s.cycles.samples = 14; s.cycles.use_denoising = True
+    close = 'close' in sys.argv; camera((-1.2, -2.6, 1.3) if close else (1.8, -7.5, 2.9), (.3, 1.9, .7) if close else (.05, .6, .92), 40 if close else 46); s.render.resolution_x, s.render.resolution_y = 1100, 620; s.cycles.samples = 14; s.cycles.use_denoising = True
     s.render.filepath = T + 'preview.png'; bpy.ops.render.render(write_still=True); sys.exit()
 
-L_ = [*P, rug, bulb, tvs, *PQ, *CONE]; apply_mods(L_); flat_uv(rug); tag(L_)
+L_ = [*P, rug, bulb, tvs, dartq, *PQ, *CONE]; apply_mods(L_); flat_uv(rug); tag(L_)
 def out(objs, path):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.hide_render = False; o.data.materials.clear(); o.select_set(True)
@@ -186,8 +189,11 @@ def out(objs, path):
 hide = lambda objs, v=True: [setattr(o, 'hide_render', v) for o in objs]
 N_ = '_n' if NIGHT else ''; bpy.ops.object.select_all(action='DESELECT')
 a = join(P, 'lounge'); cones = join(CONE, 'cones')
-bake(rug, 1024, T + f'lrug{N_}.png', 40, False); bake(cones, 256, T + f'cones{N_}.png', 40)
-bake(a, 2048, T + f'lounge{N_}.png', 44 if NIGHT else 30, margin=.002)
-bake(floor, 640, T + f'floor1{N_}.png', 160 if NIGHT else 110, False); bake(wall, 640, T + f'wall1{N_}.png', 160 if NIGHT else 110, False)
-if not NIGHT: hide([a, rug, cones, bulb, tvs, *PQ]); bake(floor, 640, T + 'floor0.png', 110, False); bake(wall, 640, T + 'wall0.png', 110, False)
-out([a, rug, cones, bulb, tvs, *PQ, floor, wall], T + 'lounge.glb' if not NIGHT else T + 'lounge_n.glb'); print('Gruppen (lounge.js):', GROUPS)
+bake(rug, 1024, T + f'lrug{N_}.png', 40, False)
+bake(cones, 256, T + f'cones{N_}.png', 40)
+SMALL = 'klein' in sys.argv   # nur Teppich und Membranen neu, für andere Farben
+if SMALL: unwrap(a, .002)
+else: bake(a, 2048, T + f'lounge{N_}.png', 44 if NIGHT else 30, margin=.002)
+if not SMALL: bake(floor, 640, T + f'floor1{N_}.png', 160 if NIGHT else 110, False); bake(wall, 640, T + f'wall1{N_}.png', 160 if NIGHT else 110, False)
+if not NIGHT and not SMALL: hide([a, rug, cones, bulb, tvs, dartq, *PQ]); bake(floor, 640, T + 'floor0.png', 110, False); bake(wall, 640, T + 'wall0.png', 110, False)
+out([a, rug, cones, bulb, tvs, dartq, *PQ, floor, wall], T + 'lounge.glb' if not NIGHT else T + 'lounge_n.glb'); print('Gruppen (lounge.js):', GROUPS)

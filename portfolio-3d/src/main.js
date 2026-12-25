@@ -153,11 +153,12 @@ const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || projec
 const coarse = matchMedia('(pointer:coarse)').matches, NEAR = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * 16, Math.sin(i * Math.PI / 4) * 16]);
 $('#hero-stage').onclick = (e) => {
   // Schaut die Figur in die Kamera, wirft jeder Klick. Nur die Pfeile in die Nachbarräume behalten ihre Aufgabe.
-  let h = at('hero', e); if (h !== 'arrow' && h !== 'go' && stages.hero.k === 0 && stages.actor?.facing()) return toss();
+  let h = at('hero', e); if (h !== 'arrow' && h !== 'go' && h !== 'figure' && stages.hero.k === 0 && stages.actor?.facing()) return toss();
   if (coarse && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'go')) h = 'go';
   else if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
-  if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
+  if (!h) return; if (h === 'figure') return toss(false, true); // Klick auf die Figur: No-Look-Wurf
   if (h === 'arrow') return walk('studio'); if (h === 'go') { sound.play('arcade'); return walk('lounge'); } if (h === 'home') return walk(null);
+  if (h === 'visitor') { stages.hero.visitor.greet(); return sound.play('hey'); }
   if (h.startsWith('l:')) return lounge(h.slice(2), e);
   if (h === 'hoop' || h === 'bin') return toss();
   if (h === 's:mirror') { stages.hero.studio.hit('mirror'); sound.play('blip'); setTimeout(() => dlg.open || openOutfits(), calm ? 0 : 260); return; }
@@ -179,6 +180,7 @@ function toss(held, own) {
 function lounge(n, e) {
   const L = stages.hero.lounge;
   if (n === 'ball') { L.kick(); return sound.play('kick'); }
+  if (n === 'dart') { L.click(); return sound.play('whoosh', 0.3); }
   if (n === 'lamp') { sound.play('switch'); const on = L.light(); return root.classList.toggle('evening', on); }
   if (n === 'spkL' || n === 'spkR') { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); return L.bass(); }
   if (n === 'tv') { L.zap(); return sound.play('zap'); } if (n === 'console') { L.game(); return sound.play('arcade'); }
@@ -303,7 +305,9 @@ direct(); movePill();
 project.start(lang, { open: () => { lenis?.stop(); root.classList.add('reading'); }, close: () => { root.classList.remove('reading'); lenis?.start(); } });
 setTimeout(async () => {
   try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); doors(); } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
-  try { const L = await stages.hero?.openLounge(calm); if (L) { L.onPop = () => sound.play('pop', 0.6); L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }
+  try { const L = await stages.hero?.openLounge(calm); if (L) { L.onPop = () => sound.play('pop', 0.6); L.onDart = () => sound.play('dart'); L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }
+  // Ohne Animationen bleiben die Nachbarräume leer
+  if (!calm) try { const v = await stages.hero?.openVisitor(); if (v) v.onCue = (k, x) => sound.play(k, x); } catch (e) { console.warn('Figur im Nachbarraum nicht verfügbar', e); }
   await load('contact', () => createContact($('#contact-stage'), calm)); arrive();
 }, 900);
 if (import.meta.env.DEV) Object.assign(window, { __stages: stages, __sound: sound });

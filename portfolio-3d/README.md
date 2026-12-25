@@ -17,7 +17,9 @@ Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das 
 
 Outfits: Oberteile, Mützen, Hosen und Schuhe stehen in `src/outfits.js`, dort auch das Startoutfit (`START`). Neue Shirts aus `SHIRTS` (`src/content.js`) erscheinen von selbst im Umkleide-Menü hinter dem Spiegel (`src/three/dressing.js`). Die Formen und Farben dazu baut `src/three/figure.js`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 
-Das Wohnzimmer rechts: `src/three/lounge.js` (Pixel-Pfeil über dem Automaten, Fernseher, Basstest, Lampe für Abendstimmung, Fußball), Modell aus `blender/lounge.py`. Tag und Abend sind getrennt gebacken: `python lounge.py <ordner> day`, dann `python lounge.py <ordner> night`, danach `pack.py <ordner>` und `npx @gltf-transform/cli quantize` für `lounge.glb`. Die Farbe, die `pack.py` als DUSK ausgibt, gehört in `lounge.js`. Die Lautsprecher sind der Teufel Power HiFi nachempfunden.
+Das Wohnzimmer rechts: `src/three/lounge.js` (Pixel-Pfeil über dem Automaten, Fernseher, Basstest, Lampe für Abendstimmung, Fußball), Modell aus `blender/lounge.py`. Tag und Abend sind getrennt gebacken: `python lounge.py <ordner> day`, dann `python lounge.py <ordner> night`, danach `pack.py <ordner>` und `npx @gltf-transform/cli quantize` für `lounge.glb`. Die Farbe, die `pack.py` als DUSK ausgibt, gehört in `lounge.js`. Boxen und Sideboard sind eigene Entwürfe aus Beton.
+
+In beiden Nachbarräumen kommt die Figur kurz nach der Kamera dazu: `src/three/visitor.js`. Jede Beschäftigung ist dort eine Generatorfunktion, neue kommen einfach in `ACTS` dazu.
 
 Von allein steht die Figur für einen No-Look-Wurf auf (`solo` in `src/three/idle.js` und `shoot.js`).
 
