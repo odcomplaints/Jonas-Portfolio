@@ -6,12 +6,14 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 - Figur (Form, Farben, Posen): `src/three/figure.js`
 - Szenen: `src/three/hero.js`, `holo.js`, `contact.js`
 - Weg der Figur vom Stuhl aufs Podest: `src/three/actor.js` (Posen und Zeitpunkte stehen in `KEYS`, der Beginn und das Ende des Scans in `SCAN`)
-- Wann Name, Text und Skills erscheinen: Liste `cards` in `src/main.js`
+- Wann Name, Text, Skills und Lebenslauf erscheinen: Liste `cards` in `src/main.js`
 - Aufsteh-Aktionen (Automat, Liegestütze, in die Kamera schauen): `src/three/idle.js`, Klimmzüge und Gehen: `src/three/break.js`. Wie oft sie kommen, steht unter `Eigenleben` in `src/main.js`
 - Effekte: `src/sound.js`, alles wird live im Browser erzeugt, es gibt keine Audiodateien
 - Zimmer und Kartons entstehen in Python mit Blender: `blender/room.py`, `blender/boxes.py`. Beide brauchen einen Zielordner, zum Beispiel `python room.py /tmp/bake`. Danach `blender/pack.py <Ordner mit den gebackenen Bildern>`. Zum Ausprobieren `python room.py preview`, nur Formen neu ausgeben `python room.py geo <Ordner>`.
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
+
+Die Post-it-Wand über dem Schreibtisch: `src/three/notes.js` (Liste `NOTES`: Motiv, Farbe, Platz, Drehung; Kritzeleien in `D`), kein Bake nötig. Der Lebenslauf im Hologramm: Liste `CV` in `src/content.js`.
 
 Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden startet einen Wurf mit Stepback (`src/three/shoot.js`), genauso die Taste W. Würfe lassen sich beliebig schnell hintereinander auslösen. Dribblings und andere Balltricks stehen in `src/three/tricks.js`. Schaut die Figur im Stehen in die Kamera, wirft sie bei jedem Klick. Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`. Den Stepback gibt es nur zu Beginn eines frischen Wurfs, nie zweimal von derselben Stelle (`fresh` in `actor.js`).
 

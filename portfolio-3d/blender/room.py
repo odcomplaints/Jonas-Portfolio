@@ -150,7 +150,7 @@ for x in (bx - .33, bx + .33): A.append(tube('grip', [(x - .07, WALL - .331, bz)
 tx = bx + .6
 A.append(box('towel', (.17, .012, .4), (tx, WALL - .368, bz - .19), mat('#c9c3bd', .95), .005)); A.append(box('towelb', (.17, .012, .3), (tx, WALL - .304, bz - .14), mat('#c9c3bd', .95), .005))
 A.append(tube('towelt', [(tx - .08, WALL - .336, bz + .008), (tx + .08, WALL - .336, bz + .008)], .03, mat('#c9c3bd', .95))); A.append(box('towels', (.171, .0135, .03), (tx, WALL - .368, bz - .33), mat(RED, .95), .004))
-group('poster'); A.append(box('frame', (.66, .035, .87), (.22, WALL - .02, 2.03), mat(BLK, .5), .014)); S.append(quad('poster', .6, .81, (.22, WALL - .0385, 2.03), mat(WHT), (0, 0, 0)))
+# Über dem Schreibtisch hängen Post-its, die entstehen im Browser: src/three/notes.js
 for i, (x, z, r) in enumerate([(.76, 2.28, 6), (.8, 1.93, -5), (1.04, 2.12, 3)]):
     group(f'photo{i}'); B.append(box('po', (.2, .008, .24), (x, WALL - .008, z), mat(WHT, .7), .002, (0, math.radians(r), 0), 2)); S.append(quad(f'pola{i}', .196, .235, (x, WALL - .0125, z), mat(WHT), (0, math.radians(r), 0)))
     B.append(ball('pin', .016, (x, WALL - .025, z + .1), mat(RED, .35)))

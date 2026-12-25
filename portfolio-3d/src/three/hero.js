@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createNotes } from './notes.js';
 import { createName } from './name.js';
 import { createStudio, CX } from './studio.js';
 import { createLounge, LX } from './lounge.js';
@@ -76,7 +77,7 @@ async function sign(U, grp, piv) {
 
 export async function createHero(el, progress) {
   const st = new Stage(el, { fov: 27 });
-  const names = ['room_a.webp', 'room_b.webp', 'chair.webp', 'floor.webp', 'wall.webp', 'poster.webp', 'pola0.webp', 'pola1.webp', 'pola2.webp'];
+  const names = ['room_a.webp', 'room_b.webp', 'chair.webp', 'floor.webp', 'wall.webp', 'pola0.webp', 'pola1.webp', 'pola2.webp'];
   let done = 0; const tick = (p) => p.then((x) => (progress(++done / (names.length + 1)), x));
   const [src, ...tex] = await Promise.all([tick(loadModel('room.glb')), ...names.map((n) => tick(loadTexture(n)))]);
   const T = Object.fromEntries(names.map((n, i) => [n.split('.')[0], tex[i]])), U = (st.U = propUniforms()), shade = [], solid = [];
@@ -91,6 +92,8 @@ export async function createHero(el, progress) {
   }
   st.scene.add(st.chair);
   const cab = GROUPS.indexOf('arcade'); await sign(U, cab, src.userData.piv[cab]).then((l) => { st.scene.add(...l); solid.push(...l); }, (e) => console.warn('Schild fehlt', e));
+  // Post-it-Wand über dem Schreibtisch
+  const notes = await createNotes(U, GROUPS.indexOf('notes')); st.scene.add(notes.shade, notes.paper); solid.push(notes.paper); const spot = new THREE.Vector3();
   // Dose auf dem Schreibtisch, eigenes kleines Modell
   const can = await Promise.all([loadModel('can.glb'), loadTexture('can.webp')]).catch((e) => console.warn('Dose fehlt', e));
   if (can) { const m = new THREE.Mesh(can[0].getObjectByName('can').geometry, propMaterial(can[1], U)); m.frustumCulled = false; st.scene.add(m); solid.push(m); }
@@ -141,11 +144,11 @@ export async function createHero(el, progress) {
   const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, glow = 0, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
   st.skip = () => { U.uIn.value = END; st.name?.skip(); };
-  st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
+  st.hit = (g) => { U.uHit.value = 0; if (g === GROUPS.indexOf('notes')) { U.uHot.value = -9; notes.hit(spot); } else U.uHot.value = g; };
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   const ar = new THREE.Raycaster(), pickArrow = (r, x, y) => { if (!r?.go.group.visible) return false; ar.setFromCamera({ x, y: -y }, cam); return !!ar.intersectObject(r.go.mesh)[0]; };
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { if (st.k > 0) { if (st.k < 0.97 || !st[st.side]) return null; ar.setFromCamera({ x, y: -y }, cam); const h = st[st.side].at(st, x, y); return h !== 'home' && h !== 'l:ball' && st.visitor?.at(ar.ray) ? 'visitor' : h; } if (pickArrow(st.studio, x, y)) return 'arrow'; if (pickArrow(st.lounge, x, y)) return 'go'; const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { if (st.k > 0) { if (st.k < 0.97 || !st[st.side]) return null; ar.setFromCamera({ x, y: -y }, cam); const h = st[st.side].at(st, x, y); return h !== 'home' && h !== 'l:ball' && st.visitor?.at(ar.ray) ? 'visitor' : h; } if (pickArrow(st.studio, x, y)) return 'arrow'; if (pickArrow(st.lounge, x, y)) return 'go'; const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); if (GROUPS[h.g] === 'notes') h.ray.at(h.d, spot); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
@@ -154,12 +157,12 @@ export async function createHero(el, progress) {
     for (const n of ['studio', 'lounge']) st[n]?.update(t, dt, st.side === n ? e : 0, U.uIn.value >= END && st.k === 0);
     st.visitor?.update(t, dt, e > 0.97 ? st.side : null, st[st.side], cam, st.side === 'lounge' ? st.lounge?.night || 0 : 0, e > 0.35 ? st.side : null);
     const g = st.lounge?.glow || 0; if (g !== glow) { glow = g; st.renderer.setClearColor(st.lounge.dusk, g); }
-    U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
+    U.uHit.value += dt; notes.update(dt); U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
     const want = st.name && !st.mobile ? st.name.over() : 0; lift = Math.abs(want - lift) < 0.002 ? want : lift + (want - lift) * Math.min(1, dt * 4.5);
     aim(st.sway.x * 0.28, -st.sway.y * 0.16, e); st.kWas = st.k;
     if (st.name) { if (U.uIn.value > 0.5) st.name.play = true; st.name.update(t, dt); }
     // Ab und zu rührt sich etwas von allein
-    wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) st.hit([5, 6, 7, 8, 9, 10, 3][Math.floor(Math.random() * 7)]); }
+    wait -= dt; if (wait < 0) { wait = 3.5 + Math.random() * 3; if (U.uHit.value > 2 && U.uIn.value >= END) { const g = [5, 6, 7, 8, 9, 10, 3, 12][Math.floor(Math.random() * 8)]; if (g === 12) notes.hit(spot.set(-0.8, 1.9, 0), false); else st.hit(g); } }
     // Der Code auf dem Monitor wächst nur, solange auch getippt wird
     typed += dt * st.busy; for (const k in screens) screens[k].tick(k === 'mon_screen' ? typed : t);
   };

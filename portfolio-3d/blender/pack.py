@@ -42,6 +42,6 @@ if os.path.exists(B + 'letters.png'):
     if os.path.exists(B + 'bin.png'): Image.open(B + 'bin.png').convert('RGB').save(O + 'bin.webp', quality=88, method=5)
     if os.path.exists(B + 'glow.webp'): shutil.copy(B + 'glow.webp', O + 'name_glow.webp')
     sys.exit()
-for n in ('poster', 'pola0', 'pola1', 'pola2'): Image.open(H + f'/tex/{n}.png').save(O + n + '.webp', quality=88)
+for n in ('pola0', 'pola1', 'pola2'): Image.open(H + f'/tex/{n}.png').save(O + n + '.webp', quality=88)
 for n in ('room.glb', 'boxes.glb'):
     if os.path.exists(B + n): shutil.copy(B + n, O + n)

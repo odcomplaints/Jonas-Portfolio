@@ -1,10 +1,11 @@
 import '@fontsource-variable/gabarito';
 import '@fontsource-variable/martian-mono';
+import '@fontsource/permanent-marker/latin-400.css';
 import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { CONTACT, UI, SKILLS, PROJECTS, MORE, SHIRTS } from './content.js';
+import { CONTACT, UI, CV, SKILLS, PROJECTS, MORE, SHIRTS } from './content.js';
 import { GROUPS } from './three/stage.js';
 import { createHero } from './three/hero.js';
 import { createHolo } from './three/holo.js';
@@ -44,6 +45,7 @@ function setText() {
   label();
   $('.lang').textContent = t.lang; $('.lang').setAttribute('aria-label', t.langLabel);
   $('.mouse').setAttribute('aria-label', t.scroll); $('.up').setAttribute('aria-label', t.top);
+  const say = (x) => x[lang] ?? x; $('#cv').innerHTML = CV.map(([when, what, where], i) => `<li style="--i:${i}"><span>${say(when)}</span><strong>${say(what)}</strong><small>${say(where)}</small></li>`).join('');
   $('#skills').innerHTML = SKILLS.map((s, i) => `<li style="--i:${i}">${s}</li>`).join('');
   $('#grid').innerHTML = PROJECTS.map(tile).join(''); $('#more').innerHTML = MORE.map(tile).join('');
   $('#toggle').textContent = $('#more').hidden ? t.more : t.less;
@@ -143,7 +145,7 @@ const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).ca
 const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; for (const k in stages) if (stages[k]) stages[k].pointer = { x, y }; };
 if (!calm) addEventListener('pointermove', px, { passive: true });
 /* Gegenstände reagieren auf Klicks, jeder mit seinem eigenen Ton */
-const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
+const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', notes: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
 const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
 const VOICE3 = { couch: 'land2', table: 'paper', board: 'step', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
@@ -249,9 +251,17 @@ if (!calm) setInterval(() => {
 }, 500);
 
 /* ---------- Scroll-Regie ---------- */
+/** Lebenslauf auf- und zuklappen. Ist genug Platz, klappt er von allein auf, sonst auf Tipp. */
+const roomy = matchMedia('(min-width:1100px) and (min-height:640px)'), s4 = (c) => c.classList.contains('c4');
+function unfold(open) {
+  const c = $('.c4'), was = c.classList.contains('open'); if (open === was) return; c.classList.toggle('open', open); $('button', c).setAttribute('aria-expanded', open); $('#cv').parentElement.inert = !open; $('.pin').classList.toggle('cv', open);
+  if (open) CV.forEach((_, i) => setTimeout(() => c.classList.contains('open') && sound.play('key', 0.8, 0.02), 250 + i * 110));
+}
+$('.c4 button').onclick = () => { const o = !$('.c4').classList.contains('open'); sound.play(o ? 'blip' : 'step'); unfold(o); };
+$('#cv').parentElement.inert = true;
 function direct() {
-  // Name und Ort gleich zu Beginn, der Text bei 60 %, die Skills bei 90 %. Bei 100 % geht es weiter zu den Projekten.
-  const cards = [['.c1', 0.08], ['.c2', 0.6], ['.c3', 0.9]].map(([s, v]) => [$(s), v]), cnt = $('.count'), hero = $('.hero'), over = $('#actor-stage'), about = $('.holo');
+  // Name und Ort gleich zu Beginn, der Text bei 60 %, die Skills bei 90 %, bei 100 % der Lebenslauf. Danach geht es weiter zu den Projekten.
+  const cards = [['.c1', 0.08], ['.c2', 0.6], ['.c3', 0.9], ['.c4', 1]].map(([s, v]) => [$(s), v]), cnt = $('.count'), hero = $('.hero'), over = $('#actor-stage'), about = $('.holo');
   // Töne und Reaktionen, die an einer Stelle des Scrollwegs hängen
   const cues = [[0.1, () => sound.play('creak', 1, 0.5)], [0.36, () => sound.play('whoosh', 1, 0.4)], [0.56, () => sound.play('step')], [0.7, () => sound.play('step')], [0.84, () => { sound.play('land', 1, 0.6); stages.holo?.ping(); }]];
   const place = () => {
@@ -263,7 +273,7 @@ function direct() {
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();
     cnt.textContent = String(Math.round(scan * 100)).padStart(3, '0'); about.style.setProperty('--scan', scan);
-    for (const [c, v] of cards) { const on = scan >= v; if (on !== c.classList.contains('on')) { c.classList.toggle('on', on); if (on) { sound.play('blip'); decode(c); } } }
+    for (const [c, v] of cards) { const on = scan >= v; if (on !== c.classList.contains('on')) { c.classList.toggle('on', on); if (on) { sound.play('blip'); decode(c); } if (s4(c)) unfold(on && roomy.matches); } }
     if (scan >= 1 && before < 1) { stages.holo?.flash(); stages.holo?.ping(); sound.play('done', 1, 0.6); }
     const step = Math.floor(scan * 20); if (scan > 0 && scan < 1 && step !== Math.floor(before * 20)) sound.play('key', 0.7, 0.05);
   };

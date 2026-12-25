@@ -11,7 +11,7 @@ export const UI = {
   de: {
     about: 'Über mich', projects: 'Projekte', contact: 'Kontakt', cta: 'Schreib mir', sound: 'Ton an', soundOn: 'Ton ausschalten', soundOff: 'Ton einschalten',
     place: 'Deutschland', holoText: 'Gestaltet und baut digitale Erlebnisse, die intuitiv sind und hängen bleiben.',
-    skills: 'Skills', selected: 'Ausgewählte', projectsTitle: 'Projekte',
+    skills: 'Skills', cv: 'Lebenslauf', selected: 'Ausgewählte', projectsTitle: 'Projekte',
     more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', shirtFrom: 'Aus meinem Shop-Projekt OD Complaints.', shirtDraft: 'Entwurf für mein Shop-Projekt OD Complaints.', toStudio: 'Zu den Shirts im Fotostudio', toLounge: 'Ins Wohnzimmer', toRoom: 'Zurück ins Zimmer', shopLink: 'Zum Shop: OD Complaints', shop: 'Zum Shop', putOn: 'Anziehen', about2: 'Mehr zum Projekt', drag: 'Zum Drehen ziehen', close: 'Schließen',
     outfit: 'Umziehen', mix: 'Zufällig mischen', slots: { top: 'Oberteil', head: 'Kopf', eyes: 'Brille', legs: 'Hose', feet: 'Schuhe' },
     photos: 'Fotografie', back: 'Zurück', nextProject: 'Nächstes Projekt', prev: 'Zurückblättern', next: 'Weiterblättern', zoom: 'Bild vergrößern', tryIt: 'Live ausprobieren', startApp: 'App starten', video: 'Video auf YouTube', does: 'Tun', dont: 'Lassen',
@@ -21,7 +21,7 @@ export const UI = {
   en: {
     about: 'About', projects: 'Projects', contact: 'Contact', cta: 'Get in touch', sound: 'Sound on', soundOn: 'Turn sound off', soundOff: 'Turn sound on',
     place: 'Germany', holoText: 'Designs and builds digital experiences that feel intuitive and stick with you.',
-    skills: 'Skills', selected: 'Selected', projectsTitle: 'Projects',
+    skills: 'Skills', cv: 'My path', selected: 'Selected', projectsTitle: 'Projects',
     more: 'More projects', less: 'Show less', open: 'Visit project', shirtFrom: 'From my shop project OD Complaints.', shirtDraft: 'Draft for my shop project OD Complaints.', toStudio: 'To the shirts in the photo studio', toLounge: 'To the living room', toRoom: 'Back to the room', shopLink: 'Visit the shop: OD Complaints', shop: 'Visit the shop', putOn: 'Wear it', about2: 'About the project', drag: 'Drag to rotate', close: 'Close',
     outfit: 'Change outfit', mix: 'Mix it up', slots: { top: 'Top', head: 'Head', eyes: 'Glasses', legs: 'Pants', feet: 'Shoes' },
     photos: 'Photography', back: 'Back', nextProject: 'Next project', prev: 'Previous', next: 'Next', zoom: 'Enlarge image', tryIt: 'Try it live', startApp: 'Start the app', video: 'Video on YouTube', does: 'Do', dont: 'Don’t',
@@ -29,6 +29,16 @@ export const UI = {
     top: 'Back to top', imprint: 'Legal notice', privacy: 'Privacy', scroll: 'Scroll on', facts: 'Facts', lang: 'DE', langLabel: 'Auf Deutsch umschalten',
   },
 };
+
+/** Lebenslauf im Hologramm, neueste Station zuerst: [Zeitraum, Titel, Ort], jeweils { de, en } oder ein Text für beide Sprachen. */
+export const CV = [
+  [{ de: 'seit 03/25', en: 'since 03/25' }, { de: 'Studium Interaktionsgestaltung', en: 'Studying Interaction Design' }, 'Hochschule für Gestaltung'],
+  ['09/23 – 09/24', { de: 'Ausbildung Industriemechaniker', en: 'Apprenticeship, industrial mechanics' }, 'Bansbach Easylift, Lorch'],
+  ['07/23', { de: 'Praktikum IT-Systemintegration', en: 'Internship, IT systems integration' }, 'KuhnIT, Welzheim'],
+  ['10/22', { de: 'Praktikum Konstruktionsmechanik', en: 'Internship, metal construction' }, { de: 'DreamsOfSteel, Fichtenberg, 2 Wochen', en: 'DreamsOfSteel, Fichtenberg, 2 weeks' }],
+  ['09/19 – 07/22', { de: 'Informations- und Kommunikationstechnischer Assistent', en: 'IT and communications technology assistant' }, { de: 'mit FH-Reife, Progenius, Schwäbisch Gmünd', en: 'Progenius, Schwäbisch Gmünd' }],
+  ['09/13 – 07/19', { de: 'Mittlere Reife', en: 'Secondary school certificate' }, 'Hornbergschule, Mutlangen'],
+];
 
 export const SKILLS = ['Three.js & GSAP', 'React & Vite', 'Node.js & Docker', 'Figma & Photoshop', 'Blender & After Effects'];
 
