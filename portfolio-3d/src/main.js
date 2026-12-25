@@ -12,6 +12,7 @@ import { createContact } from './three/contact.js';
 import { BEAT } from './three/hakken.js';
 import { createActor, cardAt, scanAt } from './three/actor.js';
 import { sound } from './sound.js';
+import * as project from './project.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -45,7 +46,7 @@ function setText() {
   $('#toggle').textContent = $('#more').hidden ? t.more : t.less;
   $('#contact h2').innerHTML = t.contactTitle.join('<br>');
   $('#links').innerHTML = Object.entries(CONTACT).filter(([, v]) => v).map(([k, v]) => `<a href="${k === 'mail' ? 'mailto:' + v : v}" ${k === 'mail' ? '' : 'target="_blank" rel="noopener"'} aria-label="${k === 'mail' ? v : k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg></a>`).join('');
-  movePill();
+  movePill(); project.setLang(lang);
 }
 $('.lang').onclick = () => { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('lang', lang); } catch {} setText(); ScrollTrigger.refresh(); };
 
@@ -65,11 +66,8 @@ const dlg = $('#detail'), X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path
 const show = (html) => { $('article', dlg).innerHTML = `<button class="x" type="button" aria-label="${UI[lang].close}">${X}</button>` + html; dlg.showModal(); sound.play('open'); dlg.scrollTop = 0; lenis?.stop(); };
 dlg.addEventListener('close', () => { lenis?.start(); sound.play('close'); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
-document.addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) openProject(b.dataset.id); });
-function openProject(id) {
-  const p = [...PROJECTS, ...MORE].find((q) => q.id === id), en = lang === 'en';
-  show(`<div class="dpic${FULL.has(p.id) ? ' full' : ''}" style="${bg(p)}"><img src="${BASE}projects/${p.id}.webp" alt=""></div><div class="dtx"><h3>${p.title}</h3><p>${p[lang][1]}</p>${p.facts.length ? `<dl class="facts">${p.facts.map((f) => `<div><dt>${(en && f[3]) || f[0]}</dt><dd>${en ? f[2] : f[1]}</dd></div>`).join('')}</dl>` : ''}<ul class="tags">${p.tags.map((t) => `<li>${t}</li>`).join('')}</ul>${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${UI[lang].open}</a>` : ''}</div>`);
-}
+document.addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) project.goto(b.dataset.id, $('.pic', b).getBoundingClientRect()); });
+const openProject = (id) => project.goto(id);
 /* ---------- Shirt-Fenster ---------- */
 let shirtStage = null;
 dlg.addEventListener('close', () => (shirtStage = null));
@@ -140,7 +138,7 @@ function walk(on) {
   gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = on ? 1 : 0; S.skip(); } else gsap.to(h, { k: on ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
 }
 $('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open) walk(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(false); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
 if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
@@ -149,7 +147,7 @@ let last = 0;
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add((t) => {
   const dt = Math.min(0.05, t - last); last = t; lenis?.raf(t * 1000);
-  if (document.hidden) return;
+  if (document.hidden || project.isOpen()) return; // Die Projektseite verdeckt alles, die Bühnen pausieren
   if (stages.actor && stages.hero) { const x = stages.hero.grown('chair'); stages.actor.pop = Math.max(0, x); }
   for (const k in stages) { if (k === 'holo' ? pos < 0.01 : k === 'actor' && pos >= 1) continue; stages[k]?.render(t, dt); }
   shirtStage?.render(t, dt);
@@ -167,7 +165,7 @@ let pos = 0, scan = 0, speed = 0, lastY = scrollY;
 let still = 0, pause = 9;
 for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => (still = 0), { passive: true });
 if (!calm) setInterval(() => {
-  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || a.resting() || a.pop < 0.99) { still = 0; return; }
+  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || project.isOpen() || a.resting() || a.pop < 0.99) { still = 0; return; }
   still += 0.5; if (still >= pause) { still = 0; pause = 20 + Math.random() * 15; a.onCue = (n, v) => sound.play(n, v); a.rest(); }
 }, 500);
 
@@ -240,6 +238,7 @@ $('#loader').classList.add('done');
 if (stages.hero) { const h = stages.hero; h.onPop = () => sound.play('pop', 0.7); if (calm || scrollY > innerHeight * 0.3) h.skip(); else h.play = true; }
 if (!calm && !root.classList.contains('name3d')) gsap.from('h1 i', { yPercent: 70, opacity: 0, rotation: 8, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)', delay: 0.15 });
 direct(); movePill();
+project.start(lang, { open: () => { lenis?.stop(); root.classList.add('reading'); }, close: () => { root.classList.remove('reading'); lenis?.start(); } });
 setTimeout(async () => {
   try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); $('.to-studio').hidden = false; } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
   await load('contact', () => createContact($('#contact-stage'), calm)); arrive();
