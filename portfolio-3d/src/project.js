@@ -11,6 +11,8 @@ const BASE = import.meta.env.BASE_URL, ALL = [...PROJECTS, ...MORE];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg>', PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.500v11l9-5.500Z"/></svg>', CROSS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14"/></svg>';
 const page = Object.assign(document.createElement('dialog'), { id: 'project' }), box = Object.assign(document.createElement('dialog'), { id: 'lightbox' });
+// Lenis hält die Startseite an, solange ein Fenster offen ist, und würde sonst auch hier Mausrad und Wischen schlucken
+for (const d of [page, box]) d.setAttribute('data-lenis-prevent', '');
 page.tabIndex = -1; document.body.append(page, box);
 page.addEventListener('scroll', () => page.classList.toggle('past', page.scrollTop > page.querySelector('.head')?.offsetHeight - 60), { passive: true });
 
