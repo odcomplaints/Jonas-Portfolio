@@ -7,15 +7,15 @@ Start: `npm install`, dann `npm run dev`. Fertige Seite: `npm run build` (Ergebn
 - Szenen: `src/three/hero.js`, `holo.js`, `contact.js`
 - Weg der Figur vom Stuhl aufs Podest: `src/three/actor.js` (Posen und Zeitpunkte stehen in `KEYS`, der Beginn und das Ende des Scans in `SCAN`)
 - Wann Name, Text und Skills erscheinen: Liste `cards` in `src/main.js`
-- Klimmzug-Pause (Weg, Posen, Anzahl): `src/three/break.js`, die Wartezeit bis dahin steht als `pause` in `src/main.js`
+- Aufsteh-Aktionen (Automat, Liegestütze, in die Kamera schauen): `src/three/idle.js`, Klimmzüge und Gehen: `src/three/break.js`. Wie oft sie kommen, steht unter `Eigenleben` in `src/main.js`
 - Effekte: `src/sound.js`, alles wird live im Browser erzeugt, es gibt keine Audiodateien
 - Zimmer und Kartons entstehen in Python mit Blender: `blender/room.py`, `blender/boxes.py`. Beide brauchen einen Zielordner, zum Beispiel `python room.py /tmp/bake`. Danach `blender/pack.py <Ordner mit den gebackenen Bildern>`. Zum Ausprobieren `python room.py preview`, nur Formen neu ausgeben `python room.py geo <Ordner>`.
 
 Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage.js` und muss zur Ausgabe von `room.py` passen.
 
-Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden startet den beidhändigen Wurf (`src/three/shoot.js`). Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`.
+Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden startet den beidhändigen Wurf (`src/three/shoot.js`). Schaut die Figur im Stehen in die Kamera, wirft sie bei jedem Klick. Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`.
 
-Outfits: Die Figur trägt eines der Shirts aus `SHIRTS` (`src/content.js`) oder `classic` (Camo-Hoodie mit Weste). Neue Shirts erscheinen von selbst im Umkleide-Menü hinter dem Spiegel (`src/three/dressing.js`). Startoutfit: `START` in `src/three/figure.js`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
+Outfits: Oberteile, Mützen, Hosen und Schuhe stehen in `src/outfits.js`, dort auch das Startoutfit (`START`). Neue Shirts aus `SHIRTS` (`src/content.js`) erscheinen von selbst im Umkleide-Menü hinter dem Spiegel (`src/three/dressing.js`). Die Formen und Farben dazu baut `src/three/figure.js`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 
 Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Großansicht `src/three/shirtview.js`, Modelle aus `blender/studio.py` (Zielordner angeben, danach `pack.py`, dann `studio.glb`, `shirt.glb` und `can.glb` mit `npx @gltf-transform/cli quantize <datei> <datei>` verkleinern). Neues Shirt:
 

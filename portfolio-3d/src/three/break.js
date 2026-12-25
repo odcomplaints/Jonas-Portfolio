@@ -5,7 +5,8 @@ import { POSES, blendPose } from './figure.js';
 
 const PI = Math.PI, clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (x, a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const SEAT = [-0.12, -0.02], OUT = [-0.6, 0.06], BAR = [-1.8, -0.735], REPS = 5, REP = 1.3, STRIDE = 0.33;
+const SEAT = [-0.12, -0.02], OUT = [-0.6, 0.06], BAR = [-1.8, -0.735], REPS = 5, REP = 1.3;
+export const STRIDE = 0.33;
 
 /* Posen an der Stange: y ist hier die echte Höhe im Zimmer, die Hände bleiben an den Griffen */
 const HANDS = { hl: [0.33, 1.945, 0.25], hr: [-0.33, 1.945, 0.25], hlr: [PI, 0, 0], hrr: [PI, 0, 0], pl: [0.7, -1, -0.15], pr: [-0.7, -1, -0.15] };
@@ -20,15 +21,15 @@ const curve = (p) => { const c = new THREE.CatmullRomCurve3(p.map(([x, z]) => ne
 const GO = curve([OUT, [-1.15, 0.14], [-1.68, -0.18], BAR]), HOME = curve([BAR, [-1.6, -0.1], [-1.15, 0.2], OUT]);
 
 /** Schritt in Laufrichtung, abhängig vom zurückgelegten Weg: der Standfuß rutscht nicht. */
-function walk(d, amp) {
+export function walk(d, amp) {
   const foot = (p) => { p -= Math.floor(p); if (p < 0.5) return [0, STRIDE * (0.5 - 2 * p), 0]; const q = (p - 0.5) * 2, s = q * q * (3 - 2 * q); return [Math.sin(q * PI) * 0.095, STRIDE * (s - 0.5), Math.sin(q * PI) * 0.35 - (q > 0.6 ? (q - 0.6) * 0.7 : 0)]; };
   const ph = d / (2 * STRIDE) + 0.25, l = foot(ph), r = foot(ph + 0.5), sw = Math.cos(ph * 2 * PI) * amp, bob = Math.abs(Math.sin(ph * 2 * PI)) * 0.016 * amp;
   return { ...POSES.stand, leg: [0.246], hip: [Math.sin(ph * 2 * PI) * 0.012 * amp, 0.585 + bob, 0], torso: [0.06 * amp, sw * 0.13, 0], head: [-0.03, -sw * 0.1, Math.sin(ph * 2 * PI) * 0.03 * amp],
     fl: [0.105, 0.075 + l[0] * amp, l[1] * amp], fr: [-0.105, 0.075 + r[0] * amp, r[1] * amp], flr: [l[2] * amp, 0.1, 0], frr: [r[2] * amp, -0.1, 0],
     hl: [0.28, 0.53, -sw * 0.19 + 0.03], hr: [-0.28, 0.53, sw * 0.19 + 0.03], hlr: [sw * 0.5, 0, 0.08], hrr: [-sw * 0.5, 0, -0.08] };
 }
-const TIME = []; let at = 0; const len = (n) => { const a = at; at += n; TIME.push(a); return a; };
-const T = { turn: len(1), rise: len(0.75), go: len(2.3), ready: len(0.75), jump: len(0.42), hang: len(0.55), pull: len(REPS * REP), rest: len(0.5), drop: len(0.34), land: len(0.4), show: len(0.45), flex: len(1.5), home: len(2.5), back: len(0.9), sit: len(0.75), in: len(1) };
+let at = 0; const len = (n) => { const a = at; at += n; return a; };
+export const T = { turn: len(1), rise: len(0.75), go: len(2.3), ready: len(0.75), jump: len(0.42), hang: len(0.55), pull: len(REPS * REP), rest: len(0.5), drop: len(0.34), land: len(0.4), show: len(0.45), flex: len(1.5), home: len(2.5), back: len(0.9), sit: len(0.75), in: len(1) };
 export const LENGTH = at;
 
 const chain = (t, keys) => { for (let i = keys.length - 1; i >= 0; i--) if (t >= keys[i][0] || i === 0) { const a = keys[i], b = keys[i + 1]; return b ? blendPose(a[1], b[1], ease(t, a[0], b[0])) : a[1]; } };

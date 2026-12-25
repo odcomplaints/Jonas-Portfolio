@@ -1,7 +1,7 @@
 // Die Figur: komplett in Code modelliert. Arme und Beine sind Schläuche,
 // die sich bei jeder Pose neu biegen – dadurch gibt es keine sichtbaren Gelenke.
 import * as THREE from 'three';
-import { SHIRTS } from '../content.js';
+import { CLOSET, START } from '../outfits.js';
 import { loadTexture } from './stage.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,12 +45,12 @@ export const camo = () => canvasTexture(512, 512, (g, w, h) => {
   layer('#8d8581', 11, 62); layer('#e5322d', 7, 46); layer('#232124', 9, 44); layer('#f1ece6', 5, 26);
 });
 
-const pantsTex = () => canvasTexture(256, 8, (g, w, h) => {
-  g.fillStyle = '#242326'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#f1ece6';
-  // u = 0 zeigt nach außen, Streifen deshalb um den Rand herum
-  for (const x of [-15, 7]) { g.fillRect((x + w) % w, 0, 8, h); }
-});
+const cache = {};
+const pantsTex = (l) => (cache[l.id] ??= l.camo ? camo() : canvasTexture(256, 8, (g, w, h) => {
+  g.fillStyle = l.cloth; g.fillRect(0, 0, w, h); if (!l.line) return; g.fillStyle = l.line;
+  // u = 0 zeigt nach außen, die drei Streifen liegen deshalb um den Rand herum
+  for (const x of [-19, -4, 11]) { g.fillRect(x, 0, 8, h); g.fillRect(x + w, 0, 8, h); }
+}));
 
 /* ---------- Schlauch mit weichem Knick ---------- */
 const N = 30, M = 20;
@@ -155,13 +155,13 @@ export const blendPose = (a, b, t) => {
 };
 
 /* ---------- Outfits ---------- */
-// 'classic' ist Weste mit Camo-Hoodie, alles andere sind die Shirts aus content.js
-export const OUTFITS = ['classic', ...SHIRTS.map((s) => s.id)], START = 'od-world';
-let outfit = START; try { const v = localStorage.getItem('outfit'); if (OUTFITS.includes(v)) outfit = v; } catch {}
+// Auswahl steht in outfits.js: top, head, legs, feet
+const look = { ...START }; try { const v = JSON.parse(localStorage.getItem('look') || '{}'); for (const k in CLOSET) if (CLOSET[k].some((q) => q.id === v[k])) look[k] = v[k]; } catch {}
 const everyone = new Set();
-export const wearing = () => outfit;
-/** Zieht alle Figuren der Seite um und merkt sich die Wahl. */
-export function wear(id) { outfit = id; try { localStorage.setItem('outfit', id); } catch {} return Promise.all([...everyone].map((f) => f.dress(id))); }
+export const wearing = () => look;
+/** Zieht alle Figuren der Seite um und merkt sich die Wahl, zum Beispiel wear({ head: 'cap' }). */
+export function wear(part) { Object.assign(look, part); try { localStorage.setItem('look', JSON.stringify(look)); } catch {} return Promise.all([...everyone].map((f) => f.dress(look))); }
+const item = (slot, id) => CLOSET[slot].find((q) => q.id === id) || CLOSET[slot][0];
 
 /* ---------- Aufbau ---------- */
 export class Figure {
@@ -169,9 +169,11 @@ export class Figure {
     this.root = new THREE.Group();
     const S = (color, rough = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
     const skin = S('#e8b393', 0.62), camoTex = camo(), hoodie = S('#ffffff', 0.92, { map: camoTex, side: THREE.DoubleSide }),
-      vest = S('#232225', 0.5), rib = S('#2b292c', 0.95), pants = S('#ffffff', 0.88, { map: pantsTex() }),
+      vest = S('#232225', 0.5), rib = S('#2b292c', 0.95), pants = (this.pants = S('#ffffff', 0.88, { map: pantsTex(CLOSET.legs[0]) })),
       hair = S('#2a1c17', 0.55), black = S('#161416', 0.22), white = S('#f4f0eb', 0.6), red = S('#e5322d', 0.6), pale = S('#ffffff', 0.3);
     this.materials = [skin, hoodie, vest, rib, pants, hair, black, white, red, pale];
+    const shoe = (this.shoe = { up: S('#e5322d', 0.6), toe: S('#f4f0eb', 0.6), sole: S('#f4f0eb', 0.6), lace: S('#f4f0eb', 0.6) }), hatM = (this.hatM = S('#232225', 0.95, { side: THREE.DoubleSide }));
+    this.hood = []; this.hair = []; this.tufts = []; this.hats = { beanie: [], cap: [] }; this.laces = []; this.strap = [];
     const mesh = (geo, mat, parent, p = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]) => {
       const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.scale.set(...s); m.rotation.set(...r); parent.add(m); return m;
     };
@@ -225,12 +227,12 @@ export class Figure {
       const uv = hood.attributes.uv; // vom Hinterkopf aus abwickeln, damit das Muster nirgends zusammenläuft
       for (let i = 0; i < uv.count; i++) { const az = uv.getX(i) * Math.PI * 2, r = uv.getY(i) * (Math.PI - 0.86) * 0.42; uv.setXY(i, 0.3 + Math.cos(az) * r, 0.62 + Math.sin(az) * r); }
     }
-    W(hood, hoodie, hd);
+    this.hood.push(mesh(hood, hoodie, hd));
     // Bündchen um die Öffnung
     const rim = [];
     for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; rim.push(shape(V(Math.sin(0.86) * Math.cos(a), Math.sin(0.86) * Math.sin(a), Math.cos(0.86)))); }
     const rimC = new THREE.CatmullRomCurve3(rim, true);
-    W(new THREE.TubeGeometry(rimC, 96, 0.021, 14, true), rib, hd);
+    this.hood.push(mesh(new THREE.TubeGeometry(rimC, 96, 0.021, 14, true), rib, hd));
 
     /* Gesicht */
     const face = (x, y) => { const X = x / 0.236, Y = y / 0.226; return 0.018 + 0.222 * Math.sqrt(Math.max(0, 1 - X * X - Y * Y)); };
@@ -278,10 +280,28 @@ export class Figure {
       if (v.y < -0.1 && !into) { const q = Math.min(1, (-0.1 - v.y) / 0.13); v.x *= 1 - q * 0.3; v.z = 0.012 + (v.z - 0.012) * (1 - q * 0.22); }
       mp.setXYZ(i, v.x, v.y, v.z);
     }
-    mop.computeVertexNormals(); L(mop, hair, hd);
+    mop.computeVertexNormals(); this.hair.push(mesh(mop, hair, hd));
     for (const [x, y, z, sx, sy, sz, rx, rz] of [[0.02, 0.262, 0.05, 0.075, 0.03, 0.09, 0.3, -0.25], [-0.085, 0.24, 0.07, 0.07, 0.032, 0.085, 0.3, 0.45], [0.11, 0.232, 0.04, 0.07, 0.03, 0.09, 0.2, -0.6], [0.0, 0.25, -0.08, 0.08, 0.03, 0.09, -0.45, 0.2], [-0.12, 0.205, -0.07, 0.07, 0.03, 0.09, -0.4, 0.75], [0.13, 0.19, -0.09, 0.06, 0.03, 0.085, -0.5, -0.8], [0.03, 0.17, -0.2, 0.075, 0.03, 0.08, -1, -0.15], [-0.07, -0.13, -0.19, 0.05, 0.05, 0.03, 0.35, 0.2], [0.05, -0.14, -0.195, 0.05, 0.055, 0.03, 0.35, -0.15]])
-      L(ball, hair, hd, [x, y, z], [sx, sy, sz], [rx, 0, rz]);
-    for (const s of [1, -1]) L(ball, skin, hd, [s * 0.243, -0.035, 0.03], [0.022, 0.042, 0.032], [0, 0, s * -0.12]);
+      (y > 0 ? this.tufts : this.hair).push(mesh(ball, hair, hd, [x, y, z], [sx, sy, sz], [rx, 0, rz]));
+    for (const s of [1, -1]) this.hair.push(mesh(ball, skin, hd, [s * 0.243, -0.035, 0.03], [0.022, 0.042, 0.032], [0, 0, s * -0.12]));
+
+    /* Mütze und Cap, beide sitzen leicht nach hinten gekippt auf dem Kopf */
+    const hat = (this.hat = new THREE.Group()); hat.position.set(0, 0.03, 0.004); hat.rotation.x = -0.16; hd.add(hat);
+    const H1 = (k, geo, mat, ...a) => { const m = mesh(geo, mat, hat, ...a); this.hats[k].push(m); return m; }, V2 = (l) => l.map((q) => new THREE.Vector2(...q));
+    const ribbed = (pts, seg, amp) => { const g = new THREE.LatheGeometry(new THREE.SplineCurve(V2(pts)).getPoints(36), seg), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), R = Math.hypot(x, z), k = 1 + (Math.sin(Math.atan2(x, z) * 44) * amp * Math.min(1, R * 9)) / Math.max(R, 0.05); q.setXYZ(i, x * k, q.getY(i), z * k); } g.computeVertexNormals(); return g; };
+    H1('beanie', ribbed([[0.272, 0.06], [0.284, 0.12], [0.279, 0.18], [0.245, 0.248], [0.17, 0.297], [0.08, 0.318], [0.001, 0.322]], 264, 0.0022), hatM);
+    H1('beanie', ribbed([[0.272, 0.035], [0.29, 0.03], [0.301, 0.045], [0.304, 0.085], [0.302, 0.125], [0.29, 0.138], [0.276, 0.13]], 264, 0.0026), hatM);
+    H1('beanie', new THREE.BoxGeometry(0.075, 0.036, 0.008), S('#e9e4df', 0.8), [0, 0.085, 0.304]);
+    const dome = new THREE.LatheGeometry(new THREE.SplineCurve(V2([[0.27, 0.05], [0.28, 0.1], [0.275, 0.16], [0.243, 0.226], [0.17, 0.274], [0.08, 0.296], [0.001, 0.3]])).getPoints(36), 72); H1('cap', dome, hatM);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, c = [[0.271, 0.05], [0.281, 0.1], [0.276, 0.16], [0.244, 0.227], [0.171, 0.275], [0.08, 0.297], [0.004, 0.301]].map(([R, y]) => V(Math.sin(a) * R, y, Math.cos(a) * R)); H1('cap', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 24, 0.0032, 6), hatM); }
+    H1('cap', ball, S('#d62c26', 0.7), [0, 0.302, 0], [0.02, 0.012, 0.02]);
+    { // Schirm: ein Bogen vor der Stirn, zu den Seiten nach unten gewölbt
+      const nu = 36, ring = 10, pos = [], idx = [];
+      for (let i = 0; i <= nu; i++) { const u = (i / nu) * 2 - 1, a = u * 1.05, d = 0.175 * Math.sqrt(Math.max(0, 1 - u * u)) ** 1.1; for (let j = 0; j < ring; j++) { const b = (j / ring) * Math.PI * 2, R = 0.262 + d * (0.5 + 0.5 * Math.cos(b)), th = 0.0075 * Math.sin(b); pos.push(Math.sin(a) * (0.262 + (R - 0.262) * 0.72), 0.068 - u * u * 0.05 - (R - 0.262) * 0.22 + th, Math.cos(a) * 0.262 + (R - 0.262)); } }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < ring; j++) { const a = i * ring + j, b = i * ring + ((j + 1) % ring); idx.push(a, a + ring, b, b, a + ring, b + ring); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.setIndex(idx); g.computeVertexNormals();
+      H1('cap', g, S('#d62c26', 0.85, { side: THREE.DoubleSide }));
+    }
 
     /* Arme */
     const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
@@ -308,14 +328,17 @@ export class Figure {
       const pts = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); pts.push(new THREE.Vector2(Math.sign(c) * Math.abs(c) ** 0.8 * (0.066 + 0.012 * Math.max(0, q)), Math.sign(q) * Math.abs(q) ** 0.85 * 0.135)); }
       sole.setFromPoints(pts);
       const sg = new THREE.ExtrudeGeometry(sole, { depth: 0.022, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 4, curveSegments: 2 });
-      mesh(sg, white, foot, [0, -0.022, 0.045], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      mesh(sg, shoe.sole, foot, [0, -0.022, 0.045], [1, 1, 1], [Math.PI / 2, 0, 0]);
       const up = new THREE.SphereGeometry(1, 40, 24), q = up.attributes.position;
       for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = q.getY(i), z = q.getZ(i); if (y < 0) y *= 0.25; const toe = Math.max(0, z); q.setXYZ(i, x * (0.069 + toe * 0.008), y * mix(0.098, 0.052, Math.min(1, toe * 1.5)), z * 0.137); }
       up.computeVertexNormals();
-      mesh(up, red, foot, [0, -0.02, 0.043]);
-      mesh(ball, white, foot, [0, -0.02, 0.135], [0.0705, 0.043, 0.054]);
+      mesh(up, shoe.up, foot, [0, -0.02, 0.043]);
+      mesh(ball, shoe.toe, foot, [0, -0.02, 0.135], [0.0705, 0.043, 0.054]);
       mesh(new THREE.TorusGeometry(0.053, 0.017, 12, 28), rib, foot, [0, 0.055, 0], [1, 1.1, 1], [Math.PI / 2 - 0.12, 0, 0]);
-      for (let i = 0; i < 3; i++) mesh(new THREE.CapsuleGeometry(0.006, 0.045, 4, 8), white, foot, [0, 0.063 - i * 0.0125, 0.056 + i * 0.021], [1, 1, 1], [0, 0, Math.PI / 2]);
+      for (let i = 0; i < 3; i++) this.laces.push(mesh(new THREE.CapsuleGeometry(0.006, 0.045, 4, 8), shoe.lace, foot, [0, 0.063 - i * 0.0125, 0.056 + i * 0.021], [1, 1, 1], [0, 0, Math.PI / 2]));
+      // Riemen der Badelatschen mit drei Streifen, folgt der Form des Fußes
+      const band = (z0, z1, off, mat) => { const pos = [], idx = [], na = 26, nz = 6; for (let i = 0; i <= nz; i++) { const z = mix(z0, z1, i / nz), q = (z - 0.043) / 0.137, w1 = Math.sqrt(Math.max(0, 1 - q * q)), toe = Math.max(0, q), e = off * Math.sin((i / nz) * Math.PI) ** 0.4; for (let j = 0; j <= na; j++) { const a = (j / na) * Math.PI; pos.push(Math.cos(a) * (w1 * (0.069 + toe * 0.008) + 0.002 + e), -0.024 + Math.sin(a) * (w1 * mix(0.098, 0.056, Math.min(1, toe * 1.5)) + 0.004 + e), z); } } for (let i = 0; i < nz; i++) for (let j = 0; j < na; j++) { const a = i * (na + 1) + j; idx.push(a, a + na + 1, a + 1, a + 1, a + na + 1, a + na + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); this.strap.push(mesh(g, mat, foot)); };
+      band(0.062, 0.142, 0.011, this.strapM ??= S('#232225', 0.5, { side: THREE.DoubleSide })); for (const z of [0.082, 0.102, 0.122]) band(z - 0.0045, z + 0.0045, 0.0145, this.lineM ??= S('#f4f0eb', 0.6, { side: THREE.DoubleSide }));
       this.legs.push({ s, limb: leg, foot });
     }
 
@@ -323,17 +346,20 @@ export class Figure {
     this.look = { x: 0, y: 0 };
     this.offset = { type: 0, breathe: 0, wave: 0 };
     this.nextBlink = 2;
-    this.dress(START, true); this.dress(outfit); everyone.add(this);
+    this.dress(look); everyone.add(this);
     this.apply();
   }
 
-  /** Outfit anziehen: 'classic' oder die ID eines Shirts. now: nur Form und Farbe, ohne auf den Druck zu warten. */
-  async dress(id, now) {
-    const s = SHIRTS.find((q) => q.id === id); this.tee = !!s; this.want = id;
-    for (const m of this.warm) m.visible = !s; for (const m of this.light) m.visible = !!s;
-    if (!s || now) return; this.cloth.color.set(s.cloth); this.trim.color.set(s.cloth).multiplyScalar(0.82);
-    const map = await loadTexture(`shirt_${id}.webp`).catch(() => null); if (this.want !== id) return;
-    this.print.map = map; this.print.color.set(map ? '#ffffff' : s.cloth); this.print.needsUpdate = true;
+  /** Outfit anziehen: { top, head, legs, feet } mit IDs aus outfits.js. */
+  async dress({ top, head, legs, feet }) {
+    const s = top === 'classic' ? null : item('top', top), hat = item('head', head), leg = item('legs', legs), foot = item('feet', feet), up = !s && !hat.kind; this.tee = !!s; this.want = top;
+    const on = (list, v) => { for (const m of list) m.visible = v; };
+    on(this.warm, !s); on(this.light, !!s); on(this.hood, up); on(this.hair, !up); on(this.tufts, !up && !hat.kind); // mit Mütze bleibt die Kapuze unten
+    for (const k in this.hats) on(this.hats[k], hat.kind === k); if (hat.kind) this.hatM.color.set(hat.color); this.hat.rotation.set(hat.back ? -0.1 : -0.16, hat.back ? Math.PI : 0, 0, 'XYZ');
+    this.pants.map = pantsTex(leg); for (const k in this.shoe) this.shoe[k].color.set(foot[k]); on(this.laces, !foot.slides); on(this.strap, !!foot.slides);
+    if (!s) return; this.cloth.color.set(s.cloth); this.trim.color.set(s.cloth).multiplyScalar(0.82); if (this.has === top) return;
+    const map = await loadTexture(`shirt_${top}.webp`).catch(() => null); if (this.want !== top) return;
+    this.has = top; this.print.map = map; this.print.color.set(map ? '#ffffff' : s.cloth); this.print.needsUpdate = true;
   }
 
   setPose(a, b = a, t = 0) { this.pose = blendPose(typeof a === 'string' ? POSES[a] : a, typeof b === 'string' ? POSES[b] : b, t); }

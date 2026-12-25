@@ -118,17 +118,17 @@ export async function createHero(el, progress) {
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
   /** Kamera ausrichten. e: 0 im Zimmer, 1 im Fotostudio, dazwischen im Bogen hinüber. */
-  let shown = 0;
+  let shown = 0, lift = 0, was = 0;
   const aim = (x, y, e = 0) => {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
     if (e > 0) { const up = Math.sin(e * Math.PI); eye.copy(base2).sub(look2).multiplyScalar(st.dist2).add(look2); cam.position.lerp(eye, e); cam.position.z += up * 1.1; to.lerp(look2, e); to.x += up * (st.k > st.kWas ? -1.4 : 1.4) * 0.6; }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
-    if (e !== shown && cam.view) { shown = e; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e; cam.updateProjectionMatrix(); }
+    if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };
   /** Bodenpunkt unter einer Stelle des Bildes (-1..1). */
   const onFloor = (x, y) => { const p = new THREE.Vector3(x, y, 0.5).unproject(cam).sub(cam.position); return p.multiplyScalar(-cam.position.y / p.y).add(cam.position); };
   /* Name laden und passend zum Bildausschnitt aufstellen */
-  const placeName = () => { if (!st.w) return; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
+  const placeName = () => { if (!st.w) return; lift = 0; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
       g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.185) / st.w) * 2 - 1, -0.38));
       aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
@@ -155,6 +155,7 @@ export async function createHero(el, progress) {
     const e = over(); showRoom(e < 0.999); if (st.canShade) st.canShade.material.uniforms.o.value = 1.5 * Math.min(1, Math.max(0, (U.uIn.value - END + 0.4) / 0.4));
     st.studio?.update(t, dt, e, U.uIn.value >= END && st.k === 0);
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
+    const want = st.name && !st.mobile ? st.name.over() : 0; lift = Math.abs(want - lift) < 0.002 ? want : lift + (want - lift) * Math.min(1, dt * 4.5);
     aim(st.sway.x * 0.28, -st.sway.y * 0.16, e); st.kWas = st.k;
     if (st.name) { if (U.uIn.value > 0.5) st.name.play = true; st.name.update(t, dt); }
     // Ab und zu rührt sich etwas von allein

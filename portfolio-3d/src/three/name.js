@@ -40,12 +40,16 @@ export async function createName(kind, scene) {
   const Ub = propUniforms(), bin = new THREE.Mesh(src.getObjectByName('bin').geometry, propMaterial(binMap, Ub)), shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), softShadow());
   bin.frustumCulled = false; shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = -0.4; scene.add(bin, shadow);
   /* Papierkugeln */
-  const balls = Array.from({ length: 4 }, () => { const m = paperBall(); m.visible = false; scene.add(m); return { m, t: -1, from: new THREE.Vector3(), in: false }; }), hoop = new THREE.Vector3();
-  const FLY = 0.95, DROP = 0.42;
+  const balls = Array.from({ length: 8 }, () => { const m = paperBall(); m.visible = false; scene.add(m); return { m, t: -1, from: new THREE.Vector3(), in: false }; }), hoop = new THREE.Vector3();
+  const DROP = 0.42;
 
   const st = { kind, mesh, bin, hoop, play: false, onPop: null, onNet: null, onBin: null };
   /** Wirft eine Papierkugel von einem Punkt im Zimmer durch den Korb in den Mülleimer. */
-  st.toss = (from) => { const b = balls.find((q) => q.t < 0); if (!b) return false; b.from.copy(from); b.t = 0; b.in = false; return true; };
+  st.toss = (from) => { const b = balls.find((q) => q.t < 0); if (!b) return false; b.from.copy(from); b.t = 0;
+    // Jeder Wurf bekommt eine eigene Höhe, die Flugzeit folgt daraus wie bei echter Schwerkraft
+    b.top = Math.max(hoop.y, from.y) + 0.8 + Math.random() ** 1.3 * 1.15; b.up = Math.sqrt(b.top - from.y); b.down = Math.sqrt(b.top - hoop.y); b.fly = 0.45 * (b.up + b.down); b.spin = 4 + Math.random() * 6; b.in = false; return true; };
+  /** Wie weit fliegt gerade eine Kugel über den Bildrand hinaus? Die Kamera geht dann ein Stück mit. */
+  st.over = () => balls.reduce((m, b) => (b.t >= 0 && b.t < b.fly * 0.62 ? Math.max(m, b.top - hoop.y - 0.8) : m), 0);
   st.hitBin = () => { Ub.uHot.value = 0; Ub.uHit.value = 0; };
   let seen = -1, wait = 6, next = -1, pause = 0, lit = 0;
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
@@ -71,13 +75,13 @@ export async function createName(kind, scene) {
   };
 
   function fly(q, dt) {
-    q.t += dt; const m = q.m, a = q.t / FLY; m.visible = true; m.rotation.set(q.t * 7, q.t * 5, 0); m.scale.setScalar(1);
+    q.t += dt; const m = q.m, a = q.t / q.fly; m.visible = true; m.rotation.set(q.t * q.spin, q.t * 5, 0); m.scale.setScalar(1);
     if (a < 1) { // Bogen, der von oben in den Ring fällt
-      const top = Math.max(hoop.y, q.from.y) + 0.75, A = q.from.y, B = hoop.y, r = Math.sqrt(top - A), s = Math.sqrt(top - B), u = a * (r + s) - r;
+      const top = q.top, u = a * (q.up + q.down) - q.up;
       m.position.set(q.from.x + (hoop.x - q.from.x) * a, top - u * u, q.from.z + (hoop.z - q.from.z) * a); return;
     }
     if (!q.in) { q.in = true; st.hit(HOOP_NO); st.onNet?.(); }
-    const d = (q.t - FLY) / DROP, y1 = st.mouth + 0.04;
+    const d = (q.t - q.fly) / DROP, y1 = st.mouth + 0.04;
     if (d < 1) { const e = d * 0.55 + d * d * 0.45; m.position.set(hoop.x + (st.binAt[0] - hoop.x) * d, hoop.y + (y1 - hoop.y) * e, hoop.z + (st.binAt[1] - hoop.z) * d); return; }
     if (d - 1 < (dt * 1.5) / DROP) { st.hitBin(); st.onBin?.(); }
     m.scale.setScalar(Math.max(0.001, 1 - (d - 1) * 2)); if (d > 1.5) { q.t = -1; m.visible = false; }
