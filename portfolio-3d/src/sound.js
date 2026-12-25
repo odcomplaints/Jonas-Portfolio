@@ -45,6 +45,7 @@ export class Sound {
       blip: () => { one('square', hz(81), 0, 0.05, 0.022); one('square', hz(88), 0, 0.09, 0.022, 0.07); one('sine', hz(76), 0, 0.3, 0.06); },
       done: () => [72, 76, 79, 83, 88].forEach((n, i) => one('sine', hz(n), 0, 0.7, 0.075, i * 0.06)),
       hey: () => { one('triangle', 330, 520, 0.12, 0.14); one('triangle', 520, 400, 0.2, 0.14, 0.14); },
+      bounce: () => { one('sine', 190 + r * 20, 74, 0.11, 0.26 * v); this.hiss(t, 0.03, 'lowpass', 1500, 0.8, 0.12 * v); },
       thud: () => { one('sine', 105 + r * 30, 44, 0.2, 0.42); this.hiss(t, 0.09, 'lowpass', 700, 0.8, 0.22 * v); },
       // Hände an der Stange, Zug mit Ausatmen, letzter Zug mit Mühe
       grab: () => { one('triangle', 820, 790, 0.22, 0.07); one('triangle', 1310, 0, 0.12, 0.035); one('sine', 190, 120, 0.08, 0.16); },

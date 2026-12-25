@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { Stage, loadModel } from './stage.js';
 import { Figure, POSES, blendPose } from './figure.js';
 import { ACTS } from './idle.js';
-import { shootAt, toRoom, SHOOT_END, SHOOT_CUES, RELEASE, AGAIN, AFTER, WATCH } from './shoot.js';
-import { paperBall } from './name.js';
+import { plan, toRoom, NEXT, BURST } from './shoot.js';
+import { basketball } from './name.js';
 import { HOT } from './holo.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -50,23 +50,28 @@ export async function createActor(el, hero, holo, calm) {
   st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
   /* Aktionen: act läuft über bt (Sekunden), w blendet sie beim Scrollen schnell aus. Ein Wurf (tt) hält act so lange an. */
   let act = null, bt = 0, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
-  let tt = -1, base = null, goal = null, letGo = null, thrown = false, again = false, more = false, tcue = 0;
+  let tt = -1, shot = null, goal = null, letGo = null, queue = 0, left = 0, sent = 0, count = 0, tcue = 0, size = 0, flow = 1;
   st.onCue = null; st.resting = () => !!act || tt >= 0;
   /** Startet eine Aktion aus idle.js: 'look', 'bar', 'arcade' oder 'push'. */
   st.start = (name) => { if (act || tt >= 0 || st.s > 0.01 || hiT > 0) return false; act = ACTS[name]; bt = 0; w = 1; cue = 0; return true; };
   st.seek = (name, x) => { st.start(name); bt = x; while (cue < act.cues.length && act.cues[cue][0] <= x) cue++; };
-  /** Schaut die Figur gerade im Stehen in die Kamera? Dann wirft jeder Klick. */
-  st.facing = () => w >= 1 && (tt >= 0 ? !!base.facing : !!act?.at(bt).facing);
-  /** Papierkugel werfen. release bekommt den Ort, an dem sie die Hände verlässt. Während eines Wurfs folgt gleich der nächste. */
-  const held = paperBall(); held.visible = false; fig.root.add(held);
+  /** Schaut die Figur gerade im Stehen in die Kamera, oder wirft sie schon? Dann wirft jeder Klick. */
+  st.facing = () => w >= 1 && (tt >= 0 || !!act?.at(bt).facing);
+  const held = basketball(); held.visible = false; fig.root.add(held);
+  /* Jeder Druck zählt: queue sammelt offene Würfe. Je mehr warten, desto schneller läuft der Ablauf, ab drei fliegen mehrere Bälle pro Sprung. */
+  const QUEUE = 24, SHOW = ['legs', 'cross', 'behind'];
+  const next = (from, chained) => {
+    const calmly = queue <= 1 && !chained; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null, spin: count % 4 === 0 });
+    queue--; left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
+  };
+  st.waiting = () => queue;
+  /** Ball werfen, aus jeder Lage. release bekommt den Ort, an dem er die Hände verlässt. */
   st.shoot = (to, release) => {
-    if (st.s > 0.01 || (act && w < 1)) return false; if (tt >= 0) { if (tt < WATCH) more = true; return true; }
-    if (act) {
-      const now = act.at(bt); if (!now.free) return false;
-      if (act.hold !== null && bt > act.hold && bt < act.until) { bt = act.hold; cue = act.cues.findIndex((c) => c[0] > bt); }
-      base = { ...act.at(bt), x: now.x, z: now.z, yaw: now.yaw, start: now };
-    } else base = { x: -0.12, z: -0.02, yaw: Math.PI, chair: 0, pose: POSES.sit, seat: true, start: { pose: hi > 0.01 ? blendPose(POSES.sit, greet, hi) : POSES.sit } };
-    goal = to; letGo = release; hiT = 0; hi = 0; tt = 0; w = 1; tcue = 0; again = more = thrown = false; return true;
+    if (st.s > 0.01 || ((act || tt >= 0) && w < 1)) return false; goal = to; letGo = release; queue = Math.min(QUEUE, queue + 1);
+    // Mitten im Ausholen oder Loslassen reiht sich der Wurf ein, sonst beginnt er sofort aus der jetzigen Haltung
+    if (tt >= 0) return true;
+    const now = act ? act.at(bt) : { x: -0.12, y: 0, z: -0.02, yaw: Math.PI, chair: 0, seat: true, pose: hi > 0.01 ? blendPose(POSES.sit, greet, hi) : POSES.sit };
+    hiT = 0; hi = 0; next(now); return true;
   };
   st.s = 0; st.pop = 0; st.type = 1;
 
@@ -76,15 +81,22 @@ export async function createActor(el, hero, holo, calm) {
     /* Pose */
     let br = null; hop += dt;
     if (act || tt >= 0) {
-      if (s > 0.012) w = Math.max(0, w - dt / 0.42); else if (w >= 1) { if (tt >= 0) tt += dt; else bt += dt; }
-      if (more && tt >= AFTER && tt < WATCH) { more = thrown = false; again = true; tt = AGAIN; tcue = 0; }
+      const pace = Math.max(flow, 1 + Math.min(1.7, queue * 0.4));
+      if (s > 0.012) w = Math.max(0, w - dt / 0.42); else if (w >= 1) { if (tt >= 0) tt += dt * (tt < shot.release + NEXT ? (shot.fancy ? Math.max(pace, 1.45) : pace) : 1); else bt += dt; }
       const ring = (list, n, t) => { while (n < list.length && list[n][0] <= t) { if (w >= 1) st.onCue?.(list[n][1], list[n][2]); n++; } return n; };
-      if (tt >= 0) tcue = ring(SHOOT_CUES, tcue, tt); else cue = ring(act.cues, cue, bt);
-      if (tt >= RELEASE && !thrown && w >= 1) { thrown = true; const r = shootAt(RELEASE - 1e-4, goal, base, again); letGo(toRoom(r.ball, r)); }
-      if (tt >= SHOOT_END) tt = -1; if (act && bt >= act.len) act = null; if (w <= 0) { act = null; tt = -1; }
-      br = tt >= 0 ? shootAt(tt, goal, base, again) : act ? act.at(bt) : null; if (!br) w = 0;
+      if (tt >= 0) {
+        tcue = ring(shot.cues, tcue, tt); const R = shot.release;
+        if (tt >= R && !sent && w >= 1 && queue >= 3) { const more = Math.min(2, queue - 1); left += more; queue -= more; }
+        while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; letGo(toRoom(r.ball, r)); }
+        if (queue && w >= 1 && sent >= left && tt >= R + NEXT) next(shot.at(tt), true);
+        // Danach steht die Figur mit dem Ball da und schaut in die Kamera
+        if (tt >= shot.len) { tt = -1; act = ACTS.look; bt = act.ready; cue = act.cues.findIndex((c) => c[0] > bt); }
+      } else cue = ring(act.cues, cue, bt);
+      if (act && bt >= act.len) act = null; if (w <= 0) { act = null; tt = -1; queue = 0; }
+      br = tt >= 0 ? shot.at(tt) : act ? act.at(bt) : null; if (!br) w = 0;
     }
-    held.visible = !!br?.ball; if (held.visible) { held.position.set(...br.ball); held.scale.setScalar(Math.max(0.001, (br.grow ?? 1) * w)); }
+    size += ((br?.ball ? w : 0) - size) * Math.min(1, dt * 16); if (!br?.ball) size = 0; held.visible = !!br?.ball;
+    if (held.visible) { held.position.set(...br.ball); held.scale.setScalar(Math.max(0.001, size)); held.rotation.set(0.35, br.roll || 0, 0.2); }
     const out = br ? w * w * (3 - 2 * w) : 0;
     fig.pose = hi > 0.002 ? blendPose(poseAt(s), greet, hi) : poseAt(s);
     st.type = (1 - span(s, 0.005, 0.05)) * (1 - hi) * (br ? 0 : 1); hero.busy = st.type; fig.offset.type = st.type; fig.offset.wave = hi;
