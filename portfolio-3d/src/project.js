@@ -24,7 +24,7 @@ const cap = (m) => (m.cap ? `<figcaption>${tx(m.cap)}</figcaption>` : '');
 /* ---------- Bausteine ---------- */
 function shot(m, eager) {
   const i = shots.push({ src: url(m.img), cap: m.cap }) - 1;
-  return `<figure class="shot${m.fit === 'contain' ? ' whole' : ''}${m.frame ? ' ' + m.frame : ''}"><button type="button" data-shot="${i}" aria-label="${UI[lang].zoom}: ${tx(m.cap) || ''}">${m.frame ? '<i class="dots"></i>' : ''}<img src="${url(m.img)}" alt="${tx(m.cap) || ''}" ${dim(id + '/' + m.img)} ${eager ? '' : 'loading="lazy"'}></button>${cap(m)}</figure>`;
+  return `<figure class="shot${m.fit ? ' whole' : ''}${m.fit === 'dark' ? ' dark' : ''}${m.frame ? ' ' + m.frame : ''}"><button type="button" data-shot="${i}" aria-label="${UI[lang].zoom}: ${tx(m.cap) || ''}">${m.frame ? '<i class="dots"></i>' : ''}<img src="${url(m.img)}" alt="${tx(m.cap) || ''}" ${dim(id + '/' + m.img)} ${eager ? '' : 'loading="lazy"'}></button>${cap(m)}</figure>`;
 }
 const watch = (m) => `<figure class="watch"><div class="case"><div class="face" data-live="${url('live/' + m.src, 'html')}">${m.video && !calm ? `<video src="${url(m.video, 'mp4')}" poster="${url(m.img)}" muted loop playsinline preload="none"></video>` : `<img src="${url(m.img)}" alt="" ${dim(id + '/' + m.img)}>`}<button type="button" class="btn go">${PLAY}${UI[lang].tryIt}</button></div></div>${cap(m)}</figure>`;
 function media(m, eager) {

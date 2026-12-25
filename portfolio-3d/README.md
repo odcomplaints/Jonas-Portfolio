@@ -28,7 +28,7 @@ Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Gro�
 - Alle Texte (Deutsch und Englisch) und die Reihenfolge der Bausteine stehen in `src/cases.js`. Oben in der Datei steht, welche Bausteine es gibt. Titel, Farbe, Schlagworte und Zahlen kommen aus `src/content.js`.
 - Bilder und Videos liegen in `public/projects/<id>/`. Bilder als WebP (höchstens etwa 1700 px breit), Videos als MP4 ohne Ton. `src/media.json` enthält die Bildgrößen, damit beim Laden nichts springt. Fehlt dort ein neues Bild, funktioniert es trotzdem.
 - `public/projects/magnetic-watchfaces/live/` ist der originale Code der drei Ziffernblätter, `public/projects/cipher-craft/app/` die gebaute App. Beide starten erst auf Klick.
-- Die kleinen Vorführungen (Deutschlandkarte, Pi-hole, Verschlüsselung, Grill Me, Rams-Zeichnungen) stehen in `src/demos.js`.
+- Die kleinen Vorführungen (Deutschlandkarte, Pi-hole, Verschlüsselung, Grill Me, Rams-Zeichnungen, Pluto-Umlauf und Quiz, Bezahlknopf, Opioid-Karte) stehen in `src/demos.js`.
 
 ## Fotografie
 
