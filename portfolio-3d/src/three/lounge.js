@@ -1,4 +1,4 @@
-// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball vorn neben dem Teppich.
+// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball vor dem Teppich.
 // Der Pixel-Pfeil über dem Automaten führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
@@ -78,12 +78,12 @@ function leather() {
         gl_FragColor=vec4(mix(c,c*vec3(.34,.25,.23),uNight),1.);\n#include <colorspace_fragment>\n}` });
 }
 const softBlob = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0.6 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.1,.05,.05,o*pow(max(0.,1.-d),1.5));}' });
-/** Freie Fläche vorn rechts neben dem Teppich. Hier liegt der Ball und wird jongliert. Nur beim Dribbeln führt ihn die Figur durchs ganze Zimmer. */
-export const PITCH = { x: [1.95, 2.74], z: [0.02, 0.82] };
+/** Freie Fläche vor dem Teppich, zur Kamera hin und links der Mitte. Hier liegt der Ball und wird jongliert. Nur beim Dribbeln führt ihn die Figur durchs ganze Zimmer. */
+export const PITCH = { x: [-0.6, 0.3], z: [1.58, 1.9] };
 /** Der Ball bewegt sich nie von allein, nur durch einen Klick oder die Figur, und kommt immer in PITCH zur Ruhe. */
 function football3d(root) {
   const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(BALL, 40, 28), leather()), sh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), softBlob());
-  sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(2.4, BALL, 0.55), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion();
+  sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(-0.3, BALL, 1.74), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion();
   const st = { mesh: m, onBounce: null, shade: sh }, G = 9.8, hit = (s) => s > 0.7 && st.onBounce?.(Math.min(1, s / 4));
   /** Ein Zeitschritt für Höhe und Tempo, k ist der waagerechte Anteil, der übrig bleibt. */
   const fall = (o, h, loud) => { o.vy -= G * h; o.y += o.vy * h; if (o.y < BALL) { o.y = BALL; if (o.vy < -0.5) { if (loud) hit(-o.vy); o.vy *= -0.62; } else o.vy = 0; } return Math.exp(-(o.y > BALL + 0.01 ? 0.1 : 1.5) * h); };

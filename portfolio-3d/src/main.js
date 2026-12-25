@@ -132,7 +132,7 @@ const lenis = calm ? null : new Lenis({ autoRaf: false, lerp: 0.11 });
 const target = (h) => (h === '#start' ? 0 : h === '#about' ? $('#about').offsetTop + innerHeight * 2.72 : $(h).getBoundingClientRect().top + scrollY - (h === '#contact' ? -90 : 0));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault();
-  const y = target(a.hash); lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo(0, y);
+  leaving = !!inside; const y = target(a.hash); lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo(0, y);
 });
 
 /* ---------- Bühnen ---------- */
@@ -187,14 +187,29 @@ function lounge(n, e) {
   L.hit(n); if (n === 'pic0' || n === 'pic1') { sound.play('shutter'); return snap(e); } sound.play(VOICE3[n] || 'hover');
 }
 /** Schwenk in einen Nachbarraum ('studio' links, 'lounge' rechts) oder mit null zurück ins Zimmer. */
-let inside = null;
+let inside = null, leaving = false; // leaving: ein Link der Navigation führt gerade aus dem Nachbarraum heraus
 const doors = () => { root.classList.toggle('studio', inside === 'studio'); root.classList.toggle('lounge', inside === 'lounge'); root.classList.toggle('evening', inside === 'lounge' && !!stages.hero.lounge?.evening); $('.to-studio').hidden = !!inside || !stages.hero.studio; $('.to-lounge').hidden = !!inside || !stages.hero.lounge; $('.to-room').hidden = !inside; $('.to-outfit').hidden = inside !== 'studio'; };
 function walk(to) {
-  const h = stages.hero; if (!h || inside === to || (to && (!h[to] || h.k > 0)) || pos > 0.3) return; const from = inside; inside = to; if (to) h.side = to;
+  const h = stages.hero; if (!h || inside === to || (to && (!h[to] || h.k > 0)) || pos > 0.3) return; const from = inside; inside = to; leaving = false; if (to) { h.side = to; if (scrollY) lenis ? lenis.scrollTo(0, { duration: 0.6 }) : scrollTo(0, 0); }
   if (h.studio) h.studio.over = -1; for (const r of [h.studio, h.lounge]) if (r) r.go.over = r.home.over = false;
   const focus = document.activeElement?.matches?.('.walk'); doors(); if (focus) $(to ? '.to-room' : '.to-' + from).focus();
   gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = to ? 1 : 0; h[h.side].skip(); } else gsap.to(h, { k: to ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
 }
+/* In den Nachbarräumen führt jedes Scrollen zurück an den Schreibtisch. Nach unten zum Hologramm geht es erst von dort. */
+let spun = 0, left = 0, grip = null;
+const beside = () => !leaving && !dlg.open && !project.isOpen() && (!!inside || (left > 0 && stages.hero.k > 0.01));
+const goHome = () => { if (!inside) return; left = performance.now(); walk(null); };
+const hush = (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return; const now = performance.now(), gap = now - spun; spun = now;
+  // Nachlauf vom Trackpad abfangen, bis kurz Ruhe war. Sonst rutscht die Seite gleich weiter nach unten.
+  if (beside() || (left && now - left < 2600 && gap < 140)) { hush(e); if (Math.abs(e.deltaY) > 3) goHome(); } else left = 0;
+}, { passive: false, capture: true });
+addEventListener('touchstart', (e) => { grip = e.touches.length === 1 && beside() ? e.touches[0].clientY : null; }, { passive: true, capture: true });
+addEventListener('touchmove', (e) => { if (grip === null || e.touches.length > 1) return; hush(e); if (Math.abs(e.touches[0].clientY - grip) > 24) goHome(); }, { passive: false, capture: true });
+addEventListener('keydown', (e) => {
+  if (!beside() || !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key) || (e.key === ' ' && e.target.closest?.('button,a'))) return; e.preventDefault(); goHome();
+});
 $('.to-studio').onclick = () => walk('studio'); $('.to-lounge').onclick = () => walk('lounge'); $('.to-room').onclick = () => walk(null); $('.to-outfit').onclick = openOutfits;
 // W wirft. Gedrückt halten geht auch, dann folgt Ball auf Ball, aber kein weiterer Stepback
 addEventListener('keydown', (e) => {
@@ -242,7 +257,8 @@ function direct() {
   const place = () => {
     const y = Math.max(0, scrollY), s = y / innerHeight, was = pos, before = scan; speed += Math.abs(y - lastY) * 0.12; lastY = y; pos = s; scan = scanAt(s);
     if (stages.holo) { stages.holo.s = s; stages.holo.scan = scan; } if (stages.actor) stages.actor.s = s; const h0 = stages.hero;
-    if (h0) { h0.s = s; if (inside && s > 0.3) { inside = null; gsap.killTweensOf(h0, 'k'); h0.k = 0; doors(); } }
+    if (inside && !leaving && s > was) { pos = scan = lastY = 0; scrollTo(0, 0); return goHome(); } // Bildlaufleiste gezogen
+    if (h0) { h0.s = s; if (inside && s > 0.3) { inside = null; leaving = false; gsap.killTweensOf(h0, 'k'); h0.k = 0; doors(); } }
     over.style.visibility = s < 1 ? 'visible' : 'hidden';
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();

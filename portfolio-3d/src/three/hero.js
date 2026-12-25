@@ -100,12 +100,12 @@ export async function createHero(el, progress) {
 
   if (can) { const c = (st.canShade = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), blob.material.clone())); c.rotation.x = -Math.PI / 2; c.position.set(0.575, 0.7765, -0.892); c.renderOrder = 1; st.scene.add(c); }
 
-  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(2, 2.95, 7.4), look2 = new THREE.Vector3(0.05, 0.98, -0.6), wing = () => (st.side === 'lounge' ? LX : CX), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
+  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(2, 2.95, 7.4), look2 = new THREE.Vector3(0.05, 0.98, -0.6), wing = () => (st.side === 'lounge' ? LX : CX), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0], [0, 0]];
   st.frame = (w, h) => {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
-    off[0] = mobile ? [0, -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03];
+    off[0] = mobile ? [0, -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03]; off[2] = mobile ? off[1] : [0, h * 0.045]; // Wohnzimmer: mehr Boden vor dem Teppich, dort liegt der Ball
     st.dist2 = mobile ? Math.max(1, 0.77 / a) : Math.max(1, 1.8 / a); cam.setViewOffset(w, h, ...off[0], w, h);
     st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
@@ -116,7 +116,7 @@ export async function createHero(el, progress) {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
     if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.4 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.16 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
-    if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
+    if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; const o = off[st.side === 'lounge' ? 2 : 1]; cam.view.offsetX = off[0][0] + (o[0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (o[1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };
   /** Bodenpunkt unter einer Stelle des Bildes (-1..1). */
   const onFloor = (x, y) => { const p = new THREE.Vector3(x, y, 0.5).unproject(cam).sub(cam.position); return p.multiplyScalar(-cam.position.y / p.y).add(cam.position); };
@@ -125,8 +125,8 @@ export async function createHero(el, progress) {
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
       g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.185) / st.w) * 2 - 1, -0.38));
       const was = st.side; st.side = 'studio'; aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX;
-      if (st.lounge) { st.side = 'lounge'; aim(0, 0, 1); cam.updateMatrixWorld(); const l = st.lounge.home; l.size = b.size; l.group.position.copy(st.mobile ? onFloor(-0.4, -0.59) : onFloor((-0.8 * st.cw) / st.w, -0.8)); l.group.position.x -= LX; }
-      st.side = was; aim(0, 0, st.side ? over() : 0); } };
+      if (st.lounge) { st.side = 'lounge'; shown = 0; aim(0, 0, 1); cam.updateMatrixWorld(); const l = st.lounge.home; l.size = b.size; l.group.position.copy(st.mobile ? onFloor(-0.4, -0.59) : onFloor((-0.8 * st.cw) / st.w, -0.8)); l.group.position.x -= LX; }
+      st.side = was; shown = -1; aim(0, 0, st.side ? over() : 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
   /* Nachbarräume: werden nachgeladen. side sagt, welcher dran ist, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
   st.k = 0; st.kWas = 0; st.s = 0; st.side = null; let room = true;

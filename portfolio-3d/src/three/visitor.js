@@ -84,7 +84,7 @@ export function createVisitor(scene, X) {
   function* trap() { const b = R.ball.pos; yield* face(Math.atan2(b.x - me.x, b.z - me.z)); R.ball.held = false; yield* hold(TRAP, 1.1, 0.2); }
   /** Den Ball am Fuß einmal quer durchs Zimmer führen: am Fernseher vorbei, um den Couchtisch, über den Teppich und zurück nach vorn. */
   function* dribble() {
-    const b = R.ball.pos, home = [rand(2.25, 2.5), rand(0.4, 0.6)], via = [[1.95, -0.45], [1.15, -0.98], [0.1, -0.95], [-0.72, -0.45], [-0.8, 0.45], [-0.25, 1.12], [0.85, 1.2], [1.75, 0.95]]; if (Math.random() < 0.5) via.reverse();
+    const b = R.ball.pos, home = [rand(-0.5, 0.15), rand(1.66, 1.82)], via = [[0.95, 1.35], [1.85, 0.85], [1.95, -0.45], [1.15, -0.98], [0.1, -0.95], [-0.72, -0.45], [-0.95, 0.5]]; if (Math.random() < 0.5) via.reverse();
     const path = new THREE.CatmullRomCurve3([[b.x, b.z], ...via, home].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), L = path.getLength(), t0 = path.getTangentAt(0), P = new THREE.Vector3(), LAG = 0.34;
     // Punkt nach s Metern, vor dem Start geradeaus nach hinten verlängert
     const on = (s) => (s < 0 ? P.set(b0.x + t0.x * s, 0, b0.z + t0.z * s) : path.getPointAt(Math.min(1, s / L), P)), b0 = { x: b.x, z: b.z };
