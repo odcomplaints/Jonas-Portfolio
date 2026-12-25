@@ -47,25 +47,25 @@ me = bpy.data.meshes.new('blanket'); me.from_pydata(vs, [], [[i * m_ + j, i * m_
 o.location = (W / 2 - .1, -.16, .578); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .022; so.offset = 1; o.modifiers.new('u', 'SUBSURF').render_levels = 1; o.modifiers['u'].levels = 1; C.append(_fin(o, 'blanket', mat(DRD, 1)))
 place(C, (-2.02, .22, 0), 78)
 
-# ---- Couchtisch mit Popcorn, Heften und Controller
-group('table'); TX, TY = .12, -.42; TZ = .375; P += [cyl('top', .46, .04, (TX, TY, TZ), mat(BLK, .45), bev=.012, v=64)]
-for a in (100, 220, 340): a = math.radians(a); P.append(tube('tl', [(TX + math.cos(a) * .3, TY + math.sin(a) * .3, TZ - .01), (TX + math.cos(a) * .37, TY + math.sin(a) * .37, .02)], .015, mat(BLK, .5)))
+# ---- Kleiner Beistelltisch mit Popcorn, Heften und Controller, steht links neben der Couch
+group('table'); TX, TY = -2.27, -1.36; TZ = .42; P += [cyl('top', .36, .036, (TX, TY, TZ), mat(BLK, .45), bev=.012, v=64)]
+for a in (100, 220, 340): a = math.radians(a); P.append(tube('tl', [(TX + math.cos(a) * .22, TY + math.sin(a) * .22, TZ - .01), (TX + math.cos(a) * .29, TY + math.sin(a) * .29, .02)], .015, mat(BLK, .5)))
 Z = TZ + .02
-P += [box('mag', (.24, .31, .014), (TX - .2, TY - .08, Z + .008), mat(WHT, .7), .003, (0, 0, .5)), box('mag2', (.22, .29, .014), (TX - .19, TY - .07, Z + .022), mat(RED, .7), .003, (0, 0, .22)), box('mt', (.12, .03, .002), (TX - .2, TY + .015, Z + .03), mat(WHT, .7), 0, (0, 0, .22))]
+P += [box('mag', (.24, .31, .014), (TX - .11, TY + .02, Z + .008), mat(WHT, .7), .003, (0, 0, .5)), box('mag2', (.22, .29, .014), (TX - .1, TY + .03, Z + .022), mat(RED, .7), .003, (0, 0, .22)), box('mt', (.12, .03, .002), (TX - .11, TY + .115, Z + .03), mat(WHT, .7), 0, (0, 0, .22))]
 def lathe(name, prof, loc, m, v=40):
     me = bpy.data.meshes.new(name); k = len(prof); me.from_pydata([(r * math.cos(2 * math.pi * i / v), r * math.sin(2 * math.pi * i / v), z) for r, z in prof for i in range(v)], [], [[j * v + i, j * v + (i + 1) % v, (j + 1) * v + (i + 1) % v, (j + 1) * v + i] for j in range(k - 1) for i in range(v)])
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.location = loc; return _fin(o, name, m)
-P.append(lathe('bowl', [(0, 0), (.06, 0), (.115, .05), (.135, .105), (.128, .105), (.106, .055), (0, .02)], (TX + .18, TY + .14, Z), mat(RED, .5)))
+P.append(lathe('bowl', [(0, 0), (.06, 0), (.115, .05), (.135, .105), (.128, .105), (.106, .055), (0, .02)], (TX + .17, TY + .11, Z), mat(RED, .5)))
 rnd = np.random.RandomState(4)
 for i in range(46):
-    a, r = rnd.uniform(0, 6.28), .108 * math.sqrt(rnd.rand()); P.append(ball('pop', rnd.uniform(.017, .024), (TX + .18 + math.cos(a) * r, TY + .14 + math.sin(a) * r, Z + .088 + (.108 - r) * .42 + rnd.uniform(-.006, .008)), mat('#f8ecd0' if i % 4 else '#f3d58f', .9), (1, rnd.uniform(.75, 1), .85), (rnd.rand() * 3, rnd.rand() * 3, 0), seg=10))
+    a, r = rnd.uniform(0, 6.28), .108 * math.sqrt(rnd.rand()); P.append(ball('pop', rnd.uniform(.017, .024), (TX + .17 + math.cos(a) * r, TY + .11 + math.sin(a) * r, Z + .088 + (.108 - r) * .42 + rnd.uniform(-.006, .008)), mat('#f8ecd0' if i % 4 else '#f3d58f', .9), (1, rnd.uniform(.75, 1), .85), (rnd.rand() * 3, rnd.rand() * 3, 0), seg=10))
 def pad(x, y, z, rot, c, k=1):
     """Controller"""
     o = [pillow('pb', (.115, .075, .036), (0, 0, 0), mat(c, .5), e=.45)] + [pillow('pg', (.05, .1, .034), (q * .056, -.03, -.004), mat(c, .5), (0, 0, q * .38), e=.6) for q in (-1, 1)] + [cyl('st', .0125, .02, (q * .026, -.022, .02), mat(BLK if c != BLK else GRY, .5), bev=.003, v=18) for q in (-1, 1)] + [cyl('bt', .0065, .008, (.047 + dx, .008 + dy, .018), mat(RED, .4), bev=0, v=12) for dx, dy in ((.011, 0), (-.011, 0), (0, .011), (0, -.011))] + [box('dp', (.026, .008, .008), (-.046, .008, .018), mat(DRK, .5), .002), box('dp', (.008, .026, .008), (-.046, .008, .018), mat(DRK, .5), .002)]
     bpy.context.view_layer.update(); M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Scale(k, 4)
     for q in o: q.matrix_world = M @ q.matrix_world
     P.extend(o)
-pad(TX + .12, TY - .24, Z + .024, .4, WHT, 1.25)
+pad(TX + .09, TY - .2, Z + .024, .4, WHT, 1.15)
 
 # ---- Sideboard aus Hohlblocksteinen und Betonplatten, Fernseher an der Wand, Konsole
 def concrete(name, a, b, scale=5):
@@ -97,6 +97,31 @@ tvs = quad('tv_screen', TW - .035, TH - .04, (BX, TVY - .0185, TVZ + .006), mat(
 group('console'); KX, KY, KZ = BX + .42, BY - .04, ZB - .152 + .0
 P += [box('kc', (.3, .24, .07), (KX, KY, KZ + .192), mat(BLK, .35), .014), box('kt', (.315, .255, .016), (KX, KY, KZ + .234), mat(WHT, .5), .007), box('kb', (.315, .255, .016), (KX, KY, KZ + .158), mat(WHT, .5), .007), box('kl', (.1, .004, .006), (KX + .06, KY - .121, KZ + .205), mat(RED, .4, 1.5), 0), box('ks', (.13, .004, .005), (KX - .06, KY - .121, KZ + .185), mat(GRY, .4), 0)]
 pad(BX - .62, BY - .06, ZB + .02, -.5, BLK, 1.15)
+
+# ---- DJ-Pult: Stehtisch mit Betonplatte, zwei Player, Mischpult und Pad-Controller. Hinten (+y) steht der DJ.
+# Drehteller, Anzeigen und Pads bewegen sich, sie entstehen in src/three/dj.js mit denselben Maßen.
+group('dj'); JX, JY, JZ = .2, -.28, .8; o = [box('dt', (1.72, .6, .055), (0, 0, JZ - .0275), CON2, .01)]
+for k in (-1, 1):
+    o += [tube('dl', [(k * .7, .2, JZ - .05), (k * .76, .25, .015)], .018, mat(BLK, .45)), tube('dl', [(k * .7, -.2, JZ - .05), (k * .76, -.25, .015)], .018, mat(BLK, .45)), box('dq', (.03, .46, .025), (k * .705, 0, JZ - .068), mat(BLK, .45), .006), tube('dr', [(k * .738, -.232, .28), (k * .738, .232, .28)], .012, mat(RED, .45))]
+o.append(tube('dr', [(-.738, 0, .28), (.738, 0, .28)], .012, mat(RED, .45)))
+def knob(x, y, z, r, c, h=.022): return [cyl('kn', r, h, (x, y, z + h / 2), mat(c, .5), r2=r * .86, bev=.002, v=20), box('kd', (.003, r * .8, .002), (x, y + r * .4, z + h + .0005), mat(WHT if c != WHT else BLK, .5), 0)]
+def fader(x, y, z, l, c, at=.3, flat=False):
+    a, b = ((l, .006), (.012, .026)) if flat else ((.006, l), (.026, .012)); d = (at - .5) * l * 1.4; return [box('fs', (*a, .002), (x, y, z), mat('#0c0b0d', .8), 0), box('fc', (*b, .016), (x + (d if flat else 0), y + (0 if flat else d), z + .009), mat(c, .5), .003)]
+for k in (-1, 1):   # Player
+    x, z = k * .42, JZ + .062
+    o += [box('pl', (.33, .42, .058), (x, 0, JZ + .033), mat(BLK, .5), .012), cyl('jr', .128, .016, (x, .055, z + .008), mat(SILV, .35), bev=.004, v=72), cyl('ji', .108, .008, (x, .055, z + .017), mat(DRK, .5), bev=.002, v=72)]
+    o += [box('ps', (.24, .1, .012), (x, -.137, z + .004), mat(DRK, .4), .004), cyl('pb', .017, .01, (x - .135, .172, z + .004), mat(RED, .4), bev=.002, v=24), cyl('pb', .017, .01, (x - .135, .128, z + .004), mat(BONE, .4), bev=.002, v=24)] + fader(x + .147, .02, z, .15, WHT, .4 + k * .15)
+    o += [box('hc', (.032, .016, .008), (x - .075 + i * .05, -.072, z + .003), mat([RED, BONE, GRY, RED][i], .5), .002) for i in range(4)]
+z = JZ + .078; o += [box('mx', (.3, .42, .074), (0, 0, JZ + .041), mat(WHT, .5), .012), box('mf', (.27, .39, .004), (0, 0, z), mat('#e3ddd7', .6), .001)]; z += .002
+for i in range(4):
+    x = -.099 + i * .066
+    for j in range(4): o += knob(x, -.155 + j * .05, z, .0125, [RED, BLK, BLK, DRK][j])
+    o += fader(x, .09, z, .1, BLK, [.75, .5, .85, .35][i])
+o += fader(0, .172, z, .11, RED, .35, True)
+z = JZ + .046; o += [box('pc', (.23, .3, .042), (.715, .02, JZ + .025), mat(DRD, .5), .012)] + [y for i in range(4) for y in knob(.715 - .072 + i * .048, -.1, z, .011, WHT)] + [box('pf', (.186, .186, .003), (.715, .05, z), mat(BLK, .6), .001)]
+# Dose Limo und zwei Platten links auf dem Tisch
+o += [box('lp', (.2, .2, .006), (-.7, .03, JZ + .004), mat(RED, .7), .001, (0, 0, .12)), box('lp', (.2, .2, .006), (-.705, .02, JZ + .011), mat(BONE, .7), .001, (0, 0, -.1)), cyl('lc', .075, .001, (-.705, .02, JZ + .0147), mat(BLK, .6), bev=0, v=48), cyl('lc', .024, .001, (-.705, .02, JZ + .0155), mat(RED, .6), bev=0, v=24)]
+place(o, (JX, JY, 0), 0)
 
 # ---- Eigene Standboxen: Gehäuse aus Beton, schwarze Front, je zwei rote Tieftöner, darüber Mittel- und Hochtöner
 CONE = []

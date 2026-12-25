@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Figure, POSES, blendPose } from './figure.js';
 import { walk, STRIDE } from './break.js';
 import { PITCH } from './lounge.js';
+import { DESK } from './dj.js';
 
 const PI = Math.PI, TAU = 2 * PI, clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t, S = POSES.stand;
 const ease = (x, a = 0, b = 1) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, near = (a, b) => a + Math.round((b - a) / TAU) * TAU;
@@ -46,9 +47,19 @@ function gamepad() {
 /* ---------- Räume ---------- */
 // from: von wo er kommt, block: runde Hindernisse [x, z, Radius]
 const ROOM = {
-  lounge: { from: [-6.6, 1.36], hello: [-0.95, 1.2], block: [[0.12, 0.42, 0.68], [-2.13, 0.3, 0.8], [-1.93, -0.72, 0.8], [2.78, -1.62, 0.42], [-0.68, -1.84, 0.5], [1.94, -1.84, 0.5]] },
+  lounge: { from: [-6.6, 2.75], hello: [-0.95, 1.2], block: [[-2.27, 1.36, 0.52], [-2.13, 0.3, 0.8], [-1.93, -0.72, 0.8], [2.78, -1.62, 0.42], [-0.68, -1.84, 0.5], [1.94, -1.84, 0.5]] },
   studio: { from: [6.6, 1.02], hello: [0.2, 1.0], block: [[2.05, 0.35, 0.52], [-2.45, -0.1, 0.65], [-1.98, -0.95, 0.5], [-0.76, 1.38, 0.24], [2.62, -1.82, 0.6]] },
 };
+
+/** Ums DJ-Pult herum: liegt es zwischen a und b, gibt das den nächsten Eckpunkt des kürzesten Wegs außen herum zurück. */
+const HX = DESK.w / 2, HZ = DESK.d / 2, CORNER = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => [DESK.x + x * (HX + 0.4), DESK.z + z * (HZ + 0.4)]);
+const inDesk = ([x, z], m = 0.28) => Math.abs(x - DESK.x) < HX + m && Math.abs(z - DESK.z) < HZ + m, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const crosses = (a, b) => { for (let i = 1; i < 24; i++) if (inDesk([mix(a[0], b[0], i / 24), mix(a[1], b[1], i / 24)])) return true; return false; };
+function detour(a, b) {
+  if (inDesk(a) || inDesk(b) || !crosses(a, b)) return null; let best = null, min = 99;
+  CORNER.forEach((p, i) => { if (crosses(a, p)) return; for (const q of [p, CORNER[(i + 1) % 4], CORNER[(i + 3) % 4]]) { if (crosses(q, b)) continue; const l = dist(a, p) + dist(p, q) + dist(q, b); if (l < min) { min = l; best = dist(a, p) < 0.1 ? q : p; } } });
+  return best;
+}
 
 export function createVisitor(scene, X) {
   const fig = new Figure(), me = { x: 0, z: 0, y: 0, yaw: 0, d: 0, amp: 0, tilt: 0 }, board = skateboard(), pad = gamepad(), group = new THREE.Group(); group.add(fig.root, board.g); fig.root.add(pad); scene.add(group); fig.root.traverse((m) => (m.frustumCulled = false)); group.visible = false; pad.visible = false; board.g.visible = false;
@@ -57,6 +68,12 @@ export function createVisitor(scene, X) {
   const body = new THREE.Box3(), tmp = new THREE.Vector3(), day = { hemi: new THREE.Color('#ffffff'), dusk: new THREE.Color('#8d83a8') };
   let side = null, script = null, wait = 0, shown = S, from = S, m = 1, blend = 0.25, target = S, flat = 1, hi = 0, bag = [], last = '', R = null, cam = null;
   const own = new Set([group, hemi, key, rim, lamp, key.target, rim.target]), st = { fig, onCue: null, here: false, owns: (o) => own.has(o) }, cue = (n, v) => st.onCue?.(n, v);
+  // Kopfhörer, sitzen nur beim Auflegen auf dem Kopf
+  const phones = new THREE.Group(); let phonesOn = 0, phonesK = 0; {
+    const M = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), band = new THREE.Mesh(new THREE.TorusGeometry(0.306, 0.016, 12, 48, PI).scale(1, 1.06, 1.7), M('#1d1c1e')); phones.add(band);
+    for (const s of [-1, 1]) for (const [r, h, x, c] of [[0.088, 0.05, 0.275, '#1d1c1e'], [0.075, 0.03, 0.31, '#e5322d'], [0.034, 0.012, 0.328, '#efe6da']]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.94, r, h, 36).rotateZ(-s * PI / 2), M(c)); o.position.set(s * x, -0.01, 0); phones.add(o); }
+    phones.position.set(0, 0.2, 0); phones.visible = false; fig.head.add(phones); phones.traverse((o) => (o.frustumCulled = false));
+  }
   const cut = (b = 0.25) => { from = shown; m = 0; blend = b; }, show = (p) => { target = p; };
 
   /* ---------- Bausteine ---------- */
@@ -65,8 +82,9 @@ export function createVisitor(scene, X) {
     cut(0.2); let speed = 0; const get = typeof where === 'function' ? where : () => where;
     for (let t = 0; t < max; ) {
       const dt = yield, [gx, gz] = get(); t += dt; let dx = gx - me.x, dz = gz - me.z; const D = Math.hypot(dx, dz); if (D < close) break;
+      const via = side === 'lounge' ? detour([me.x, me.z], [gx, gz]) : null; if (via) { dx = via[0] - me.x; dz = via[1] - me.z; }
       // Liegt etwas im Weg, zuerst einen Punkt daneben ansteuern
-      for (const [x, z, r] of side === 'lounge' ? [...ROOM.lounge.block, [R.ball.pos.x, R.ball.pos.z, 0.34]] : ROOM[side].block) { const ux = dx / D, uz = dz / D, px = x - me.x, pz = z - me.z, s = px * ux + pz * uz, q = px * uz - pz * ux; if (s > 0 && s < D && Math.abs(q) < r && Math.hypot(gx - x, gz - z) > r * 0.8) { const k = (q > 0 ? -1 : 1) * r * 1.12; dx = px + uz * k; dz = pz - ux * k; break; } }
+      if (!via) for (const [x, z, r] of side === 'lounge' ? [...ROOM.lounge.block, [R.ball.pos.x, R.ball.pos.z, 0.34]] : ROOM[side].block) { const ux = dx / D, uz = dz / D, px = x - me.x, pz = z - me.z, s = px * ux + pz * uz, q = px * uz - pz * ux; if (s > 0 && s < D && Math.abs(q) < r && Math.hypot(gx - x, gz - z) > r * 0.8) { const k = (q > 0 ? -1 : 1) * r * 1.12; dx = px + uz * k; dz = pz - ux * k; break; } }
       const want = near(Math.atan2(dx, dz), me.yaw), off = want - me.yaw, l = Math.hypot(dx, dz) || 1; me.yaw += off * Math.min(1, dt * 9);
       const goal = v * clamp(0.25 + D / 0.45) * Math.max(0.12, Math.cos(Math.min(1.5, Math.abs(off)))); speed += (goal - speed) * Math.min(1, dt * 7); const step = Math.min(D, speed * dt); me.x += (dx / l) * step; me.z += (dz / l) * step;
       const was = Math.floor(me.d / STRIDE + 0.5), run = Math.max(1, v / 1.5); me.d += step / run; if (Math.floor(me.d / STRIDE + 0.5) !== was) cue('step', 0.4); show(walk(me.d, Math.min(1.25, clamp(speed / 0.9) * (0.75 + run * 0.25))));
@@ -82,9 +100,9 @@ export function createVisitor(scene, X) {
   /* ---------- Wohnzimmer ---------- */
   /** Mit der Sohle auf dem Ball stehen bleiben. */
   function* trap() { const b = R.ball.pos; yield* face(Math.atan2(b.x - me.x, b.z - me.z)); R.ball.held = false; yield* hold(TRAP, 1.1, 0.2); }
-  /** Den Ball am Fuß einmal quer durchs Zimmer führen: am Fernseher vorbei, um den Couchtisch, über den Teppich und zurück nach vorn. */
+  /** Den Ball am Fuß einmal quer durchs Zimmer führen: am Fernseher vorbei, ums DJ-Pult, über den Teppich und zurück nach vorn. */
   function* dribble() {
-    const b = R.ball.pos, home = [rand(-0.5, 0.15), rand(1.66, 1.82)], via = [[0.95, 1.35], [1.85, 0.85], [1.95, -0.45], [1.15, -0.98], [0.1, -0.95], [-0.72, -0.45], [-0.95, 0.5]]; if (Math.random() < 0.5) via.reverse();
+    const b = R.ball.pos, home = [rand(-0.5, 0.15), rand(1.66, 1.82)], via = [[0.95, 1.35], [1.85, 0.85], [1.95, -0.45], [1.25, -0.98], [0.15, -0.98], [-0.8, -0.7], [-1.06, 0.4]]; if (Math.random() < 0.5) via.reverse();
     const path = new THREE.CatmullRomCurve3([[b.x, b.z], ...via, home].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), L = path.getLength(), t0 = path.getTangentAt(0), P = new THREE.Vector3(), LAG = 0.34;
     // Punkt nach s Metern, vor dem Start geradeaus nach hinten verlängert
     const on = (s) => (s < 0 ? P.set(b0.x + t0.x * s, 0, b0.z + t0.z * s) : path.getPointAt(Math.min(1, s / L), P)), b0 = { x: b.x, z: b.z };
@@ -147,6 +165,25 @@ export function createVisitor(scene, X) {
     const T = rand(9, 13); cut(0.2); for (let t = 0; t < T; ) { const dt = yield; t += dt; win -= dt; const k = 0.5 + 0.5 * Math.sin(t * 0.7), p = blendPose(COUCH, LEAN, ease(k)), j = Math.sin(t * 17) * 0.006; p.hl = [p.hl[0], p.hl[1] + j, p.hl[2]]; p.hr = [p.hr[0], p.hr[1] - j, p.hr[2]]; p.torso = [p.torso[0], p.torso[1], Math.sin(t * 1.9) * 0.05]; p.head = [p.head[0], p.head[1], Math.sin(t * 1.9 + 0.6) * 0.06]; const kick = Math.sin(t * 2.6) * 0.05; p.fl = [0.12, 0.38 + Math.max(0, kick) * 0.4, 0.38 + kick]; p.fr = [-0.12, 0.38 + Math.max(0, -kick) * 0.4, 0.38 - kick]; p.flr = [0.12 - kick * 3, 0.12, 0]; p.frr = [0.12 + kick * 3, -0.12, 0]; const g = ease(win, 0, 0.25) * ease(1.3 - win, 0, 0.2); show(g > 0 ? blendPose(p, { ...GOAL, fl: p.fl, fr: p.fr, flr: p.flr, frr: p.frr, hl: [GOAL.hl[0], GOAL.hl[1] + Math.sin(t * 14) * 0.03, 0.1] }, g) : p); if (Math.random() < dt * 3) cue('key', 0.5); }
     R.onGoal = null; pad.visible = false; cut(0.35); for (let t = 0; t < 0.7; ) { t += yield; const k = ease(t, 0.05, 0.65); me.x = mix(B[0], A[0], k); me.z = mix(B[1], A[1], k); show(keys(t, [[0, COUCH], [0.35, POSES.rise], [0.7, S]])); }
   }
+  /** Hinter dem Pult auflegen: Kopfhörer auf, scratchen, an den Reglern drehen, beim Bass gehen die Hände hoch. */
+  function* dj() {
+    yield* go(me.x < DESK.x ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 }); yield* go([DESK.x, DESK.z - 0.5], { near: 0.03 }); yield* face(0); const D = R.desk, Y = DESK.top + 0.13;
+    const BASE = { ...S, leg: [0.246], hip: [0, 0.585, 0], torso: [0.17, 0, 0], head: [0.12, 0, 0], fl: [0.13, 0.075, 0], fr: [-0.13, 0.075, 0], hl: [0.36, Y, 0.35], hr: [-0.36, Y, 0.35], hlr: [-1.35, 0, 0.2], hrr: [-1.35, 0, -0.2], pl: [1, 0.1, -0.5], pr: [-1, 0.1, -0.5] };
+    const EARS = { ...S, head: [0.02, 0, 0], hl: [0.33, 1.32, 0.02], hr: [-0.33, 1.32, 0.02], hlr: [PI, 0, 0.5], hrr: [PI, 0, -0.5], pl: [1, -0.1, 0.2], pr: [-1, -0.1, 0.2] };
+    // Im Takt wippen, zwei Schläge pro Sekunde
+    const nod = (p, t, k = 1) => { const b = Math.abs(Math.sin(t * PI * 2)) * k, w = Math.sin(t * PI * 2) * k; return { ...p, hip: [p.hip[0] + w * 0.02, p.hip[1] - b * 0.025, 0], torso: [p.torso[0] + b * 0.04, p.torso[1], p.torso[2] + w * 0.03], head: [p.head[0] + b * 0.14, p.head[1], p.head[2] + w * 0.05] }; };
+    let T = 0; phonesOn = 1; cue('grab', 0.4); yield* hold(EARS, 0.6, 0.22); D.live = 0.7;
+    const mix2 = function* (len) { cut(0.25); const s = Math.random() < 0.5 ? 1 : -1; for (let t = 0; t < len; ) { const dt = yield; t += dt; T += dt; const k = Math.floor(t / 0.8) % 2, tw = Math.sin(t * 9) * 0.02, x = [0.1, 0.03][k]; show(nod({ ...BASE, torso: [0.2, -s * 0.12, 0], [s > 0 ? 'hr' : 'hl']: [-s * x + tw, Y + 0.02, 0.36 + [0.06, -0.02][k]], [s > 0 ? 'hl' : 'hr']: [s * 0.36, Y, 0.35] }, T)); } };
+    const scratch = function* (s) { // s: 0 linker Teller aus Sicht der Kamera, das ist die rechte Hand
+      cut(0.18); D.held[s] = 1; const J = D.jogs[s], a0 = J.rotation.y; let n = 0, was = 0; const e = s ? 1 : -1, HAND = s ? 'hl' : 'hr', FREE = s ? 'hr' : 'hl';
+      for (let t = 0; t < 1.7; ) { const dt = yield; t += dt; T += dt; const live = ease(t, 0.15, 0.3) * ease(1.7 - t, 0, 0.15), a = Math.sin(t * 13) * 0.85 * live; J.rotation.y = a0 + a; if (t > 0.2 && t < 1.45 && Math.floor(t * 13 / PI) !== was) { was = Math.floor(t * 13 / PI); if (n++ % 2 === 0) cue('scratch', 0.8); }
+        show(nod({ ...BASE, torso: [0.2, e * 0.16, 0], head: [0.16, e * 0.2, 0], [HAND]: [e * (0.42 + Math.sin(a) * -0.06 * e), Y, 0.36 - Math.cos(a) * 0.02 + 0.02], [FREE]: [-e * 0.04 + Math.sin(t * 26) * 0.012, Y + 0.02, 0.28] }, T, 0.8)); }
+      D.held[s] = 0;
+    };
+    yield* mix2(1.6); yield* scratch(0); yield* scratch(1); if (Math.random() < 0.5) yield* scratch(0); yield* mix2(1.2); D.live = 1; R.bass();
+    cut(0.2); for (let t = 0; t < 4.6; ) { const dt = yield; t += dt; T += dt; const up = ease(t, 0.9, 1.15) * ease(4.4 - t, 0, 0.3), p = blendPose({ ...BASE, hr: [-0.05, Y + 0.02, 0.36] }, { ...BASE, torso: [-0.03, 0, 0], head: [-0.12, 0, 0], hr: [-0.3, 1.36 + Math.sin(T * PI * 4) * 0.045, 0.1], hrr: [PI, 0, -0.3], pr: [-1, -0.2, 0] }, up); show(nod(p, T, 1.25)); }
+    yield* mix2(1); if (Math.random() < 0.5) yield* scratch(1); D.live = 0; phonesOn = 0; yield* hold(EARS, 0.55, 0.22); yield* go(Math.random() < 0.5 ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 });
+  }
   /** Anlage aufdrehen und mitwippen. */
   function* groove() {
     yield* go([1.62, -1.2]); yield* face(2.7); yield* hold({ ...S, torso: [0.12, 0, 0], hr: [-0.05, 0.95, 0.42], hrr: [-1.5, 0, 0] }, 0.45); R.bass(); yield* go([1.05, -0.75], { v: 1.4 }); yield* face(0.2);
@@ -182,7 +219,7 @@ export function createVisitor(scene, X) {
   function* mirror() { yield* go([2.13, -0.78]); yield* face(2.72); yield* pause(0.7); for (const p of [FLEX, POSES.proud, { ...POSES.cross }].slice(Math.random() < 0.5 ? 0 : 1)) yield* hold((t) => ({ ...p, torso: [p.torso[0], Math.sin(t * 2) * 0.12, p.torso[2]] }), 1.5, 0.35); }
   function* photo() { yield* go([2.27, 0.86]); yield* face(-2.69); for (let n = 0; n < 2; n++) { let done = false; yield* hold((t) => { if (!done && t > 0.8) { done = true; R.flash(); cue('shutter'); } return { ...SHOOT, hip: [Math.sin(t * 2) * 0.02, 0.55, 0] }; }, 1.5, 0.3); } yield* hold(CHILL, 0.4); }
 
-  const ACTS = { lounge: { dribble, darts, play, groove, juggle, wave }, studio: { skate, browse, mirror, photo, wave } }, FIRST = { lounge: ['juggle', 'darts', 'play'], studio: ['browse', 'skate', 'mirror'] };
+  const ACTS = { lounge: { dj, dribble, darts, play, groove, juggle, wave }, studio: { skate, browse, mirror, photo, wave } }, FIRST = { lounge: ['dj', 'juggle', 'darts', 'play'], studio: ['browse', 'skate', 'mirror'] };
   function* live() {
     const r = ROOM[side]; [me.x, me.z] = r.from; me.yaw = me.x < 0 ? PI / 2 : -PI / 2; me.y = me.d = 0;
     if (side === 'studio') { bx = me.x; bz = me.z; me.yaw = 0; me.y = DECK; board.g.visible = true; yield* ride(r.hello[0], 1.75); yield* off(); } else yield* go(r.hello, { v: 2.3, near: 0.12 });
@@ -198,7 +235,7 @@ export function createVisitor(scene, X) {
   /** Zum Prüfen: eine bestimmte Beschäftigung sofort beginnen. */
   st.force = (n) => { bag = [n]; me.y = me.tilt = 0; R.ball?.park(); script = (function* () { yield* ACTS[side][n](); yield* live2(); })(); };
   function* live2() { for (;;) yield* pause(1); }
-  const leave = () => { if (R?.ball) R.ball.park(); if (R) R.onGoal = null; script = null; st.here = group.visible = pad.visible = board.g.visible = false; me.y = me.tilt = 0; hi = 0; };
+  const leave = () => { if (R?.ball) R.ball.park(); if (R) R.onGoal = null; if (R?.desk) { R.desk.live = 0; R.desk.held = [0, 0]; } phonesOn = phonesK = 0; phones.visible = false; script = null; st.here = group.visible = pad.visible = board.g.visible = false; me.y = me.tilt = 0; hi = 0; };
   /** on: Name des Raums, in dem die Kamera ganz angekommen ist, sonst null. room: der Raum selbst, night: Abend (0..1). */
   st.update = (t, dt, on, room, camera, night, seen) => {
     dtLast = dt; if (side && (!seen || seen !== side)) { leave(); side = null; } if (on && !side) { side = on; R = room; wait = 1.9; last = ''; bag = []; } if (!side) return;
@@ -206,6 +243,7 @@ export function createVisitor(scene, X) {
     if (!script) { if ((wait -= dt) > 0) return; script = live(); script.next(); shown = target = S; st.here = group.visible = true; }
     script.next(dt); m = Math.min(1, m + dt / blend); shown = m < 1 ? blendPose(from, target, ease(m)) : target; let p = shown;
     hi = Math.max(0, hi - dt); if (hi > 0) { const k = ease(hi, 0, 0.3) * ease(1.9 - hi, 0, 0.25), turn = Math.max(-1.7, Math.min(1.7, near(Math.atan2(cam.x - me.x, cam.z - me.z), me.yaw) - me.yaw)), a = turn * 0.65, c = Math.cos(a), s = Math.sin(a), H = [-0.42 + Math.sin(hi * 11) * 0.05, 1.22, 0.12], hand = [H[0] * c + H[2] * s, H[1], -H[0] * s + H[2] * c], pole = [-c - 0.1 * s, -0.5, s - 0.1 * c]; p = { ...p, hr: p.hr.map((v, i) => mix(v, hand[i], k)), hrr: p.hrr.map((v, i) => mix(v, [0, a, 2.95][i], k)), pr: p.pr.map((v, i) => mix(v, pole[i], k)), torso: [p.torso[0], mix(p.torso[1], a * 0.8, k), p.torso[2]], head: [mix(p.head[0], -0.1, k), mix(p.head[1], turn - a * 0.8, k), p.head[2]] }; }
+    phonesK += ((phonesOn ? 1 : 0) - phonesK) * Math.min(1, dt * 11); phones.visible = phonesK > 0.03; phones.scale.setScalar(Math.max(0.01, phonesK)); phones.position.y = 0.2 + (1 - phonesK) * 0.2;
     fig.pose = p; fig.root.position.set(me.x, me.y, me.z); fig.root.rotation.y = me.yaw; fig.tick(t, dt);
     if (pad.visible) { pad.position.set((p.hl[0] + p.hr[0]) / 2, (p.hl[1] + p.hr[1]) / 2 - 0.02, (p.hl[2] + p.hr[2]) / 2 + 0.085); pad.rotation.x = -0.5; }
     const riding = me.y >= DECK - 1e-3 && board.g.visible && Math.abs(me.x - bx) < 0.02; board.g.position.set(bx, (riding ? me.y : DECK) - 0.03, bz); board.g.rotation.z = riding ? me.tilt : 0; for (const w of board.wheels) w.rotation.z = spinW;

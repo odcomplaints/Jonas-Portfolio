@@ -117,7 +117,7 @@ export async function createHero(el, progress) {
   let shown = 0, lift = 0, was = 0;
   const aim = (x, y, e = 0) => {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
-    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.4 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.16 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
+    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.5 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.02 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
     if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; const o = off[st.side === 'lounge' ? 2 : 1]; cam.view.offsetX = off[0][0] + (o[0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (o[1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };

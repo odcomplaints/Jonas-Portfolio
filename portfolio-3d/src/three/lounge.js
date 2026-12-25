@@ -1,7 +1,8 @@
-// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball vor dem Teppich.
+// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, DJ-Pult, Dartscheibe, Lampe und ein Fußball vor dem Teppich.
 // Der Pixel-Pfeil über dem Automaten führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
+import { createDesk } from './dj.js';
 import { loadModel, loadTexture, propMaterial, propUniforms, pick, screen } from './stage.js';
 
 /** Mitte des Wohnzimmers im gemeinsamen Raum. */
@@ -9,7 +10,7 @@ export const LX = 12;
 /** Farbe, in die Boden und Wand am Abend auslaufen. Muss zu den gebackenen Rändern passen, pack.py gibt sie aus. */
 const DUSK = '#453e47';
 // Reihenfolge der Gruppen in lounge.py
-const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
+const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'dj', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
 const clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t, back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /* ---------- Fernseher ---------- */
@@ -170,11 +171,11 @@ export async function createLounge(scene, calm) {
   const plane = (n, order) => { const o = add(new THREE.Mesh(geo(n.replace('_n', '')), new THREE.MeshBasicMaterial({ map: T[n], transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }))); o.renderOrder = order; return o.material; };
   const day = [plane('lfloor', -1), plane('lwall', -1)], dusk = [plane('lfloor_n', -2), plane('lwall_n', -2)];
 
-  const go = goSign(), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)); scene.add(go.group); root.add(home.group); go.size = 0.86; go.group.position.set(1.83, 2.2, -0.45); go.group.rotation.y = -Math.PI / 18;
+  const go = goSign(), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)), desk = createDesk(), DJ = PROPS.indexOf('dj') * 0.075; root.add(desk.group); scene.add(go.group); root.add(home.group); go.size = 0.86; go.group.position.set(1.83, 2.2, -0.45); go.group.rotation.y = -Math.PI / 18;
   const on = new THREE.Color('#ffe2b0'), off = new THREE.Color('#e9dccb'), ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObject(o, false)[0]; };
   const BEATS = [0, 0.5, 1, 1.25, 1.75, 2, 2.5, 3, 3.25, 3.5, 4]; let beat = 0, was = 0;
   const L = {
-    root, go, home, ball, onPop: null, onBeat: null, dusk: new THREE.Color(DUSK), night: 0, evening: false, onGoal: null, onDart: null,
+    root, go, home, ball, desk, onPop: null, onBeat: null, dusk: new THREE.Color(DUSK), night: 0, evening: false, onGoal: null, onDart: null,
     skip: () => { U.uIn.value = END + 9; },
     at(st, x, y) {
       if (hit(st, home.mesh, x, y)) return 'home'; const b = hit(st, ball.mesh, x, y), p = pick(st, solid, x, y); if (b && b.distance < p.d + 0.05) return 'l:ball';
@@ -198,6 +199,8 @@ export async function createLounge(scene, calm) {
     game() { ch = 0; test1 = -1; L.hit('console'); },
     /** Basstest: die Membranen pumpen, der Fernseher zeigt den Pegel. */
     bass() { if (test1 >= 0) return; was = ch; ch = 2; test1 = 0; beat = 0; },
+    /** Klick aufs Pult: an einem der Teller scratchen. */
+    scratch() { L.hit('dj'); desk.scratch(Math.random() < 0.5 ? 0 : 1, 0.45); },
     light() { L.evening = !L.evening; L.hit('lamp'); return L.evening; },
     update(t, dt, e, inRoom) {
       go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; return; }
@@ -206,7 +209,7 @@ export async function createLounge(scene, calm) {
       for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k; bulb.material.color.copy(off).lerp(on, n); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
       bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
-      darts.update(dt, n); ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
+      darts.update(dt, n); { const y = clamp((U.uIn.value - DJ) / 0.75) - 1; desk.update(t, dt, n, 1 + 2.9 * y ** 3 + 1.9 * y * y); } ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
     },
   };
   ball.update(0); return L;
