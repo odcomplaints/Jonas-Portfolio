@@ -1,7 +1,10 @@
 {
   "name": "jonas-geiger-portfolio",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "3D-Portfolio von Jonas Geiger",
+  "author": "Jonas Geiger",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite",
