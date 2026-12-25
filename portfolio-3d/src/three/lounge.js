@@ -147,7 +147,7 @@ export async function createLounge(scene, calm) {
   const root = new THREE.Group(), U = Object.assign(propUniforms(), { uNight: { value: 0 }, uBass: { value: 0 } }), solid = [], geo = (n) => src.getObjectByName(n).geometry; root.position.x = LX; root.visible = false; scene.add(root);
   const club = createClub(root, LX, calm), add = (o) => { o.frustumCulled = false; root.add(o); return o; };
   for (const n of ['lounge', 'lrug', 'cones']) solid.push(add(new THREE.Mesh(geo(n), club.light(dual(T[n], T[n + '_n'], U, n === 'cones' ? PUMP : undefined)))));
-  let clock = 0, bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => Math.max(bass, desk.live * 0.75 * Math.abs(Math.cos(clock * Math.PI * 2)) ** 3))], tv = screen(640, 368, (...a) => chan[desk.on || desk.live > 0 || desk.lit > 0 ? 2 : ch](...a), 14);
+  let clock = 0, pump = 0, bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => Math.max(bass, desk.live * 0.75 * Math.abs(Math.cos(clock * Math.PI * 2)) ** 3))], tv = screen(640, 368, (...a) => chan[club.U.uW.value > 0.5 ? 2 : ch](...a), 14);
   solid.push(add(new THREE.Mesh(geo('tv_screen'), propMaterial(tv.tex, U))));
   const bulb = add(new THREE.Mesh(geo('bulb'), propMaterial(null, U, { color: '#e9dccb' }))), pics = [p0, p1].map((t, i) => { const g = geo('pic' + i); g.computeBoundingBox(); const b = g.boundingBox, r = (b.max.x - b.min.x) / (b.max.y - b.min.y), k = t.image.width / t.image.height; t.repeat.set(Math.min(1, r / k), Math.min(1, k / r)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); const m = add(new THREE.Mesh(g, club.light(propMaterial(t, U)))); solid.push(m); return m.material; });
   // Drei Polaroids zwischen den Bildern und dem Fernseher: Schatten, Foto, Reißzwecke
@@ -194,7 +194,7 @@ export async function createLounge(scene, calm) {
     scratch() { L.hit('dj'); desk.scratch(Math.random() < 0.5 ? 0 : 1, 0.45); },
     light() { L.evening = !L.evening; L.hit('lamp'); return L.evening; },
     update(t, dt, e, inRoom) {
-      go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; club.off(); return; }
+      go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); { const d = 1 - club.U.uW.value * 0.62 * (1 - club.U.uFlash.value); home.mesh.material[0].color.multiplyScalar(d); home.mesh.material[1].color.set('#a81d1c').multiplyScalar(d); } const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; club.off(); return; }
       if (e > 0.35) { const a = Math.floor((U.uIn.value - 0.1) / 0.075); U.uIn.value += dt * 0.95; const b = Math.floor((U.uIn.value - 0.1) / 0.075); if (b > a && b >= 0 && b < PROPS.length) L.onPop?.(); }
       U.uHit.value += dt; clock = t; tv.tick(t); const k = clamp((U.uIn.value - 0.1) / 0.9), want = L.evening ? 1 : 0; L.night += (want - L.night) * Math.min(1, calm ? 1 : dt * 5); if (Math.abs(want - L.night) < 0.004) L.night = want;
       // Beim Auflegen übernimmt das Clublicht. Erst wird es dunkel, dann wechseln die Texturen zurück auf den Tag, damit nichts aufblitzt.
@@ -202,7 +202,7 @@ export async function createLounge(scene, calm) {
       L.glow = Math.max(n, w) * clamp(e * 1.6 - 0.6); club.tint(L.clear.copy(PAPER).lerp(NIGHT, n));
       for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k * (1 - w); bulb.material.color.copy(off).lerp(on, n).multiplyScalar(1 - w * 0.8); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
-      bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
+      if (club.k > 0.9 && Math.floor(t * 2) !== pump) { pump = Math.floor(t * 2); bass = Math.max(bass, 0.45); } bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
       darts.update(dt, dim); { const y = clamp((U.uIn.value - DJ) / 0.75) - 1; desk.update(t, dt, dim, 1 + 2.9 * y ** 3 + 1.9 * y * y); } ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = dim; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
     },
   };

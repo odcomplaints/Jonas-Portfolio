@@ -24,7 +24,7 @@ export function createDesk() {
     field(0.215, 0.076, s * 0.42, DESK.top + 0.0735, 0.137, s < 0 ? 0 : 0.5, 0.5, s < 0 ? 0.5 : 1, 1);
   }
   field(0.17, 0.17, 0.715, DESK.top + 0.0495, -0.05, 0, 0, 0.5, 0.5); field(0.022, 0.13, 0, DESK.top + 0.0815, -0.09, 0.5, 0, 0.56, 0.5);
-  const st = { group, live: 0, on: false, held: [0, 0], lit: 0, jogs }, rub = [0, 0], pads = new Float32Array(16); let frame = -1, on = 0;
+  const st = { group, live: 0, held: [0, 0], lit: 0, jogs }, rub = [0, 0], pads = new Float32Array(16); let frame = -1, on = 0;
   /** Einen Teller s (0 links, 1 rechts) für eine Weile hin und her reiben. */
   st.scratch = (s, sec = 0.5) => { rub[s] = sec; st.lit = Math.max(st.lit, sec + 0.8); };
   st.update = (t, dt, night, size) => {

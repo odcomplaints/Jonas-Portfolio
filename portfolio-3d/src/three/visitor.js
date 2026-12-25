@@ -66,7 +66,7 @@ export function createVisitor(scene, X) {
   const fig = new Figure(), me = { x: 0, z: 0, y: 0, yaw: 0, d: 0, amp: 0, tilt: 0 }, board = skateboard(), sparks = createSparks(), pad = gamepad(), group = new THREE.Group(); group.add(fig.root, board.g, sparks.mesh); fig.root.add(pad); scene.add(group); fig.root.traverse((m) => (m.frustumCulled = false)); group.visible = false; pad.visible = false; board.g.visible = false;
   const hemi = new THREE.HemisphereLight('#ffffff', '#b9a79c', 2.3), key = new THREE.DirectionalLight('#fff1e6', 1.9), rim = new THREE.DirectionalLight('#ffffff', 0.7), lamp = new THREE.PointLight('#ffb469', 0, 0, 1.6); scene.add(hemi, key, rim, key.target, rim.target, lamp);
   const shade = (w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.1,.05,.045,o*pow(max(0.,1.-d),1.6));}' })); m.renderOrder = 2; group.add(m); return m; }, blob = shade(0.85, 0.85), under = shade(1.05, 0.42);
-  const body = new THREE.Box3(), tmp = new THREE.Vector3(), day = { hemi: new THREE.Color('#ffffff'), dusk: new THREE.Color('#8d83a8'), club: new THREE.Color('#ff8f86'), red: new THREE.Color('#ff3226') };
+  const body = new THREE.Box3(), tmp = new THREE.Vector3(), day = { hemi: new THREE.Color('#ffffff'), dusk: new THREE.Color('#8d83a8'), club: new THREE.Color('#ffd2c8'), red: new THREE.Color('#ff3226') };
   let side = null, script = null, wait = 0, shown = S, from = S, m = 1, blend = 0.25, target = S, flat = 1, hi = 0, bag = [], last = '', R = null, cam = null;
   const own = new Set([group, hemi, key, rim, lamp, key.target, rim.target]), st = { fig, onCue: null, here: false, owns: (o) => own.has(o) }, cue = (n, v) => st.onCue?.(n, v);
   // Kopfhörer, sitzen nur beim Auflegen auf dem Kopf
@@ -168,7 +168,6 @@ export function createVisitor(scene, X) {
   }
   /** Hinter dem Pult auflegen: Kopfhörer auf, scratchen, an den Reglern drehen, beim Bass gehen die Hände hoch. */
   function* dj() {
-    R.desk.on = true; // schon auf dem Weg zum Pult: der Fernseher zeigt den Pegel
     yield* go(me.x < DESK.x ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 }); yield* go([DESK.x, DESK.z - 0.5], { near: 0.03 }); yield* face(0); const D = R.desk, Y = DESK.top + 0.13;
     const BASE = { ...S, leg: [0.246], hip: [0, 0.585, 0], torso: [0.17, 0, 0], head: [0.12, 0, 0], fl: [0.13, 0.075, 0], fr: [-0.13, 0.075, 0], hl: [0.36, Y, 0.35], hr: [-0.36, Y, 0.35], hlr: [-1.35, 0, 0.2], hrr: [-1.35, 0, -0.2], pl: [1, 0.1, -0.5], pr: [-1, 0.1, -0.5] };
     const EARS = { ...S, head: [0.02, 0, 0], hl: [0.33, 1.32, 0.02], hr: [-0.33, 1.32, 0.02], hlr: [PI, 0, 0.5], hrr: [PI, 0, -0.5], pl: [1, -0.1, 0.2], pr: [-1, -0.1, 0.2] };
@@ -184,7 +183,7 @@ export function createVisitor(scene, X) {
     };
     yield* mix2(1.6); yield* scratch(0); yield* scratch(1); if (Math.random() < 0.5) yield* scratch(0); yield* mix2(1.2); D.live = 1; R.bass();
     cut(0.2); for (let t = 0; t < 4.6; ) { const dt = yield; t += dt; T += dt; const up = ease(t, 0.9, 1.15) * ease(4.4 - t, 0, 0.3), p = blendPose({ ...BASE, hr: [-0.05, Y + 0.02, 0.36] }, { ...BASE, torso: [-0.03, 0, 0], head: [-0.12, 0, 0], hr: [-0.3, 1.36 + Math.sin(T * PI * 4) * 0.045, 0.1], hrr: [PI, 0, -0.3], pr: [-1, -0.2, 0] }, up); show(nod(p, T, 1.25)); }
-    yield* mix2(1); if (Math.random() < 0.5) yield* scratch(1); D.live = 0; phonesOn = 0; yield* hold(EARS, 0.55, 0.22); D.on = false; yield* go(Math.random() < 0.5 ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 });
+    yield* mix2(1); if (Math.random() < 0.5) yield* scratch(1); D.live = 0; phonesOn = 0; yield* hold(EARS, 0.55, 0.22); yield* go(Math.random() < 0.5 ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 });
   }
   /** Anlage aufdrehen und mitwippen. */
   function* groove() {
@@ -245,9 +244,9 @@ export function createVisitor(scene, X) {
   st.at = (ray) => st.here && !!ray.intersectBox(body, tmp);
   st.greet = () => { hi = 1.9; };
   /** Zum Prüfen: eine bestimmte Beschäftigung sofort beginnen. */
-  st.force = (n) => { bag = [n]; me.y = me.tilt = turn = 0; R.ball?.park(); if (R.desk) { R.desk.on = false; R.desk.live = 0; } script = (function* () { yield* ACTS[side][n](); yield* live2(); })(); };
+  st.force = (n) => { bag = [n]; me.y = me.tilt = turn = 0; R.ball?.park(); if (R.desk) { R.desk.live = 0; } script = (function* () { yield* ACTS[side][n](); yield* live2(); })(); };
   function* live2() { for (;;) yield* pause(1); }
-  const leave = () => { if (R?.ball) R.ball.park(); if (R) R.onGoal = null; if (R?.desk) { R.desk.on = false; R.desk.live = 0; R.desk.held = [0, 0]; } phonesOn = phonesK = 0; phones.visible = false; script = null; st.here = group.visible = pad.visible = board.g.visible = false; me.y = me.tilt = turn = 0; hi = 0; };
+  const leave = () => { if (R?.ball) R.ball.park(); if (R) R.onGoal = null; if (R?.desk) { R.desk.live = 0; R.desk.held = [0, 0]; } phonesOn = phonesK = 0; phones.visible = false; script = null; st.here = group.visible = pad.visible = board.g.visible = false; me.y = me.tilt = turn = 0; hi = 0; };
   /** on: Name des Raums, in dem die Kamera ganz angekommen ist, sonst null. room: der Raum selbst, night: Abend (0..1). */
   st.update = (t, dt, on, room, camera, night, seen) => {
     dtLast = dt; if (side && (!seen || seen !== side)) { leave(); side = null; } if (on && !side) { side = on; R = room; wait = 1.9; last = ''; bag = []; } if (!side) return;
@@ -263,7 +262,7 @@ export function createVisitor(scene, X) {
     body.min.set(ox + me.x - 0.3, up, me.z - 0.28); body.max.set(ox + me.x + 0.3, up + (p.hip[1] < 0.3 ? 0.7 : 1.5), me.z + 0.28);
     // Licht des Raums: bei Tag wie im Zimmer, am Abend von der Lampe und vom Fernseher
     hemi.intensity = mix(2.3, 1.15, night); hemi.color.copy(day.hemi).lerp(day.dusk, night); key.intensity = mix(1.9, 0.35, night); rim.intensity = mix(0.7, 0.8, night); rim.color.setRGB(1, 1 - night * 0.62, 1 - night * 0.66); lamp.intensity = night * 5.5;
-    if (R?.club?.k) { const w = R.club.U.uW.value, f = R.club.U.uFlash.value; hemi.intensity = mix(hemi.intensity, 0.55 + f * 1.9, w); hemi.color.lerp(day.club, w * (1 - f)); key.intensity = mix(key.intensity, 0.12 + f * 1.8, w); rim.intensity = mix(rim.intensity, 3.2, w); rim.color.lerp(day.red, w * (1 - f)); lamp.intensity *= 1 - w; }
+    if (R?.club?.k) { const w = R.club.U.uW.value, f = R.club.U.uFlash.value; hemi.intensity = mix(hemi.intensity, 0.5 + f * 2, w); hemi.color.lerp(day.club, w * (1 - f)); key.intensity = mix(key.intensity, 0.05 + R.club.U.uKey.value * 2.5 + f * 1.6, w); rim.intensity = mix(rim.intensity, 3.2, w); rim.color.lerp(day.red, w * (1 - f)); lamp.intensity *= 1 - w; }
     key.position.set(ox - 3, 4, 4); key.target.position.set(ox, 0, 0); rim.position.set(ox + (night ? 0.62 : 3), night ? 1.6 : 3, -3); rim.target.position.set(ox, 0.8, 0); lamp.position.set(ox - 1.75, 1.6, -0.66);
   };
   return st;
