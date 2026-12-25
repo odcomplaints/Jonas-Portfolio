@@ -1,4 +1,4 @@
-// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball, den man kicken kann.
+// Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, Dartscheibe, Lampe und ein Fußball vorn neben dem Teppich.
 // Der Pixel-Pfeil über dem Automaten führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
@@ -10,7 +10,7 @@ export const LX = 12;
 const DUSK = '#453e47';
 // Reihenfolge der Gruppen in lounge.py
 const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
-const clamp = (x) => Math.min(1, Math.max(0, x)), back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
+const clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t, back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /* ---------- Fernseher ---------- */
 const PX = 8;
@@ -78,28 +78,29 @@ function leather() {
         gl_FragColor=vec4(mix(c,c*vec3(.34,.25,.23),uNight),1.);\n#include <colorspace_fragment>\n}` });
 }
 const softBlob = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0.6 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.1,.05,.05,o*pow(max(0.,1.-d),1.5));}' });
-/** Der Ball rollt, springt und prallt am Rand, am Couchtisch und an der Pflanze ab. */
+/** Freie Fläche vorn rechts neben dem Teppich. Nur hier liegt und spielt sich der Ball, nie vor Fernseher oder Sofa. */
+export const PITCH = { x: [1.95, 2.74], z: [0.02, 0.82] };
+/** Der Ball bewegt sich nie von allein, nur durch einen Klick oder die Figur, und bleibt immer in PITCH. */
 function football3d(root) {
   const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(BALL, 40, 28), leather()), sh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), softBlob());
-  sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(1.75, BALL, 0.55), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion(); let idle = 2.5;
-  const X = [-1.02, 2.72], Z = [-1.42, 1.62], ROUND = [[0.12, 0.42, 0.46], [2.78, -1.62, 0.2]], st = { mesh: m, onBounce: null, shade: sh };
-  const hit = (s) => s > 0.7 && st.onBounce?.(Math.min(1, s / 4));
-  st.kick = (dx, dz, k = 1) => { const l = Math.hypot(dx, dz) || 1; v.set((dx / l) * 3.3 * k, 2.6 * k + Math.random() * 0.8 * k, (dz / l) * 3.3 * k); idle = 7 + Math.random() * 4; };
+  sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(2.4, BALL, 0.55), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion();
+  const st = { mesh: m, onBounce: null, shade: sh }, G = 9.8, hit = (s) => s > 0.7 && st.onBounce?.(Math.min(1, s / 4));
+  /** Ein Zeitschritt für Höhe und Tempo, k ist der waagerechte Anteil, der übrig bleibt. */
+  const fall = (o, h, loud) => { o.vy -= G * h; o.y += o.vy * h; if (o.y < BALL) { o.y = BALL; if (o.vy < -0.5) { if (loud) hit(-o.vy); o.vy *= -0.62; } else o.vy = 0; } return Math.exp(-(o.y > BALL + 0.01 ? 0.1 : 1.5) * h); };
+  /** Mit Schwung up so anstoßen, dass der Ball genau bei (x, z) ausrollt: erst den Weg bei Tempo 1 ausrechnen, dann teilen. */
+  st.to = (x, z, up) => { x = Math.min(PITCH.x[1], Math.max(PITCH.x[0], x)); z = Math.min(PITCH.z[1], Math.max(PITCH.z[0], z)); const o = { y: p.y, vy: up }; let k = 1, way = 0; for (let n = 0; n < 1500 && k > 0.002; n++) { way += k / 180; k *= fall(o, 1 / 180); } st.held = false; v.set((x - p.x) / way, up, (z - p.z) / way); };
   st.pos = p; st.held = false; st.speed = () => Math.hypot(v.x, v.z);
   st.spin = (a) => m.quaternion.premultiply(q.setFromAxisAngle(ax.set(-1, 0, 0), a));
-  st.update = (dt, calm) => {
-    if (st.held) { v.set(0, 0, 0); idle = 6; } else step(dt, calm);
+  /** Um eine kleine Strecke rollen, wenn die Figur den Ball führt. */
+  st.roll = (dx, dz) => { const l = Math.hypot(dx, dz); if (l > 1e-5) m.quaternion.premultiply(q.setFromAxisAngle(ax.set(dz / l, 0, -dx / l), l / BALL)); };
+  st.update = (dt) => {
+    if (st.held) v.set(0, 0, 0); else step(dt);
     m.position.copy(p); sh.position.x = p.x; sh.position.z = p.z; const up = p.y - BALL; sh.scale.setScalar(1 + up * 0.7); sh.material.uniforms.o.value = 0.62 / (1 + up * 2.4);
   };
-  const step = (dt, calm) => {
-    if (!calm && (idle -= dt) < 0) { idle = 8 + Math.random() * 5; const a = Math.atan2(0.5 - p.z, 1.6 - p.x) + (Math.random() - 0.5) * 1.6; v.x += Math.cos(a) * 0.9; v.z += Math.sin(a) * 0.9; }
+  const o = { y: BALL, vy: 0 }, step = (dt) => {
     for (let n = 3, h = dt / 3; n--; ) {
-      v.y -= 9.8 * h; p.addScaledVector(v, h);
-      if (p.y < BALL) { p.y = BALL; if (v.y < -0.5) { hit(-v.y); v.y *= -0.62; } else v.y = 0; }
-      const air = p.y > BALL + 0.01, f = Math.exp(-(air ? 0.1 : 0.85) * h); v.x *= f; v.z *= f;
-      for (const [a, [lo, hi]] of [['x', X], ['z', Z]]) if (p[a] < lo || p[a] > hi) { p[a] = p[a] < lo ? lo : hi; hit(Math.abs(v[a])); v[a] *= -0.68; }
-      for (const [x, z, r] of ROUND) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), R = r + BALL; if (d < R && p.y < 0.62) { const nx = dx / (d || 1), nz = dz / (d || 1), s = v.x * nx + v.z * nz; p.x = x + nx * R; p.z = z + nz * R; if (s < 0) { hit(-s); v.x -= 1.65 * s * nx; v.z -= 1.65 * s * nz; } } }
-      const s = Math.hypot(v.x, v.z); if (s > 0.004) { ax.set(v.z / s, 0, -v.x / s); m.quaternion.premultiply(q.setFromAxisAngle(ax, (s * h) / BALL)); }
+      p.x += v.x * h; p.z += v.z * h; o.y = p.y; o.vy = v.y; const f = fall(o, h, true); p.y = o.y; v.set(v.x * f, o.vy, v.z * f);
+      const s = Math.hypot(v.x, v.z); if (s < 0.012) v.x = v.z = 0; else { ax.set(v.z / s, 0, -v.x / s); m.quaternion.premultiply(q.setFromAxisAngle(ax, (s * h) / BALL)); }
     }
   };
   return st;
@@ -178,7 +179,12 @@ export async function createLounge(scene, calm) {
       return p.g < 0 ? null : 'l:' + PROPS[p.g];
     },
     hit: (name) => { U.uHot.value = PROPS.indexOf(name); U.uHit.value = 0; },
-    kick() { const x = ball.pos.x, z = ball.pos.z; ball.kick(0.9 - x + (Math.random() - 0.5) * 2.4, z > 0.3 ? -1 - Math.random() : 1 + Math.random(), 0.85 + Math.random() * 0.35); },
+    /** Klick auf den Ball: hüpft zu einer anderen Stelle der Ballfläche, möglichst weit an der Figur (who) vorbei. */
+    kick(who) {
+      const b = ball.pos; let best = -1, to = [b.x, b.z];
+      for (let i = 0; i < 24; i++) { const x = mix(...PITCH.x, Math.random()), z = mix(...PITCH.z, Math.random()), dx = x - b.x, dz = z - b.z, l = Math.hypot(dx, dz); if (l < 0.3) continue; const u = who ? clamp(((who.x - b.x) * dx + (who.z - b.z) * dz) / (l * l)) : 0, free = who ? Math.min(0.45, Math.hypot(b.x + dx * u - who.x, b.z + dz * u - who.z)) : 0.45, score = free * 3 + Math.min(l, 0.6) + Math.random() * 0.2; if (score > best) { best = score; to = [x, z]; } }
+      ball.to(...to, 2.9 + Math.random() * 0.7);
+    },
     /** Pfeil auf die Scheibe werfen, gibt die Punkte zurück. */
     dart: (from) => darts.throwFrom(from), clearDarts: () => darts.clear(),
     /** Ein Klick wirft von der Kamera aus. */
@@ -198,8 +204,8 @@ export async function createLounge(scene, calm) {
       for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k; bulb.material.color.copy(off).lerp(on, n); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
       bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
-      darts.update(dt, n); ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; if (e > 0.9) ball.update(dt, calm); else ball.mesh.position.copy(ball.pos);
+      darts.update(dt, n); ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
     },
   };
-  ball.update(0, true); return L;
+  ball.update(0); return L;
 }

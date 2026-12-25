@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Figure, POSES, blendPose } from './figure.js';
 import { walk, STRIDE } from './break.js';
+import { PITCH } from './lounge.js';
 
 const PI = Math.PI, TAU = 2 * PI, clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t, S = POSES.stand;
 const ease = (x, a = 0, b = 1) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, near = (a, b) => a + Math.round((b - a) / TAU) * TAU;
@@ -14,8 +15,7 @@ const keys = (t, k) => { let i = k.length - 1; while (i && t < k[i][0]) i--; con
 const CHILL = { ...S, hip: [0.03, 0.59, 0], torso: [-0.03, 0, -0.04], head: [-0.08, 0, 0.09] };
 const JOY = { ...S, torso: [-0.1, 0, 0], head: [-0.2, 0, 0], hl: [0.32, 1.32, 0.05], hr: [-0.32, 1.32, 0.05], hlr: [PI, 0, 0.3], hrr: [PI, 0, -0.3], pl: [1, -0.2, 0], pr: [-1, -0.2, 0] };
 const FLEX = { ...S, torso: [-0.07, 0, 0], head: [-0.06, 0.12, 0.08], hl: [0.33, 1.2, 0.05], hr: [-0.33, 1.2, 0.05], hlr: [PI, 0, 0.35], hrr: [PI, 0, -0.35], pl: [1, -0.25, 0], pr: [-1, -0.25, 0] };
-const BACK = { ...S, leg: [0.246], hip: [0.03, 0.57, 0], torso: [0.1, 0.28, 0], head: [0.2, -0.2, 0], fr: [-0.11, 0.2, -0.27], frr: [0.7, -0.1, 0], fl: [0.12, 0.075, 0.03], hl: [0.36, 0.72, 0.22], hr: [-0.38, 0.68, -0.2] };
-const KICK = { ...S, leg: [0.246], hip: [0.02, 0.575, 0.02], torso: [-0.12, -0.32, 0], head: [0.14, 0.2, 0], fr: [-0.05, 0.2, 0.36], frr: [-0.35, 0.1, 0], fl: [0.12, 0.075, 0], hl: [0.4, 0.74, -0.2], hr: [-0.36, 0.7, 0.24] };
+const TRAP = { ...S, leg: [0.246], hip: [0.03, 0.58, 0], torso: [-0.02, 0.12, 0], head: [-0.06, 0, 0.08], fr: [-0.06, 0.32, 0.27], frr: [-0.1, 0, 0], fl: [0.12, 0.075, 0], hl: [0.27, 0.6, -0.02], hr: [-0.27, 0.6, 0.02], hlr: [0, 0.4, -0.6], hrr: [0, -0.4, 0.6] };
 const AIM = { ...S, torso: [0.04, 0.3, 0], head: [-0.06, -0.3, 0], hr: [-0.13, 1.17, 0.3], hrr: [-2.6, 0, 0], pr: [-0.7, -0.8, 0.1], hl: [0.28, 0.55, 0.02], fr: [-0.1, 0.075, 0.13], fl: [0.13, 0.075, -0.09] };
 const WIND = { ...AIM, hr: [-0.15, 1.18, 0.15], hrr: [-3, 0, 0] }, FLY = { ...AIM, torso: [0.12, 0.2, 0], head: [-0.14, -0.2, 0], hr: [-0.12, 1.14, 0.46], hrr: [-1.6, 0, 0] };
 const COUCH = { ...POSES.sit, leg: [0.335], hip: [0, 0.665, 0], torso: [-0.12, 0.24, 0], head: [0.05, 0.46, 0], fl: [0.13, 0.085, 0.4], fr: [-0.13, 0.085, 0.43], flr: [0, 0.15, 0], frr: [0, -0.15, 0], kl: [0.12, 1, 0.9], kr: [-0.12, 1, 0.9], hl: [0.13, 0.83, 0.33], hr: [-0.05, 0.83, 0.36], hlr: [-1.5, 0, 0.5], hrr: [-1.5, 0, -0.5], pl: [1, -0.6, -0.2], pr: [-1, -0.6, -0.2] };
@@ -65,7 +65,7 @@ export function createVisitor(scene, X) {
     for (let t = 0; t < max; ) {
       const dt = yield, [gx, gz] = get(); t += dt; let dx = gx - me.x, dz = gz - me.z; const D = Math.hypot(dx, dz); if (D < close) break;
       // Liegt etwas im Weg, zuerst einen Punkt daneben ansteuern
-      for (const [x, z, r] of ROOM[side].block) { const ux = dx / D, uz = dz / D, px = x - me.x, pz = z - me.z, s = px * ux + pz * uz, q = px * uz - pz * ux; if (s > 0 && s < D && Math.abs(q) < r && Math.hypot(gx - x, gz - z) > r * 0.8) { const k = (q > 0 ? -1 : 1) * r * 1.12; dx = px + uz * k; dz = pz - ux * k; break; } }
+      for (const [x, z, r] of side === 'lounge' ? [...ROOM.lounge.block, [R.ball.pos.x, R.ball.pos.z, 0.34]] : ROOM[side].block) { const ux = dx / D, uz = dz / D, px = x - me.x, pz = z - me.z, s = px * ux + pz * uz, q = px * uz - pz * ux; if (s > 0 && s < D && Math.abs(q) < r && Math.hypot(gx - x, gz - z) > r * 0.8) { const k = (q > 0 ? -1 : 1) * r * 1.12; dx = px + uz * k; dz = pz - ux * k; break; } }
       const want = near(Math.atan2(dx, dz), me.yaw), off = want - me.yaw, l = Math.hypot(dx, dz) || 1; me.yaw += off * Math.min(1, dt * 9);
       const goal = v * clamp(0.25 + D / 0.45) * Math.max(0.12, Math.cos(Math.min(1.5, Math.abs(off)))); speed += (goal - speed) * Math.min(1, dt * 7); const step = Math.min(D, speed * dt); me.x += (dx / l) * step; me.z += (dz / l) * step;
       const was = Math.floor(me.d / STRIDE + 0.5), run = Math.max(1, v / 1.5); me.d += step / run; if (Math.floor(me.d / STRIDE + 0.5) !== was) cue('step', 0.4); show(walk(me.d, Math.min(1.25, clamp(speed / 0.9) * (0.75 + run * 0.25))));
@@ -79,29 +79,45 @@ export function createVisitor(scene, X) {
   function* wave() { yield* face(Math.atan2(cam.x - me.x, cam.z - me.z)); cue('hey'); yield* hold((t) => ({ ...POSES.wave, head: [-0.13, 0, -0.08], hr: [-0.42 + Math.sin(t * 11) * 0.05, 1.22, 0.12] }), 1.5); }
 
   /* ---------- Wohnzimmer ---------- */
-  function* strike(dx, dz, k) {
-    yield* face(Math.atan2(dx, dz)); cut(0.1); let hit = false;
-    for (let t = 0; t < 0.62; ) { t += yield; show(keys(t, [[0, S], [0.17, BACK], [0.2, BACK], [0.31, KICK], [0.4, KICK], [0.62, S]])); if (!hit && t > 0.28) { hit = true; const b = R.ball.pos; if (Math.hypot(b.x - me.x, b.z - me.z) < 0.85) { R.ball.kick(dx, dz, k); cue('kick'); } } }
-  }
-  const spot = () => { // Schussrichtung suchen, bei der man hinter den Ball kommt
-    const b = R.ball.pos; for (let i = 0; i < 14; i++) { const tx = rand(-0.6, 2.3), tz = rand(-1.1, 1.4), dx = tx - b.x, dz = tz - b.z, l = Math.hypot(dx, dz); if (l < 1.1) continue; const x = b.x - (dx / l) * 0.33, z = b.z - (dz / l) * 0.33; if (z < -1.45 || x < -1.15 || ROOM.lounge.block.some(([u, v, r]) => Math.hypot(x - u, z - v) < r)) continue; return [dx / l, dz / l]; } return [0.6, 0.8]; };
+  /** Mit der Sohle auf dem Ball stehen bleiben. */
+  function* trap() { const b = R.ball.pos; yield* face(Math.atan2(b.x - me.x, b.z - me.z)); R.ball.held = false; yield* hold(TRAP, 1.1, 0.2); }
+  /** Den Ball eng am Fuß in Runden über die Ballfläche führen, jeder Schritt tippt ihn an. */
   function* dribble() {
-    for (let n = 2 + Math.floor(Math.random() * 2); n--; ) { let d = spot(), t0 = 0; yield* go(() => { const b = R.ball.pos; return [b.x - d[0] * 0.33, b.z - d[1] * 0.33]; }, { v: 1.7, near: 0.07, max: 5 }); yield* strike(d[0], d[1], rand(0.42, 0.62)); while (R.ball.speed() > 1.1 && t0 < 1.6) { t0 += yield; me.yaw += (near(Math.atan2(R.ball.pos.x - me.x, R.ball.pos.z - me.z), me.yaw) - me.yaw) * 0.06; show(S); } }
-  }
-  /** Ball hochhalten, abwechselnd mit beiden Füßen. */
-  function* juggle() {
-    yield* go(() => [R.ball.pos.x - 0.05, R.ball.pos.z - 0.36], { v: 1.6, near: 0.08, max: 5 }); yield* face(0.15); cut(0.15); const b = R.ball.pos, N = 7, T = 0.56, p0 = { x: b.x, y: b.y, z: b.z }; let n = -1;
-    if (Math.hypot(b.x - me.x, b.z - me.z) > 0.8) return; R.ball.held = true;
-    for (let t = 0; t < T * N; ) {
-      t += yield; const i = Math.floor(t / T), u = t / T - i, L = i % 2 === 0, X0 = (k) => (k % 2 ? -0.1 : 0.1); if (i !== n) { n = i; if (i < N) cue('kick', 0.5); }
-      const c = Math.cos(me.yaw), s = Math.sin(me.yaw), lx = mix(X0(i), X0(i + 1), u), y = 0.33 + 4 * u * (1 - u) * 0.62, q = i === 0 ? ease(t, 0, 0.2) : 1; b.x = mix(p0.x, me.x + lx * c + 0.36 * s, q); b.z = mix(p0.z, me.z - lx * s + 0.36 * c, q); b.y = mix(p0.y, y, q); R.ball.spin(dtLast * 7);
-      const up = (a) => { const near0 = Math.max(0, 1 - u * 3.2), near1 = Math.max(0, (u - 0.62) / 0.38); return a ? near0 : near1; }, l = L ? up(true) : up(false), r = L ? up(false) : up(true), f = (k, sd) => [sd * mix(0.115, 0.1, k), 0.075 + 0.14 * ease(k), 0.31 * ease(k)];
-      show({ ...S, leg: [0.246], hip: [(l - r) * -0.025, 0.575, 0], torso: [0.08, (r - l) * 0.12, 0], head: [0.2 - Math.sin(u * PI) * 0.22, 0, 0], fl: f(l, 1), fr: f(r, -1), flr: [-0.15 * l, 0.1, 0], frr: [-0.15 * r, -0.1, 0], hl: [0.38, 0.72 + r * 0.05, 0.1], hr: [-0.38, 0.72 + l * 0.05, 0.1] });
+    const b = R.ball.pos, cx = (PITCH.x[0] + PITCH.x[1]) / 2, cz = (PITCH.z[0] + PITCH.z[1]) / 2, rx = (PITCH.x[1] - PITCH.x[0]) / 2 - 0.02, rz = (PITCH.z[1] - PITCH.z[0]) / 2 - 0.02, way = Math.random() < 0.5 ? 1 : -1, r = (rx + rz) / 2, on = (a) => [cx + Math.sin(a) * rx, cz + Math.cos(a) * rz];
+    const a0 = () => Math.atan2(b.x - cx, b.z - cz), back = 0.34 / r; yield* go(() => { const [x, z] = on(a0() - way * back); return [x, z]; }, { v: 1.5, near: 0.08, max: 6 }); yield* face(Math.atan2(b.x - me.x, b.z - me.z));
+    cut(0.2); R.ball.held = true; let a = a0(), v = 0, n = Math.floor(me.d / STRIDE + 0.5), tap = 0; const end = Math.abs(a) + TAU * rand(1.6, 2.3), p0 = { x: b.x, z: b.z }, m0 = { x: me.x, z: me.z }, e0 = on(a), f0 = on(a - way * back); let gone = 0;
+    while (gone < end && R.ball.held) {
+      const dt = yield; v += ((gone > end - 0.7 ? 0.35 : 0.95) - v) * Math.min(1, dt * 4); const da = (v * dt) / r; gone += da; a += way * da; tap += dt; const k = 1 - ease(gone, 0, 1.2), lead = 0.09 * Math.sin(clamp(tap / 0.42) * PI) * clamp(v), [bx1, bz1] = on(a + (way * lead) / r), [mx, mz] = on(a - way * back);
+      const x = bx1 + (p0.x - e0[0]) * k, z = bz1 + (p0.z - e0[1]) * k; R.ball.roll(x - b.x, z - b.z); b.x = x; b.z = z; b.y += (0.125 - b.y) * Math.min(1, dt * 12); me.x = mx + (m0.x - f0[0]) * k; me.z = mz + (m0.z - f0[1]) * k;
+      me.yaw += (near(Math.atan2(b.x - me.x, b.z - me.z), me.yaw) - me.yaw) * Math.min(1, dt * 12); me.d += v * dt; const w = Math.floor(me.d / STRIDE + 0.5); if (w !== n) { n = w; tap = 0; cue('kick', 0.25); }
+      const q = walk(me.d, 0.85); show({ ...q, torso: [q.torso[0] + 0.1, q.torso[1], q.torso[2] - way * 0.06], head: [0.2, 0, 0] });
     }
-    R.ball.held = false; R.ball.kick(rand(-0.4, 0.8), 0.6, 0.3); cue('kick', 0.6); yield* hold(JOY, 0.7);
+    if (R.ball.held) yield* trap(); else yield* pause(0.8);
+  }
+  /** Ball hochhalten: Fuß, Knie und Kopf im Wechsel, zum Schluss tropft er vor den Füßen ab. */
+  function* juggle() {
+    const b = R.ball.pos; yield* go(() => [b.x - 0.05, b.z - 0.36], { v: 1.6, near: 0.08, max: 5 }); yield* face(0.15); if (Math.hypot(b.x - me.x, b.z - me.z) > 0.8) return;
+    // Stationen: Körperteil, Seite. Die Höhe des Bogens danach steht in AT.
+    const AT = { foot: [0.1, 0.33, 0.36, 0.42], knee: [0.1, 0.8, 0.26, 0.3], head: [0, 1.64, 0.1, 0.24] }, sets = [['foot', 'foot', 'foot', 'foot'], ['knee', 'knee', 'foot'], ['head', 'head', 'foot'], ['foot', 'knee', 'foot']].sort(() => Math.random() - 0.5), plan = ['foot', 'foot', ...sets.slice(0, 3).flat(), 'foot'];
+    cut(0.15); R.ball.held = true; const p0 = { x: b.x, y: b.y, z: b.z }, GR = 13, at = (i) => { const [x, y, z, h] = AT[plan[i]]; return [i % 2 ? -x : x, y, z, h]; }; let first = 0;
+    const touch = (kind, L, k) => { // Haltung im Moment der Berührung, k blendet aus der Grundstellung
+      const s = L ? 1 : -1, P = { hip: [-s * 0.025 * k, 0.575, 0], torso: [0.08, -s * 0.12 * k, 0], fl: [0.115, 0.075, 0], fr: [-0.115, 0.075, 0], flr: [0, 0.1, 0], frr: [0, -0.1, 0] }, f = L ? 'fl' : 'fr';
+      if (kind === 'head') { P.hip = [0, 0.545 + 0.05 * k, 0]; P.torso = [0.08 - 0.12 * k, 0, 0]; } else if (kind === 'knee') { P[f] = [s * 0.105, 0.075 + 0.33 * k, 0.17 * k]; P[f + 'r'] = [0.35 * k, s * 0.1, 0]; } else { P[f] = [s * mix(0.115, 0.1, k), 0.075 + 0.14 * k, 0.31 * k]; P[f + 'r'] = [-0.15 * k, s * 0.1, 0]; } return P; };
+    for (let i = 0; i < plan.length - 1 && R.ball.held; i++) {
+      const A = at(i), B = at(i + 1), top = Math.max(A[1], B[1]) + A[3], up = Math.sqrt((2 * (top - A[1])) / GR), T = up + Math.sqrt((2 * (top - B[1])) / GR); cue('kick', plan[i] === 'foot' ? 0.5 : 0.3);
+      for (let t = 0; t < T && R.ball.held; ) {
+        const dt = yield; t += dt; first += dt; const u = Math.min(1, t / T), q = ease(first, 0, 0.2), c = Math.cos(me.yaw), s = Math.sin(me.yaw), lx = mix(A[0], B[0], u), lz = mix(A[2], B[2], u), y = top - (GR * (Math.min(t, T) - up) ** 2) / 2; if (!R.ball.held) break;
+        b.x = mix(p0.x, me.x + lx * c + lz * s, q); b.z = mix(p0.z, me.z - lx * s + lz * c, q); b.y = mix(p0.y, y, q); R.ball.spin(dt * 7);
+        const out = 1 - ease(t, 0, 0.17), into = ease(t, T - 0.19, T), P = out > into ? touch(plan[i], i % 2 === 0, out) : touch(plan[i + 1], i % 2 === 1, into), high = clamp((y - 0.7) / 0.9);
+        show({ ...S, leg: [0.246], ...P, head: [mix(0.22, -0.34, high), 0, 0], hl: [0.38, 0.72 + high * 0.08, 0.1], hr: [-0.38, 0.72 + high * 0.08, 0.1] });
+      }
+    }
+    if (!R.ball.held) return yield* pause(0.8);
+    cue('kick', 0.4); R.ball.to(me.x + 0.02, me.z + 0.38, 0.9); yield* hold({ ...S, head: [0.2, 0, 0] }, 0.75, 0.2); yield* hold(JOY, 0.7);
   }
   function* darts() {
-    yield* go([2.3, 0.35]); yield* face(PI); let sum = 0; R.clearDarts();
+    const b = R.ball.pos; yield* go(() => [2.3, Math.hypot(b.x - 2.3, b.z - 0.35) < 0.42 ? b.z - 0.42 : 0.35]); yield* face(PI); // Platz lassen, wenn der Ball dort liegt
+    let sum = 0; R.clearDarts();
     for (let n = 0; n < 3; n++) {
       cut(0.25); let sent = false; for (let t = 0; t < 1.35; ) { t += yield; show(keys(t, [[0, AIM], [0.45, AIM], [0.72, WIND], [0.78, WIND], [0.9, FLY], [1.1, FLY], [1.35, S]])); if (!sent && t > 0.86) { sent = true; sum += R.dart(new THREE.Vector3(me.x + 0.12, 1.2, me.z - 0.46)); cue('whoosh', 0.25); } }
     }
@@ -150,7 +166,7 @@ export function createVisitor(scene, X) {
   function* mirror() { yield* go([2.13, -0.78]); yield* face(2.72); yield* pause(0.7); for (const p of [FLEX, POSES.proud, { ...POSES.cross }].slice(Math.random() < 0.5 ? 0 : 1)) yield* hold((t) => ({ ...p, torso: [p.torso[0], Math.sin(t * 2) * 0.12, p.torso[2]] }), 1.5, 0.35); }
   function* photo() { yield* go([2.27, 0.86]); yield* face(-2.69); for (let n = 0; n < 2; n++) { let done = false; yield* hold((t) => { if (!done && t > 0.8) { done = true; R.flash(); cue('shutter'); } return { ...SHOOT, hip: [Math.sin(t * 2) * 0.02, 0.55, 0] }; }, 1.5, 0.3); } yield* hold(CHILL, 0.4); }
 
-  const ACTS = { lounge: { dribble, darts, play, groove, juggle, wave }, studio: { skate, browse, mirror, photo, wave } }, FIRST = { lounge: ['dribble', 'darts', 'play'], studio: ['browse', 'skate', 'mirror'] };
+  const ACTS = { lounge: { dribble, darts, play, groove, juggle, wave }, studio: { skate, browse, mirror, photo, wave } }, FIRST = { lounge: ['juggle', 'darts', 'play'], studio: ['browse', 'skate', 'mirror'] };
   function* live() {
     const r = ROOM[side]; [me.x, me.z] = r.from; me.yaw = me.x < 0 ? PI / 2 : -PI / 2; me.y = me.d = 0;
     if (side === 'studio') { bx = me.x; bz = me.z; me.yaw = 0; me.y = DECK; board.g.visible = true; yield* ride(r.hello[0], 1.75); yield* off(); } else yield* go(r.hello, { v: 2.3, near: 0.12 });

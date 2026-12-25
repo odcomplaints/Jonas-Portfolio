@@ -179,7 +179,7 @@ function toss(held, own) {
 /** Dinge im Wohnzimmer. */
 function lounge(n, e) {
   const L = stages.hero.lounge;
-  if (n === 'ball') { L.kick(); return sound.play('kick'); }
+  if (n === 'ball') { const v = stages.hero.visitor; L.kick(v?.here ? v.fig.root.position : null); return sound.play('kick'); }
   if (n === 'dart') { L.click(); return sound.play('whoosh', 0.3); }
   if (n === 'lamp') { sound.play('switch'); const on = L.light(); return root.classList.toggle('evening', on); }
   if (n === 'spkL' || n === 'spkR') { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); return L.bass(); }
