@@ -1,5 +1,5 @@
 // Wohnzimmer rechts neben dem Zimmer: Couch, Fernseher, Standboxen, DJ-Pult, Dartscheibe, Lampe und ein Fußball vor dem Teppich.
-// Der Pixel-Pfeil über dem Automaten führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
+// Ein roter Pfeil auf dem Boden führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
 import { createDesk } from './dj.js';
@@ -10,7 +10,7 @@ export const LX = 12;
 /** Farbe, in die Boden und Wand am Abend auslaufen. Muss zu den gebackenen Rändern passen, pack.py gibt sie aus. */
 const DUSK = '#453e47';
 // Reihenfolge der Gruppen in lounge.py
-const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'dj', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
+const PROPS = ['couch', 'table', 'board', 'tv', 'console', 'dj', 'spkL', 'spkR', 'dart', 'lamp', 'pic0', 'pic1', 'plant', 'rug', 'pola0', 'pola1', 'pola2'], END = PROPS.length * 0.075 + 0.75;
 const clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, t) => a + (b - a) * t, back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /* ---------- Fernseher ---------- */
@@ -43,25 +43,6 @@ function test(g, w, h, f) {
 }
 /** Pegel zum Basstest der Anlage. */
 function levels(beat) { return (g, w, h, f) => { g.fillStyle = '#131215'; g.fillRect(0, 0, w, h); const b = beat(); for (let i = 0; i < 20; i++) { const v = 0.12 + Math.abs(Math.sin(i * 1.7 + f * 0.31) * Math.sin(i * 0.6 - f * 0.17)) * 0.35 + b * (1 - i / 26) * 0.75, n = Math.round(Math.min(1, v) * 14); for (let j = 0; j < n; j++) { g.fillStyle = j > 10 ? '#fff6f0' : j > 7 ? '#ff8a78' : '#e5322d'; g.fillRect(14 + i * 31, h - 34 - j * 23, 24, 16); } } }; }
-
-/* ---------- Pfeil im Stil eines Automatenspiels ---------- */
-const GO = ['01110 01110 000010000', '10001 10001 000011000', '10000 10001 111111100', '10111 10001 111111110', '10001 10001 111111100', '10001 10001 000011000', '01110 01110 000010000'];
-/** Aus Würfeln gebautes "GO" mit Pfeil. Bewegt sich in Stufen und blinkt wie früher auf dem Bildschirm. */
-function goSign() {
-  const S = 0.036, D = 0.07, pos = [], col = [], idx = [], c = new THREE.Color(), put = (x, y, front) => {
-    const box = new THREE.BoxGeometry(S * 0.96, S * 0.96, D), p = box.attributes.position, n = box.attributes.normal, o = pos.length / 3;
-    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i)); c.set(front); const k = n.getZ(i) > 0.5 ? 1 : n.getY(i) > 0.5 ? 0.82 : 0.5; col.push(c.r * k, c.g * k, c.b * k); }
-    for (const i of box.index.array) idx.push(i + o); };
-  GO.forEach((r, j) => [...r].forEach((q, i) => q === '1' && put((i - 10) * S, (3 - j) * S, i > 11 ? '#e5322d' : '#1d1c1e')));
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })), group = new THREE.Group(), hit = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.42), new THREE.MeshBasicMaterial({ visible: false })); group.add(mesh, hit); group.visible = false;
-  let pop = 0; const st = { group, mesh: hit, over: false };
-  st.update = (t, dt, show) => {
-    pop = clamp(pop + (show ? dt : -dt) * 2.2); group.visible = pop > 0; group.scale.setScalar(Math.max(0.001, back(pop)) * (st.size || 1) * (st.over ? 1.12 : 1));
-    const f = Math.floor(t * (st.over ? 9 : 5)); mesh.position.x = [0, 1, 2, 1][f % 4] * S * 0.7; mesh.material.color.setScalar(!st.over && f % 12 === 11 ? 1.7 : 1);
-  };
-  return st;
-}
 
 /* ---------- Fußball ---------- */
 /** 12 Fünfecke und 20 Sechsecke: die Punkte liegen auf den Ecken und Flächen eines Ikosaeders. */
@@ -155,15 +136,24 @@ function dual(day, night, U, bend) {
 // Membranen: unten die Bässe mit viel Hub, darüber der Mitteltöner
 const PUMP = { decl: 'uniform float uBass;', code: 'transformed.z+=uBass*(transformed.y<.8?.024:.008);' };
 
+const POLA = [[-0.72, 1.93, -0.1], [-0.46, 1.74, 0.07], [-0.74, 1.56, 0.05]]; // Mitte und Drehung auf der Wand
+/** Weicher Schatten hinter einem Polaroid. */
+const softShade = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(7px)'; g.fillStyle = 'rgba(60,32,26,.4)'; g.fillRect(20, 18, 88, 94); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+
 export async function createLounge(scene, calm) {
   const names = ['lounge', 'lrug', 'cones', 'lounge_n', 'lrug_n', 'cones_n', 'lfloor', 'lwall', 'lfloor_n', 'lwall_n'];
-  const [src, p0, p1, ...tex] = await Promise.all([loadModel('lounge.glb'), loadTexture('../photos/kran-s.webp'), loadTexture('../photos/figuren-s.webp'), ...names.map((n) => loadTexture(n + '.webp'))]), T = Object.fromEntries(names.map((n, i) => [n, tex[i]]));
+  const polas = await Promise.all([0, 1, 2].map((i) => loadTexture(`pola${i}.webp`))), [src, p0, p1, ...tex] = await Promise.all([loadModel('lounge.glb'), loadTexture('../photos/kran-s.webp'), loadTexture('../photos/figuren-s.webp'), ...names.map((n) => loadTexture(n + '.webp'))]), T = Object.fromEntries(names.map((n, i) => [n, tex[i]]));
   const root = new THREE.Group(), U = Object.assign(propUniforms(), { uNight: { value: 0 }, uBass: { value: 0 } }), solid = [], geo = (n) => src.getObjectByName(n).geometry; root.position.x = LX; root.visible = false; scene.add(root);
   const add = (o) => { o.frustumCulled = false; root.add(o); return o; };
   for (const n of ['lounge', 'lrug', 'cones']) solid.push(add(new THREE.Mesh(geo(n), dual(T[n], T[n + '_n'], U, n === 'cones' ? PUMP : undefined))));
-  let bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => bass)], tv = screen(640, 368, (...a) => chan[ch](...a), 14);
+  let clock = 0, bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => Math.max(bass, desk.live * 0.75 * Math.abs(Math.cos(clock * Math.PI * 2)) ** 3))], tv = screen(640, 368, (...a) => chan[desk.on || desk.live > 0 || desk.lit > 0 ? 2 : ch](...a), 14);
   solid.push(add(new THREE.Mesh(geo('tv_screen'), propMaterial(tv.tex, U))));
   const bulb = add(new THREE.Mesh(geo('bulb'), propMaterial(null, U, { color: '#e9dccb' }))), pics = [p0, p1].map((t, i) => { const g = geo('pic' + i); g.computeBoundingBox(); const b = g.boundingBox, r = (b.max.x - b.min.x) / (b.max.y - b.min.y), k = t.image.width / t.image.height; t.repeat.set(Math.min(1, r / k), Math.min(1, k / r)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); const m = add(new THREE.Mesh(g, propMaterial(t, U))); solid.push(m); return m.material; });
+  // Drei Polaroids zwischen den Bildern und dem Fernseher: Schatten, Foto, Reißzwecke
+  POLA.forEach(([x, y, a], i) => {
+    const at = new THREE.Matrix4().makeRotationZ(a).setPosition(x, y, -2.29), piece = (g, map, o = {}) => { g.applyMatrix4(at); const n = g.attributes.position.count; g.setAttribute('_grp', new THREE.Float32BufferAttribute(Array(n).fill(PROPS.indexOf('pola' + i)), 1)); g.setAttribute('_piv', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [x, y + 0.1, -2.29]).flat(), 3)); const m = add(new THREE.Mesh(g, propMaterial(map, U, o))); solid.push(m); return m; };
+    piece(new THREE.PlaneGeometry(0.36, 0.41).translate(0.006, -0.016, 0), softShade(), { transparent: true, depthWrite: false }).renderOrder = 0; const foto = new THREE.PlaneGeometry(0.25, 0.3).translate(0, 0, 0.012); foto.attributes.uv.array.forEach((v, k, l) => k % 2 && (l[k] = 1 - v)); pics.push(piece(foto, polas[i]).material); piece(new THREE.SphereGeometry(0.016, 16, 12).translate(0, 0.128, 0.022), null, { color: '#d62c26' });
+  });
   const disc = add(new THREE.Mesh(geo('dartface'), propMaterial(dartFace(), U, { alphaTest: 0.5 }))); solid.push(disc); pics.push(disc.material);
   // Lichtschein um die Lampe
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,196,120,.85)'); gr.addColorStop(0.35, 'rgba(255,160,90,.28)'); gr.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
@@ -171,7 +161,7 @@ export async function createLounge(scene, calm) {
   const plane = (n, order) => { const o = add(new THREE.Mesh(geo(n.replace('_n', '')), new THREE.MeshBasicMaterial({ map: T[n], transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }))); o.renderOrder = order; return o.material; };
   const day = [plane('lfloor', -1), plane('lwall', -1)], dusk = [plane('lfloor_n', -2), plane('lwall_n', -2)];
 
-  const go = goSign(), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)), desk = createDesk(), DJ = PROPS.indexOf('dj') * 0.075; root.add(desk.group); scene.add(go.group); root.add(home.group); go.size = 0.86; go.group.position.set(1.83, 2.2, -0.45); go.group.rotation.y = -Math.PI / 18;
+  const go = arrow(1, 'Lounge'), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)), desk = createDesk(), DJ = PROPS.indexOf('dj') * 0.075; root.add(desk.group); scene.add(go.group); root.add(home.group);
   const on = new THREE.Color('#ffe2b0'), off = new THREE.Color('#e9dccb'), ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObject(o, false)[0]; };
   const BEATS = [0, 0.5, 1, 1.25, 1.75, 2, 2.5, 3, 3.25, 3.5, 4]; let beat = 0, was = 0;
   const L = {
@@ -205,7 +195,7 @@ export async function createLounge(scene, calm) {
     update(t, dt, e, inRoom) {
       go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; return; }
       if (e > 0.35) { const a = Math.floor((U.uIn.value - 0.1) / 0.075); U.uIn.value += dt * 0.95; const b = Math.floor((U.uIn.value - 0.1) / 0.075); if (b > a && b >= 0 && b < PROPS.length) L.onPop?.(); }
-      U.uHit.value += dt; tv.tick(t); const k = clamp((U.uIn.value - 0.1) / 0.9), want = L.evening ? 1 : 0; L.night += (want - L.night) * Math.min(1, calm ? 1 : dt * 5); if (Math.abs(want - L.night) < 0.004) L.night = want; const n = L.night; U.uNight.value = n; L.glow = n * clamp(e * 1.6 - 0.6);
+      U.uHit.value += dt; clock = t; tv.tick(t); const k = clamp((U.uIn.value - 0.1) / 0.9), want = L.evening ? 1 : 0; L.night += (want - L.night) * Math.min(1, calm ? 1 : dt * 5); if (Math.abs(want - L.night) < 0.004) L.night = want; const n = L.night; U.uNight.value = n; L.glow = n * clamp(e * 1.6 - 0.6);
       for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k; bulb.material.color.copy(off).lerp(on, n); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
       bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;

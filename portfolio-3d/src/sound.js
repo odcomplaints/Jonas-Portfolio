@@ -60,6 +60,7 @@ export class Sound {
       kick: () => { one('sine', 210, 62, 0.13, 0.5); this.hiss(t, 0.035, 'bandpass', 1300, 0.9, 0.3); },
       scratch: () => { for (const [d, a, b] of [[0, 500, 2600], [0.1, 2300, 420]]) { this.hiss(t + d, 0.1, 'bandpass', a, 3.2, 0.42 * v, 0.015, this.fx, b); one('sawtooth', a / 4, b / 4, 0.09, 0.03, d, 0.012); } },
       dart: () => { one('triangle', 340, 150, 0.06, 0.3); this.hiss(t, 0.03, 'bandpass', 1900, 1.4, 0.3); },
+      grind: () => { this.hiss(t, 0.13, 'bandpass', 2700 + r * 900, 5, 0.22 * v, 0.012); this.hiss(t, 0.12, 'bandpass', 900 + r * 200, 2, 0.12 * v, 0.02); one('sawtooth', 310 + r * 50, 280, 0.1, 0.014, 0, 0.02); },
       roll: () => this.hiss(t, 0.2, 'bandpass', 420 + r * 90, 0.9, 0.09 * v, 0.06),
       land2: () => { one('sine', 95, 55, 0.18, 0.25); this.hiss(t, 0.26, 'lowpass', 520, 0.6, 0.22, 0.04); },
       paper: () => this.hiss(t, 0.16, 'highpass', 2600, 0.5, 0.17, 0.03),

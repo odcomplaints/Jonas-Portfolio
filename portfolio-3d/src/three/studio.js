@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { SHIRTS } from '../content.js';
+import { createRail } from './skate.js';
 import { loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
 
 /** Mitte des Studios im gemeinsamen Raum, weit genug links, damit man das Zimmer nicht mehr sieht. */
@@ -56,13 +57,14 @@ export async function createStudio(scene) {
     root.add(g); return { g, a: 0, v: 0, yaw: YAW, w: 0, grow: 0 };
   });
 
+  const rail = createRail(); root.add(rail.group);
   const go = arrow(-1, 'Shirts'), home = arrow(1); scene.add(go.group); root.add(home.group);
   let flash = 0; const ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObjects(o, false)[0]; };
   const S = {
     root, go, home, over: -1, open: false, onPop: null,
     skip: () => { U.uIn.value = END + 9; },
     at(st, x, y) {
-      if (hit(st, [home.mesh], x, y)) return 'home';
+      if (hit(st, [home.mesh], x, y)) return 'home'; if (hit(st, rail.hits, x, y)) return 's:rail';
       const p = pick(st, solid, x, y), s = hit(st, hits, x, y), m = hit(st, [mirror, lamp], x, y), d = Math.min(p.g < 0 ? 99 : p.d, m?.distance ?? 99);
       if (s && s.distance < d) return 'shirt' + s.object.userData.i;
       return d > 98 ? null : m && m.distance <= p.d ? (m.object === mirror ? 's:mirror' : 's:softbox') : 's:' + PROPS[p.g];
@@ -75,7 +77,7 @@ export async function createStudio(scene) {
     update(t, dt, e, inRoom) {
       go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const on = e > 0.001; root.visible = on; if (!on) return;
       if (e > 0.35) { const was = Math.floor((U.uIn.value - 0.1) / 0.075); U.uIn.value += dt * 0.95; const now = Math.floor((U.uIn.value - 0.1) / 0.075); if (now > was && now >= 0 && now < PROPS.length + n) S.onPop?.(); }
-      U.uHit.value += dt; for (const m of shade) m.opacity = clamp((U.uIn.value - 0.1) / 0.9);
+      U.uHit.value += dt; rail.group.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.8) / 0.6))); for (const m of shade) m.opacity = clamp((U.uIn.value - 0.1) / 0.9);
       flash = Math.max(0, flash - dt * 1.9); const f = 1 + flash * flash * 1.5; for (const m of lit) m.lightMap ? (m.lightMapIntensity = Math.PI * f) : m.color.setScalar(f);
       list.forEach((s, i) => {
         s.grow = clamp((U.uIn.value - 0.5 - i * 0.075) / 0.6);

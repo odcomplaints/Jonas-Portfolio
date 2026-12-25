@@ -145,13 +145,13 @@ const load = (k, p) => Promise.resolve().then(p).then((s) => (stages[k] = s)).ca
 const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; for (const k in stages) if (stages[k]) stages[k].pointer = { x, y }; };
 if (!calm) addEventListener('pointermove', px, { passive: true });
 /* Gegenstände reagieren auf Klicks, jeder mit seinem eigenen Ton */
-const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', notes: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
-const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
+const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', notes: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
+const VOICE2 = { rail: 'grab', rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
 const VOICE3 = { couch: 'land2', table: 'paper', board: 'step', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 // Beide Kameras lösen erst aus, dann geht die Fotoseite auf
 const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || project.isOpen() || openPhotos(x, y), calm ? 0 : 420);
-// Auf dem Handy sind die Polaroid und der Pfeil ins Wohnzimmer nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
+// Auf dem Handy sind die Pfeile und kleinen Dinge nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
 const coarse = matchMedia('(pointer:coarse)').matches, NEAR = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * 16, Math.sin(i * Math.PI / 4) * 16]);
 $('#hero-stage').onclick = (e) => {
   // Schaut die Figur in die Kamera, wirft jeder Klick. Nur die Pfeile in die Nachbarräume behalten ihre Aufgabe.
@@ -159,7 +159,7 @@ $('#hero-stage').onclick = (e) => {
   if (coarse && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'go')) h = 'go';
   else if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
   if (!h) return; if (h === 'figure') return toss(false, true); // Klick auf die Figur: No-Look-Wurf
-  if (h === 'arrow') return walk('studio'); if (h === 'go') { sound.play('arcade'); return walk('lounge'); } if (h === 'home') return walk(null);
+  if (h === 'arrow') return walk('studio'); if (h === 'go') return walk('lounge'); if (h === 'home') return walk(null);
   if (h === 'visitor') { stages.hero.visitor.greet(); return sound.play('hey'); }
   if (h.startsWith('l:')) return lounge(h.slice(2), e);
   if (h === 'hoop' || h === 'bin') return toss();
@@ -186,7 +186,7 @@ function lounge(n, e) {
   if (n === 'lamp') { sound.play('switch'); const on = L.light(); return root.classList.toggle('evening', on); }
   if (n === 'spkL' || n === 'spkR') return L.bass(); if (n === 'dj') { L.scratch(); return sound.play('scratch'); }
   if (n === 'tv') { L.zap(); return sound.play('zap'); } if (n === 'console') { L.game(); return sound.play('arcade'); }
-  L.hit(n); if (n === 'pic0' || n === 'pic1') { sound.play('shutter'); return snap(e); } sound.play(VOICE3[n] || 'hover');
+  L.hit(n); if (/^(pic|pola)/.test(n)) { sound.play('shutter'); return snap(e); } sound.play(VOICE3[n] || 'hover');
 }
 /** Schwenk in einen Nachbarraum ('studio' links, 'lounge' rechts) oder mit null zurück ins Zimmer. */
 let inside = null, leaving = false; // leaving: ein Link der Navigation führt gerade aus dem Nachbarraum heraus
@@ -251,13 +251,14 @@ if (!calm) setInterval(() => {
 }, 500);
 
 /* ---------- Scroll-Regie ---------- */
-/** Lebenslauf auf- und zuklappen. Ist genug Platz, klappt er von allein auf, sonst auf Tipp. */
-const roomy = matchMedia('(min-width:1100px) and (min-height:640px)'), s4 = (c) => c.classList.contains('c4');
+/** Lebenslauf auf- und zuklappen. Offen steht er groß neben der Figur, die drei anderen Karten klappen so lange ein. */
 function unfold(open) {
-  const c = $('.c4'), was = c.classList.contains('open'); if (open === was) return; c.classList.toggle('open', open); $('button', c).setAttribute('aria-expanded', open); $('#cv').parentElement.inert = !open; $('.pin').classList.toggle('cv', open);
-  if (open) CV.forEach((_, i) => setTimeout(() => c.classList.contains('open') && sound.play('key', 0.8, 0.02), 250 + i * 110));
+  const c = $('.c4'), rest = ['.c1', '.c2', '.c3'].map((q) => $(q)); if (open === c.classList.contains('open')) return;
+  c.classList.toggle('open', open); $('button', c).setAttribute('aria-expanded', open); $('#cv').parentElement.inert = !open; $('.pin').classList.toggle('cv', open); if (stages.holo) stages.holo.aside = open;
+  if (open) CV.forEach((_, i) => setTimeout(() => c.classList.contains('open') && sound.play('key', 0.8, 0.02), 250 + i * 110)); else rest.forEach((r) => r.classList.contains('on') && decode(r));
 }
-$('.c4 button').onclick = () => { const o = !$('.c4').classList.contains('open'); sound.play(o ? 'blip' : 'step'); unfold(o); };
+$('.c4 button').onclick = () => { const o = !$('.c4').classList.contains('open'); sound.play(o ? 'whoosh' : 'step', 1, o ? 0.4 : 1); unfold(o); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.c4').classList.contains('open')) { sound.play('step'); unfold(false); $('.c4 button').focus(); } });
 $('#cv').parentElement.inert = true;
 function direct() {
   // Name und Ort gleich zu Beginn, der Text bei 60 %, die Skills bei 90 %, bei 100 % der Lebenslauf. Danach geht es weiter zu den Projekten.
@@ -273,7 +274,7 @@ function direct() {
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();
     cnt.textContent = String(Math.round(scan * 100)).padStart(3, '0'); about.style.setProperty('--scan', scan);
-    for (const [c, v] of cards) { const on = scan >= v; if (on !== c.classList.contains('on')) { c.classList.toggle('on', on); if (on) { sound.play('blip'); decode(c); } if (s4(c)) unfold(on && roomy.matches); } }
+    for (const [c, v] of cards) { const on = scan >= v; if (on !== c.classList.contains('on')) { c.classList.toggle('on', on); if (on) { sound.play('blip'); decode(c); } if (v === 1 && !on) unfold(false); } }
     if (scan >= 1 && before < 1) { stages.holo?.flash(); stages.holo?.ping(); sound.play('done', 1, 0.6); }
     const step = Math.floor(scan * 20); if (scan > 0 && scan < 1 && step !== Math.floor(before * 20)) sound.play('key', 0.7, 0.05);
   };

@@ -45,10 +45,17 @@ export function createHolo(el) {
   st.scan = 0; st.s = 0; st.done = 0;
   st.ping = () => { U.ping.value = 0; };
   st.yaw = (s) => Math.sin(Math.min(1, Math.max(0, (s - 0.95) / 1.75)) * Math.PI * 2) * 0.42 + st.sway.x * 0.12;
-  st.frame = (w, h) => { const m = w < 821; st.z = m ? 7.9 : 5.6; cam.setViewOffset(w, h, 0, m ? h * 0.012 : -h * 0.02, w, h); };
+  st.frame = (w, h) => { const m = w < 821; st.z = m ? 7.9 : 5.6; st.vw = 0; };
+  // Ist der Lebenslauf offen, rückt die Figur zur Seite (Handy: nach oben). Gleiche Strecke wie --cvs in style.css.
+  st.aside = false; let away = 0;
+  const shift = (dt) => {
+    const { w, h } = st, m = w < 821, a = st.aside ? 1 : 0; if (st.vw === w && away === a) return;
+    st.vw = w; away = Math.abs(a - away) < 0.002 ? a : away + (a - away) * Math.min(1, dt * 6);
+    cam.setViewOffset(w, h, m ? 0 : away * Math.max(0, Math.min(w * 0.5 - h * 0.27, w * 0.25)), m ? h * (0.012 + away * 0.13) : -h * 0.02, w, h);
+  };
   st.place = () => { cam.position.set(st.sway.x * 0.35, 1.62 - st.sway.y * 0.15, st.z); cam.lookAt(0, 0.98, 0); };
   st.update = (t, dt) => {
-    st.place(); U.time.value = t; U.ping.value += dt; U.on.value += ((st.s > 0.6 ? 1 : 0) - U.on.value) * Math.min(1, dt * 3);
+    shift(dt); st.place(); U.time.value = t; U.ping.value += dt; U.on.value += ((st.s > 0.6 ? 1 : 0) - U.on.value) * Math.min(1, dt * 3);
     const land = U.ping.value; ped.position.y = -Math.sin(Math.min(1, land * 3.2) * Math.PI) * 0.035;
     fig.root.visible = st.s >= 1; st.done += ((st.scan >= 1 ? 1 : 0) - st.done) * Math.min(1, dt * 5);
     fig.root.position.copy(st.standAt); fig.root.rotation.y = st.yaw(st.s);

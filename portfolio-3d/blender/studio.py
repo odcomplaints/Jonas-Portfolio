@@ -223,5 +223,5 @@ for p in me.polygons:
     k, i = divmod(p.index, n)
     for l, (a_, b_) in zip(p.loop_indices, [(i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1)]): uv.data[l].uv = (a_ / n, vz[b_])
 can = bpy.data.objects.new('can', me); bpy.context.collection.objects.link(can); _fin(can, 'can', mat(WHT))
-can['g'] = 17; tag([can]); 
+can['g'] = 14; tag([can]); 
 out([can], T + 'can.glb'); out([f, bk, hg], T + 'shirt.glb'); out([a, rug, glow, floor, wall], T + 'studio.glb'); print('Gruppen (studio.js):', GROUPS)

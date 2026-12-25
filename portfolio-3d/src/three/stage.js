@@ -12,8 +12,8 @@ async function fetchModel(u) {
   return prepare((await gltf.parseAsync(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer, '')).scene);
 }
 /** Gegenstände, die um ihre Mitte statt um ihre Standfläche wachsen (hängen an der Wand). */
-const MID = ['bar', 'notes', 'photo0', 'photo1', 'photo2'];
-export const GROUPS = ['rug', 'desk', 'monitor', 'laptop', 'keyboard', 'tattoo', 'ink', 'camera', 'cup', 'arcade', 'pi', 'bar', 'notes', 'photo0', 'photo1', 'photo2', 'chair', 'can'];
+const MID = ['bar', 'notes'];
+export const GROUPS = ['rug', 'desk', 'monitor', 'laptop', 'keyboard', 'tattoo', 'ink', 'camera', 'cup', 'arcade', 'pi', 'bar', 'notes', 'chair', 'can'];
 /** Verkleinerte Koordinaten auspacken und jedem Punkt den Drehpunkt seines Gegenstands geben. */
 function prepare(scene) {
   scene.updateMatrixWorld(true); const v = new THREE.Vector3(), box = {}, list = [];
