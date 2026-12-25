@@ -1,6 +1,8 @@
 // Die Figur: komplett in Code modelliert. Arme und Beine sind Schläuche,
 // die sich bei jeder Pose neu biegen – dadurch gibt es keine sichtbaren Gelenke.
 import * as THREE from 'three';
+import { SHIRTS } from '../content.js';
+import { loadTexture } from './stage.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -152,6 +154,15 @@ export const blendPose = (a, b, t) => {
   return o;
 };
 
+/* ---------- Outfits ---------- */
+// 'classic' ist Weste mit Camo-Hoodie, alles andere sind die Shirts aus content.js
+export const OUTFITS = ['classic', ...SHIRTS.map((s) => s.id)], START = 'od-world';
+let outfit = START; try { const v = localStorage.getItem('outfit'); if (OUTFITS.includes(v)) outfit = v; } catch {}
+const everyone = new Set();
+export const wearing = () => outfit;
+/** Zieht alle Figuren der Seite um und merkt sich die Wahl. */
+export function wear(id) { outfit = id; try { localStorage.setItem('outfit', id); } catch {} return Promise.all([...everyone].map((f) => f.dress(id))); }
+
 /* ---------- Aufbau ---------- */
 export class Figure {
   constructor() {
@@ -164,7 +175,8 @@ export class Figure {
     const mesh = (geo, mat, parent, p = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]) => {
       const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.scale.set(...s); m.rotation.set(...r); parent.add(m); return m;
     };
-    const ball = new THREE.SphereGeometry(1, 40, 28);
+    const ball = new THREE.SphereGeometry(1, 40, 28), warm = (this.warm = []), light = (this.light = []); // Teile von Hoodie und Weste, Teile zum Shirt
+    const W = (...a) => { const m = mesh(...a); warm.push(m); return m; }, L = (...a) => { const m = mesh(...a); light.push(m); return m; };
 
     /* Oberkörper */
     const torso = (this.torso = new THREE.Group()); this.root.add(torso);
@@ -172,23 +184,23 @@ export class Figure {
     const H = 0.44, base0 = (t) => (t < 0.72 ? mix(0.186, 0.198, t / 0.72) : mix(0.198, 0.105, ((t - 0.72) / 0.28) ** 1.7));
     for (let i = 0; i <= 88; i++) { const t = i / 88; puff.push(new THREE.Vector2(base0(t) + 0.02 * Math.abs(Math.sin(t * Math.PI * 4)) ** 0.55 - 0.008, t * H)); }
     puff.unshift(new THREE.Vector2(0.15, 0.004));
-    mesh(new THREE.LatheGeometry(puff, 56), vest, torso, [0, 0.03, 0], [1, 1, 0.8]);
+    W(new THREE.LatheGeometry(puff, 56), vest, torso, [0, 0.03, 0], [1, 1, 0.8]);
     // Hoodie schaut unten heraus
     const hem = [[0.16, -0.045], [0.186, -0.04], [0.194, -0.015], [0.19, 0.02], [0.18, 0.06]].map((p) => new THREE.Vector2(...p));
-    const hemM = mesh(new THREE.LatheGeometry(hem, 48), rib, torso, [0, 0.0, 0], [1, 1, 0.8]);
+    const hemM = W(new THREE.LatheGeometry(hem, 48), rib, torso, [0, 0.0, 0], [1, 1, 0.8]);
     hemM.material = rib;
     mesh(ball, pants, torso, [0, -0.035, 0], [0.172, 0.1, 0.142]).userData.inner = true;
     // Reißverschluss folgt der Wölbung
     const zip = [];
     for (let i = 4; i <= 80; i += 2) { const t = i / 88; zip.push(V(0, 0.03 + t * H, (base0(t) + 0.02 * Math.abs(Math.sin(t * Math.PI * 4)) ** 0.55 - 0.006) * 0.8)); }
-    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zip), 70, 0.0055, 6), red, torso);
-    mesh(new THREE.CapsuleGeometry(0.007, 0.022, 4, 8), white, torso, [0, 0.4, 0.143]);
-    mesh(new THREE.BoxGeometry(0.05, 0.026, 0.006), red, torso, [0.09, 0.335, 0.151], [1, 1, 1], [-0.06, 0.42, 0]);
+    W(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zip), 70, 0.0055, 6), red, torso);
+    W(new THREE.CapsuleGeometry(0.007, 0.022, 4, 8), white, torso, [0, 0.4, 0.143]);
+    W(new THREE.BoxGeometry(0.05, 0.026, 0.006), red, torso, [0.09, 0.335, 0.151], [1, 1, 1], [-0.06, 0.42, 0]);
 
     /* Kragen der Kapuze */
     const collar = new THREE.TorusGeometry(0.108, 0.052, 18, 44);
     { const uv = collar.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 0.8); }
-    mesh(collar, hoodie, torso, [0, 0.462, 0.0], [1.12, 1.0, 0.85], [Math.PI / 2 + 0.16, 0, 0]);
+    W(collar, hoodie, torso, [0, 0.462, 0.0], [1.12, 1.0, 0.85], [Math.PI / 2 + 0.16, 0, 0]);
     mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.14, 20), skin, torso, [0, 0.5, 0.01]).userData.inner = true;
 
     /* Kopf */
@@ -213,12 +225,12 @@ export class Figure {
       const uv = hood.attributes.uv; // vom Hinterkopf aus abwickeln, damit das Muster nirgends zusammenläuft
       for (let i = 0; i < uv.count; i++) { const az = uv.getX(i) * Math.PI * 2, r = uv.getY(i) * (Math.PI - 0.86) * 0.42; uv.setXY(i, 0.3 + Math.cos(az) * r, 0.62 + Math.sin(az) * r); }
     }
-    mesh(hood, hoodie, hd);
+    W(hood, hoodie, hd);
     // Bündchen um die Öffnung
     const rim = [];
     for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; rim.push(shape(V(Math.sin(0.86) * Math.cos(a), Math.sin(0.86) * Math.sin(a), Math.cos(0.86)))); }
     const rimC = new THREE.CatmullRomCurve3(rim, true);
-    mesh(new THREE.TubeGeometry(rimC, 96, 0.021, 14, true), rib, hd);
+    W(new THREE.TubeGeometry(rimC, 96, 0.021, 14, true), rib, hd);
 
     /* Gesicht */
     const face = (x, y) => { const X = x / 0.236, Y = y / 0.226; return 0.018 + 0.222 * Math.sqrt(Math.max(0, 1 - X * X - Y * Y)); };
@@ -241,25 +253,54 @@ export class Figure {
     /* Kordeln */
     for (const s of [1, -1]) {
       const c = new THREE.CatmullRomCurve3([V(s * 0.05, 0.46, 0.125), V(s * 0.055, 0.42, 0.158), V(s * 0.05, 0.36, 0.172), V(s * 0.054, s > 0 ? 0.29 : 0.31, 0.176)]);
-      mesh(new THREE.TubeGeometry(c, 24, 0.0062, 8), white, torso);
-      mesh(new THREE.CapsuleGeometry(0.0085, 0.02, 4, 8), red, torso, [s * 0.054, s > 0 ? 0.28 : 0.3, 0.176]);
+      W(new THREE.TubeGeometry(c, 24, 0.0062, 8), white, torso);
+      W(new THREE.CapsuleGeometry(0.0085, 0.02, 4, 8), red, torso, [s * 0.054, s > 0 ? 0.28 : 0.3, 0.176]);
     }
+
+    /* Shirt: vorn und hinten je eine Hälfte, damit der Druck auf beiden Seiten richtig herum sitzt */
+    const cloth = (this.cloth = S('#242227', 0.92, { side: THREE.DoubleSide })), print = (this.print = S('#ffffff', 0.92, { side: THREE.DoubleSide })), trim = (this.trim = S('#242227', 0.95));
+    const cut = [[0.2, -0.075], [0.214, -0.078], [0.219, -0.06], [0.216, 0.02], [0.212, 0.12], [0.211, 0.22], [0.212, 0.3], [0.207, 0.355], [0.19, 0.4], [0.16, 0.436], [0.125, 0.462], [0.095, 0.476]].map((q) => new THREE.Vector2(...q));
+    const side = new THREE.SplineCurve(cut).getPoints(44);
+    for (const back of [0, 1]) {
+      const g = new THREE.LatheGeometry(side, 32, back ? Math.PI / 2 : -Math.PI / 2, Math.PI), q = g.attributes.position, uv = g.attributes.uv;
+      for (let i = 0; i < q.count; i++) uv.setXY(i, 0.5 + ((back ? -1 : 1) * q.getX(i)) / 0.66, (0.47 - q.getY(i)) / 0.55);
+      L(g, print, torso, [0, 0, 0], [1, 1, 0.8]);
+    }
+    L(new THREE.TorusGeometry(0.092, 0.013, 12, 40), trim, torso, [0, 0.474, 0.0], [1.04, 0.86, 1], [Math.PI / 2 + 0.1, 0, 0]);
+    /* Haare statt Kapuze */
+    const mop = new THREE.SphereGeometry(1, 72, 48, 0, Math.PI * 2, 1.0, Math.PI - 1.0).rotateX(Math.PI / 2 + 0.42), mp = mop.attributes.position;
+    for (let i = 0; i < mp.count; i++) {
+      v.fromBufferAttribute(mp, i); const n = v.clone(), wave = Math.sin(n.x * 11 + n.z * 4) * Math.sin(n.y * 7 - n.z * 9 + 1) * 0.011 * Math.min(1, Math.max(0, n.y + 0.5) * 2);
+      v.set(n.x * (0.256 + wave), n.y * (0.25 + wave), 0.012 + n.z * (0.25 + wave)); if (n.y > 0) v.y += n.y * n.y * 0.022;
+      // Am Haaransatz und vor den Ohren verschwinden die Haare im Kopf, damit kein Spalt bleibt
+      const edge = Math.max(0, 1 - Math.floor(i / 73) / 5), jaw = Math.min(1, Math.max(0, (-0.22 - n.y) / 0.16)) * Math.min(1, Math.max(0, (n.z + 0.32) / 0.2)), into = Math.min(1, edge * edge + jaw);
+      v.set(mix(v.x, n.x * 0.226, into), mix(v.y, n.y * 0.216, into), mix(v.z, 0.018 + n.z * 0.212, into));
+      if (v.y < -0.1 && !into) { const q = Math.min(1, (-0.1 - v.y) / 0.13); v.x *= 1 - q * 0.3; v.z = 0.012 + (v.z - 0.012) * (1 - q * 0.22); }
+      mp.setXYZ(i, v.x, v.y, v.z);
+    }
+    mop.computeVertexNormals(); L(mop, hair, hd);
+    for (const [x, y, z, sx, sy, sz, rx, rz] of [[0.02, 0.262, 0.05, 0.075, 0.03, 0.09, 0.3, -0.25], [-0.085, 0.24, 0.07, 0.07, 0.032, 0.085, 0.3, 0.45], [0.11, 0.232, 0.04, 0.07, 0.03, 0.09, 0.2, -0.6], [0.0, 0.25, -0.08, 0.08, 0.03, 0.09, -0.45, 0.2], [-0.12, 0.205, -0.07, 0.07, 0.03, 0.09, -0.4, 0.75], [0.13, 0.19, -0.09, 0.06, 0.03, 0.085, -0.5, -0.8], [0.03, 0.17, -0.2, 0.075, 0.03, 0.08, -1, -0.15], [-0.07, -0.13, -0.19, 0.05, 0.05, 0.03, 0.35, 0.2], [0.05, -0.14, -0.195, 0.05, 0.055, 0.03, 0.35, -0.15]])
+      L(ball, hair, hd, [x, y, z], [sx, sy, sz], [rx, 0, rz]);
+    for (const s of [1, -1]) L(ball, skin, hd, [s * 0.243, -0.035, 0.03], [0.022, 0.042, 0.032], [0, 0, s * -0.12]);
 
     /* Arme */
     const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
     const armR = (t) => mix(0.079, 0.06, t) + 0.01 * bump(t, 0.82, 0.12) + 0.0025 * Math.sin(t * 34) * bump(t, 0.55, 0.2);
     const legR = (t) => mix(0.108, 0.078, t) + 0.016 * bump(t, 0.9, 0.09) - 0.012 * bump(t, 1.0, 0.03);
+    const skinR = (t) => mix(0.054, 0.043, t) + 0.005 * bump(t, 0.66, 0.16), sleeveR = (t) => mix(0.081, 0.097, t) - 0.006 * bump(t, 1, 0.05);
     this.arms = []; this.legs = [];
     for (const s of [1, -1]) {
       const l = new Limb(armR, hoodie, [1.4, 1.6]); this.root.add(l.mesh);
-      const sh = mesh(ball, hoodie, this.root, [0, 0, 0], [0.084, 0.084, 0.084]);
+      const bare = new Limb(skinR, skin), sleeve = new Limb(sleeveR, cloth), cap = L(ball, cloth, this.root, [0, 0, 0], [0.083, 0.083, 0.083]); this.root.add(bare.mesh, sleeve.mesh); light.push(bare.mesh, sleeve.mesh); warm.push(l.mesh);
+      const sh = W(ball, hoodie, this.root, [0, 0, 0], [0.084, 0.084, 0.084]);
       const hand = new THREE.Group(); hand.scale.setScalar(1.14); this.root.add(hand);
       const cuff = [[0.046, 0.03], [0.056, 0.026], [0.059, 0.0], [0.056, -0.026], [0.044, -0.03]].map((p) => new THREE.Vector2(...p));
-      const cf = mesh(new THREE.LatheGeometry(cuff.reverse(), 28), rib, this.root);
+      const cf = W(new THREE.LatheGeometry(cuff.reverse(), 28), rib, this.root);
       mesh(ball, skin, hand, [0, -0.05, 0], [0.036, 0.054, 0.048]);
+      L(ball, skin, hand, [0, 0, 0], [0.0385, 0.036, 0.0385]);
       for (let i = 0; i < 4; i++) mesh(new THREE.CapsuleGeometry(0.0145, 0.034, 6, 12), skin, hand, [-s * 0.006, -0.1 + Math.abs(i - 1.4) * 0.006, (i - 1.5) * 0.0235], [1, 1, 1], [0, 0, -s * 0.16]);
       mesh(new THREE.CapsuleGeometry(0.0155, 0.032, 6, 12), skin, hand, [-s * 0.014, -0.05, 0.05], [1, 1, 1], [-0.75, 0, 0]);
-      this.arms.push({ s, limb: l, shoulder: sh, hand, cuff: cf });
+      this.arms.push({ s, limb: l, shoulder: sh, hand, cuff: cf, bare, sleeve, cap });
 
       const leg = new Limb(legR, pants, [1, 1], 0.45); this.root.add(leg.mesh);
       const foot = new THREE.Group(); this.root.add(foot);
@@ -282,7 +323,17 @@ export class Figure {
     this.look = { x: 0, y: 0 };
     this.offset = { type: 0, breathe: 0, wave: 0 };
     this.nextBlink = 2;
+    this.dress(START, true); this.dress(outfit); everyone.add(this);
     this.apply();
+  }
+
+  /** Outfit anziehen: 'classic' oder die ID eines Shirts. now: nur Form und Farbe, ohne auf den Druck zu warten. */
+  async dress(id, now) {
+    const s = SHIRTS.find((q) => q.id === id); this.tee = !!s; this.want = id;
+    for (const m of this.warm) m.visible = !s; for (const m of this.light) m.visible = !!s;
+    if (!s || now) return; this.cloth.color.set(s.cloth); this.trim.color.set(s.cloth).multiplyScalar(0.82);
+    const map = await loadTexture(`shirt_${id}.webp`).catch(() => null); if (this.want !== id) return;
+    this.print.map = map; this.print.color.set(map ? '#ffffff' : s.cloth); this.print.needsUpdate = true;
   }
 
   setPose(a, b = a, t = 0) { this.pose = blendPose(typeof a === 'string' ? POSES[a] : a, typeof b === 'string' ? POSES[b] : b, t); }
@@ -300,8 +351,9 @@ export class Figure {
       if (o.type) { h.y += Math.max(0, Math.sin(o.t * 17 + a.s * 1.3)) * 0.016 * o.type; h.x += Math.sin(o.t * 3.1 + a.s) * 0.018 * o.type; }
       if (!L && o.wave) { h.x += Math.sin(o.t * 9) * 0.05 * o.wave; }
       const e = joint(sh, h, 0.23, 0.24, V(...(L ? p.pl : p.pr)));
-      a.shoulder.position.copy(sh);
-      a.limb.set(sh, e, h, V(a.s, 0, 0.01));
+      if (this.tee) {
+        const end = sh.clone().lerp(e, 0.86); a.cap.position.copy(sh); a.bare.set(sh, e, h, V(a.s, 0, 0.01)); a.sleeve.set(sh, sh.clone().lerp(end, 0.5), end, V(a.s, 0, 0.01));
+      } else { a.shoulder.position.copy(sh); a.limb.set(sh, e, h, V(a.s, 0, 0.01)); }
       const dir = V().subVectors(h, e).normalize();
       a.cuff.position.copy(h); a.cuff.quaternion.setFromUnitVectors(V(0, -1, 0), dir);
       a.hand.position.copy(h);

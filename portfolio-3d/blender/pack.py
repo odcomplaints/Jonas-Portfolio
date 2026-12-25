@@ -23,6 +23,7 @@ if NAME == 'studio':
     sys.exit()
 if os.path.exists(B + 'letters.png'):
     Image.open(B + 'letters.png').convert('RGB').save(O + NAME + '.webp', quality=88, method=5); shutil.copy(B + 'name.glb', O + NAME + '.glb')
+    if os.path.exists(B + 'bin.png'): Image.open(B + 'bin.png').convert('RGB').save(O + 'bin.webp', quality=88, method=5)
     if os.path.exists(B + 'glow.webp'): shutil.copy(B + 'glow.webp', O + 'name_glow.webp')
     sys.exit()
 for n in ('poster', 'pola0', 'pola1', 'pola2'): Image.open(H + f'/tex/{n}.png').save(O + n + '.webp', quality=88)

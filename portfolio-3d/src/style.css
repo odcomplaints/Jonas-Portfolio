@@ -99,3 +99,4 @@ dialog::backdrop{background:#1d1c1ecc}dialog[open]{animation:pop .45s cubic-bezi
 @media(max-width:480px){#nav{grid-template-columns:1fr auto}.logo{display:none}nav{justify-self:start}nav a{padding:8px 11px;white-space:nowrap}}
 @media(max-width:380px){nav a{padding:8px 9px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.mouse .w,dialog[open]{animation:none}*{transition-duration:.01s!important}}
+.closet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}.closet button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:600;font-size:16px;line-height:1.15;padding:7px 12px 7px 7px;border-radius:18px;background:var(--pill);transition:background .2s,color .2s}.closet button:hover{background:#cfc6be}.closet button[aria-pressed=true]{background:var(--ink);color:#fff}.closet i{flex:none;width:50px;height:50px;border-radius:12px;background:50% 40%/190%}

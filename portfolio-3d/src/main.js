@@ -11,6 +11,7 @@ import { createHolo } from './three/holo.js';
 import { createContact } from './three/contact.js';
 import { BEAT } from './three/hakken.js';
 import { createActor, cardAt, scanAt } from './three/actor.js';
+import { camo, OUTFITS, wear, wearing } from './three/figure.js';
 import { sound } from './sound.js';
 import * as project from './project.js';
 import { PHOTOS_ID } from './photos.js';
@@ -80,16 +81,27 @@ async function openShirt(i) {
   const s = SHIRTS[i], t = UI[lang], shop = PROJECTS.find((p) => p.id === 'od-complaints'); if (dlg.open) { dlg.close(); await pauseABit(); }
   show(`<div class="shirt"><div class="view"><small>${t.drag}</small></div><div class="dtx"><h3>${s.title}</h3><p>${s[lang]}</p><p>${s.draft ? t.shirtDraft : t.shirtFrom}</p>
     ${SHIRTS.length > 1 ? `<div class="rail">${SHIRTS.map((q, k) => `<button type="button" data-shirt="${k}" aria-pressed="${k === i}">${q.title}</button>`).join('')}</div>` : ''}
-    <div class="acts"><a class="btn" href="${shop.link}" target="_blank" rel="noopener">${t.shop}</a><button class="btn alt" type="button" data-more="${shop.id}">${t.about2}</button></div></div></div>`);
+    <div class="acts"><a class="btn" href="${shop.link}" target="_blank" rel="noopener">${t.shop}</a><button class="btn alt" type="button" data-put="${s.id}">${t.putOn}</button><button class="btn alt" type="button" data-more="${shop.id}">${t.about2}</button></div></div></div>`);
   const box = $('.shirt .view', dlg);
   try { const { showShirt } = await import('./three/shirtview.js'); const v = await showShirt(box, s); if (box.isConnected && dlg.open) shirtStage = v; }
   catch (e) { console.warn('3D-Ansicht nicht verfügbar', e); box.innerHTML = `<img src="${BASE}models/shirt_${s.id}.webp" alt="${s.title}">`; }
 }
-dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-shirt],[data-more]'); if (!b) return; if (b.dataset.more) { dlg.close(); pauseABit().then(() => openProject(b.dataset.more)); } else openShirt(+b.dataset.shirt); });
+dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-shirt],[data-more],[data-put]'); if (!b) return; if (b.dataset.put) { wear(b.dataset.put); dlg.close(); pauseABit().then(openOutfits); return; } if (b.dataset.more) { dlg.close(); pauseABit().then(() => openProject(b.dataset.more)); } else openShirt(+b.dataset.shirt); });
+
+/* ---------- Umkleide ---------- */
+const camoPic = () => { const c = camo().image; return c.toDataURL('image/webp', 0.8); };
+async function openOutfits() {
+  const t = UI[lang], pic = (id) => (id === 'classic' ? camoPic() : `${BASE}models/shirt_${id}.webp`), name = (id) => (id === 'classic' ? t.classic : SHIRTS.find((s) => s.id === id).title);
+  show(`<div class="shirt outfits"><div class="view"><small>${t.drag}</small></div><div class="dtx"><h3>${t.outfit}</h3><p>${t.outfitText}</p>
+    <div class="closet">${OUTFITS.map((id) => `<button type="button" data-wear="${id}" aria-pressed="${id === wearing()}"><i style="background-image:url(${pic(id)})"></i>${name(id)}</button>`).join('')}</div></div></div>`);
+  const box = $('.outfits .view', dlg);
+  try { const { showDressing } = await import('./three/dressing.js'); if (box.isConnected) shirtStage = showDressing(box); } catch (e) { console.warn('3D-Ansicht nicht verfügbar', e); box.remove(); }
+}
+dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-wear]'); if (!b) return; wear(b.dataset.wear); $$('[data-wear]', dlg).forEach((q) => q.setAttribute('aria-pressed', q === b)); shirtStage?.spin?.(9); sound.play('paper'); });
 
 $$('[data-legal]').forEach((b) => (b.onclick = () => show(`<div class="dtx"><h3>${UI[lang][b.dataset.legal]}</h3>${b.dataset.legal === 'imprint'
   ? `<p>Jonas Geiger<br>Unterer Weiler 5, Wustenriet<br>73527 Schwäbisch Gmünd</p><p>${CONTACT.mail}</p>`
-  : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Sprachwahl wird lokal in deinem Browser gespeichert.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your language choice is stored locally in your browser.'}</p>`}</div>`)));
+  : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Einstellungen für Sprache, Ton und Outfit werden lokal in deinem Browser gespeichert.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your settings for language, sound and outfit are stored locally in your browser.'}</p>`}</div>`)));
 $('#toggle').onclick = () => {
   const m = $('#more'), open = m.hidden; m.hidden = !open; $('#toggle').textContent = open ? UI[lang].less : UI[lang].more; $('#toggle').setAttribute('aria-expanded', open);
   if (open && !calm) gsap.from(m.children, { y: 50, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'all' });
@@ -133,6 +145,8 @@ $('#hero-stage').onclick = (e) => {
   let h = at('hero', e); if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
   if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
   if (h === 'arrow') return walk(true); if (h === 'home') return walk(false);
+  if (h === 'hoop' || h === 'bin') return toss();
+  if (h === 's:mirror') { stages.hero.studio.hit('mirror'); sound.play('blip'); setTimeout(() => dlg.open || openOutfits(), calm ? 0 : 260); return; }
   if (h.startsWith('s:')) { const n = h.slice(2), S = stages.hero.studio; if (n === 'tripod' || n === 'softbox') { sound.play('shutter'); calm ? S.hit(n) : S.flash(); if (n === 'tripod') snap(e); } else { S.hit(n); sound.play(VOICE2[n] || 'hover'); } return; }
   if (h.startsWith('shirt')) { const i = +h.slice(5); stages.hero.studio.push(i, 1.6); sound.play('paper'); setTimeout(() => dlg.open || openShirt(i), calm ? 0 : 420); return; }
   if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
@@ -141,13 +155,19 @@ $('#hero-stage').onclick = (e) => {
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
+/** Die Figur wirft eine Papierkugel durch den Korb in den Mülleimer. */
+function toss() {
+  const h = stages.hero, n = h.name; if (calm) { n.hit(1); return; }
+  if (!n.toss({ x: (h.body.min.x + h.body.max.x) / 2 - 0.25, y: h.body.max.y - 0.3, z: h.body.max.z })) return;
+  stages.actor?.throwing(); sound.play('whoosh', 0.6); n.onNet = () => sound.play('net'); n.onBin = () => { sound.play('thud', 0.6); sound.play('paper'); };
+}
 /** Schwenk ins Fotostudio (true) oder zurück ins Zimmer (false). */
 function walk(on) {
   const h = stages.hero, S = h?.studio; if (!S || S.open === on || pos > 0.3) return; S.open = on; S.over = -1; S.go.over = S.home.over = false; root.classList.toggle('studio', on);
-  $('.to-studio').hidden = on; $('.to-room').hidden = !on; if (document.activeElement?.matches?.('.walk')) $(on ? '.to-room' : '.to-studio').focus();
+  $('.to-studio').hidden = on; $('.to-room').hidden = $('.to-outfit').hidden = !on; if (document.activeElement?.matches?.('.walk')) $(on ? '.to-room' : '.to-studio').focus();
   gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = on ? 1 : 0; S.skip(); } else gsap.to(h, { k: on ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
 }
-$('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false);
+$('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false); $('.to-outfit').onclick = openOutfits;
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(false); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
 if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
@@ -188,7 +208,7 @@ function direct() {
   const place = () => {
     const y = Math.max(0, scrollY), s = y / innerHeight, was = pos, before = scan; speed += Math.abs(y - lastY) * 0.12; lastY = y; pos = s; scan = scanAt(s);
     if (stages.holo) { stages.holo.s = s; stages.holo.scan = scan; } if (stages.actor) stages.actor.s = s; const h0 = stages.hero;
-    if (h0) { h0.s = s; if (h0.studio?.open && s > 0.3) { h0.studio.open = false; gsap.killTweensOf(h0, 'k'); h0.k = 0; root.classList.remove('studio'); $('.to-studio').hidden = false; $('.to-room').hidden = true; } }
+    if (h0) { h0.s = s; if (h0.studio?.open && s > 0.3) { h0.studio.open = false; gsap.killTweensOf(h0, 'k'); h0.k = 0; root.classList.remove('studio'); $('.to-studio').hidden = false; $('.to-room').hidden = $('.to-outfit').hidden = true; } }
     over.style.visibility = s < 1 ? 'visible' : 'hidden';
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();

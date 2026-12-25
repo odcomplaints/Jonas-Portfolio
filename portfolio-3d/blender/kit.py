@@ -81,8 +81,8 @@ def ball(name, r, loc, m, scale=(1, 1, 1), rot=(0, 0, 0), seg=28):
     o = bpy.context.object; o.scale = scale
     return _fin(o, name, m)
 
-def tube(name, pts, r, m, cyclic=False, res=3):
-    c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = res; c.resolution_u = 8
+def tube(name, pts, r, m, cyclic=False, res=3, u=8):
+    c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = res; c.resolution_u = u
     s = c.splines.new('BEZIER'); s.bezier_points.add(len(pts) - 1)
     for p, q in zip(s.bezier_points, pts):
         p.co = q; p.handle_left_type = p.handle_right_type = 'AUTO'

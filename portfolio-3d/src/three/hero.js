@@ -130,7 +130,7 @@ export async function createHero(el, progress) {
   /* Name laden und passend zum Bildausschnitt aufstellen */
   const placeName = () => { if (!st.w) return; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
-      g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.115) / st.w) * 2 - 1, -0.36));
+      g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.185) / st.w) * 2 - 1, -0.38));
       aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
   /* Fotostudio: wird nachgeladen, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
@@ -147,7 +147,7 @@ export async function createHero(el, progress) {
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
   const ar = new THREE.Raycaster(), pickArrow = (x, y) => { ar.setFromCamera({ x, y: -y }, cam); return ar.intersectObject(st.studio.go.mesh)[0]; };
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st.studio ? st.studio.at(st, x, y) : null; if (st.studio?.go.group.visible) { const a = pickArrow(x, y); if (a) return 'arrow'; } const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l >= 0) return 'letter' + l; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st.studio ? st.studio.at(st, x, y) : null; if (st.studio?.go.group.visible) { const a = pickArrow(x, y); if (a) return 'arrow'; } const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {

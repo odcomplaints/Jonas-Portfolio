@@ -50,6 +50,7 @@ export class Sound {
       grab: () => { one('triangle', 820, 790, 0.22, 0.07); one('triangle', 1310, 0, 0.12, 0.035); one('sine', 190, 120, 0.08, 0.16); },
       pull: () => { this.hiss(t, 0.5, 'bandpass', 900 + r * 200, 1.2, 0.12, 0.18, this.fx, 520); one('sawtooth', 150 + r * 20, 118, 0.16, 0.018, 0.05, 0.05); },
       strain: () => { this.hiss(t, 0.85, 'bandpass', 760, 1.4, 0.16, 0.4, this.fx, 1250); one('triangle', 150, 205, 0.75, 0.07, 0.05, 0.3); one('sawtooth', 98, 122, 0.6, 0.02, 0.1, 0.2); },
+      net: () => { this.hiss(t, 0.2, 'bandpass', 2600, 1.1, 0.3, 0.02, this.fx, 1100); one('triangle', 880, 760, 0.08, 0.05); },
       paper: () => this.hiss(t, 0.16, 'highpass', 2600, 0.5, 0.17, 0.03),
       buzz: () => { const g = this.env(0.06 * v, t, 0.03, 0.55); const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 1500; b.connect(g); this.osc('sawtooth', 112, t, 0.55, b, 118); this.osc('square', 56, t, 0.55, b); },
       shutter: () => { this.hiss(t, 0.02, 'highpass', 3500, 0.8, 0.2); this.hiss(t + 0.09, 0.03, 'highpass', 2200, 0.8, 0.16); one('sawtooth', 210, 260, 0.45, 0.018, 0.16, 0.05); },

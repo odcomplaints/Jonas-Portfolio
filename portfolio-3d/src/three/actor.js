@@ -45,6 +45,8 @@ export async function createActor(el, hero, holo, calm) {
   const dirs = [[key, [-3, 4, 4]], [rim, [3, 3, -3]], [hemi, [0, 1, 0]]].map(([l, v]) => [l, new THREE.Vector3(...v)]), d0 = new THREE.Vector3(), d1 = new THREE.Vector3();
   const greet = { ...POSES.sit, torso: [0.02, -0.8, 0], head: [-0.04, -1.25, 0.04], hr: [-0.6, 1.24, 0.02], hrr: [0, -2.2, 2.9], pr: [-1, -0.5, -0.2], hl: [0.1, 0.84, 0.5] };
   let hi = 0, hiT = 0;
+  /** Wurfbewegung: kurz umdrehen, Arm hoch. */
+  st.throwing = () => { if (bt < 0) hiT = Math.max(hiT, 0.75); };
   st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
   /* Klimmzug-Pause: bt läuft in Sekunden, w blendet sie ein und beim Scrollen schnell wieder aus */
   let bt = -1, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
