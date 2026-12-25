@@ -17,7 +17,7 @@ const softShadow = () => new THREE.ShaderMaterial({ transparent: true, depthWrit
 function paperBall() {
   const g = new THREE.IcosahedronGeometry(0.075, 2), p = g.attributes.position, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), col = [];
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(); v.multiplyScalar(0.86 + 0.16 * Math.sin(n.x * 9 + n.y * 5) * Math.sin(n.z * 8 - n.y * 6)); p.setXYZ(i, v.x, v.y, v.z); }
-  for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); a.fromBufferAttribute(p, i + 1).sub(v); b.fromBufferAttribute(p, i + 2).sub(v); a.cross(b).normalize(); const l = 0.8 + 0.2 * (a.x * -0.4 + a.y * 0.7 + a.z * 0.5); for (let k = 0; k < 3; k++) col.push(l, l * 0.17, l * 0.14); }
+  for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); a.fromBufferAttribute(p, i + 1).sub(v); b.fromBufferAttribute(p, i + 2).sub(v); a.cross(b).normalize(); const l = 0.8 + 0.2 * (a.x * -0.4 + a.y * 0.7 + a.z * 0.5); for (let k = 0; k < 3; k++) col.push(l * l * 0.82, l * l * 0.03, l * l * 0.022); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
 }
 
