@@ -119,7 +119,7 @@ const px = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY /
 if (!calm) addEventListener('pointermove', px, { passive: true });
 /* Gegenstände reagieren auf Klicks, jeder mit seinem eigenen Ton */
 const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
-const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', rug: 'step' };
+const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 $('#hero-stage').onclick = (e) => {
   const h = at('hero', e); if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }

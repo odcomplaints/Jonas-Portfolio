@@ -107,13 +107,13 @@ export async function createHero(el, progress) {
 
   if (can) { const c = (st.canShade = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), blob.material.clone())); c.rotation.x = -Math.PI / 2; c.position.set(0.575, 0.7765, -0.892); c.renderOrder = 1; st.scene.add(c); }
 
-  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(CX + 2, 2.8, 7), look2 = new THREE.Vector3(CX + 0.05, 1.05, -0.3), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
+  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(CX + 2, 2.95, 7.4), look2 = new THREE.Vector3(CX + 0.05, 0.98, -0.6), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
   st.frame = (w, h) => {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
     // Bildausschnitt verschieben statt Kamera drehen: so bleibt links Platz für den Namen
     off[0] = mobile ? [0, -h * 0.15] : [-st.cw * 0.17, -h * 0.035]; off[1] = mobile ? [0, -h * 0.02] : [0, -h * 0.03];
-    st.dist2 = mobile ? Math.max(1, 0.86 / a) : Math.max(1, 1.8 / a); cam.setViewOffset(w, h, ...off[0], w, h);
+    st.dist2 = mobile ? Math.max(1, 0.77 / a) : Math.max(1, 1.8 / a); cam.setViewOffset(w, h, ...off[0], w, h);
     st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
@@ -131,7 +131,7 @@ export async function createHero(el, progress) {
   const placeName = () => { if (!st.w) return; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
       g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.115) / st.w) * 2 - 1, -0.36));
-      aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.5, -0.5) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
+      aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
   /* Fotostudio: wird nachgeladen, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
   st.k = 0; st.kWas = 0; st.s = 0; let room = true;

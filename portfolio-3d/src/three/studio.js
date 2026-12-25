@@ -7,9 +7,9 @@ import { loadModel, loadTexture, propMaterial, propUniforms, pick } from './stag
 
 /** Mitte des Studios im gemeinsamen Raum, weit genug links, damit man das Zimmer nicht mehr sieht. */
 export const CX = -11;
-const RAIL = [1.8, -0.3], SPAN = [-1.5, 1.5], YAW = 0.593, SIZE = 1.18; // muss zu studio.py passen
+const RAIL = [1.52, -1.45], SPAN = [-1.2, 1.2], YAW = 0.593, SIZE = 0.96; // muss zu studio.py passen
 // Reihenfolge der Gruppen in studio.py
-const PROPS = ['rack', 'tripod', 'softbox', 'mirror', 'box0', 'box1', 'box2', 'box3', 'tape', 'rug'], END = PROPS.length * 0.075 + 0.75;
+const PROPS = ['rack', 'tripod', 'softbox', 'mirror', 'box0', 'box1', 'box2', 'box3', 'tape', 'plant', 'rug'], END = PROPS.length * 0.075 + 0.75;
 const clamp = (x) => Math.min(1, Math.max(0, x)), back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /** Dicker Pfeil, der flach auf dem Boden liegt. dir -1 zeigt nach links, 1 nach rechts. */
@@ -43,7 +43,7 @@ export async function createStudio(scene) {
   /* Spiegel, lehnt schräg an der Wand */
   const arch = new THREE.Shape(), r = 0.38, h = 1.8, b = 0.05; arch.moveTo(-r, b); arch.lineTo(r, b); arch.lineTo(r, h - r); arch.absarc(0, h - r, r, 0, Math.PI); arch.lineTo(-r, b);
   const mirror = new Reflector(new THREE.ShapeGeometry(arch, 24), { textureWidth: 768, textureHeight: 1536, color: '#eae6e3', multisample: 4 }), draw = mirror.onBeforeRender, old = new THREE.Color();
-  mirror.position.set(2.98, 0.02, -0.84); mirror.rotation.set(-0.1222, -0.4189, 0, 'YXZ'); mirror.translateZ(0.048); add(mirror);
+  mirror.position.set(2.62, 0.02, -1.82); mirror.rotation.set(-0.1222, -0.4189, 0, 'YXZ'); mirror.translateZ(0.048); add(mirror);
   // Der Raum hat keinen eigenen Hintergrund, im Spiegel muss die Seitenfarbe stehen
   mirror.onBeforeRender = (R, s, c) => { R.getClearColor(old); const a = R.getClearAlpha(); R.setClearColor('#e9e4df', 1); draw.call(mirror, R, s, c); R.setClearColor(old, a); };
 

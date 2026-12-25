@@ -15,7 +15,7 @@ Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage
 
 Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 
-Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Großansicht `src/three/shirtview.js`, Modelle aus `blender/studio.py` (Zielordner angeben, danach `pack.py`). Neues Shirt:
+Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Großansicht `src/three/shirtview.js`, Modelle aus `blender/studio.py` (Zielordner angeben, danach `pack.py`, dann `studio.glb`, `shirt.glb` und `can.glb` mit `npx @gltf-transform/cli quantize <datei> <datei>` verkleinern). Neues Shirt:
 
 1. Freigestelltes Foto der Vorderseite (PNG mit Transparenz) als `blender/shirts/<id>.png` ablegen und in `SHIRTS` in `blender/shirts.py` als `('<id>', None, None)` eintragen, dann `python shirts.py` laufen lassen. Neu backen muss man dafür nichts.
 2. Text und Stofffarbe in `SHIRTS` in `src/content.js` ergänzen oder einen Platzhalter (`draft: true`) ersetzen. Die Reihenfolge dort ist die Reihenfolge an der Stange, die Abstände passen sich an.
