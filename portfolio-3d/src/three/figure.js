@@ -156,11 +156,12 @@ export const blendPose = (a, b, t) => {
 
 /* ---------- Outfits ---------- */
 // Auswahl steht in outfits.js: top, head, legs, feet
-const look = { ...START }; try { const v = JSON.parse(localStorage.getItem('look') || '{}'); for (const k in CLOSET) if (CLOSET[k].some((q) => q.id === v[k])) look[k] = v[k]; } catch {}
+// Die Sonnenbrille wird nicht gemerkt: jeder Besuch beginnt ohne, erst der No-Look-Wurf setzt sie auf
+const look = { ...START }; try { const v = JSON.parse(localStorage.getItem('look') || '{}'); for (const k in CLOSET) if (k !== 'eyes' && CLOSET[k].some((q) => q.id === v[k])) look[k] = v[k]; } catch {}
 const everyone = new Set();
 export const wearing = () => look;
 /** Zieht alle Figuren der Seite um und merkt sich die Wahl, zum Beispiel wear({ head: 'cap' }). */
-export function wear(part) { Object.assign(look, part); try { localStorage.setItem('look', JSON.stringify(look)); } catch {} return Promise.all([...everyone].map((f) => f.dress(look))); }
+export function wear(part) { Object.assign(look, part); try { localStorage.setItem('look', JSON.stringify({ ...look, eyes: undefined })); } catch {} return Promise.all([...everyone].map((f) => f.dress(look))); }
 const item = (slot, id) => CLOSET[slot].find((q) => q.id === id) || CLOSET[slot][0];
 
 /* ---------- Aufbau ---------- */
