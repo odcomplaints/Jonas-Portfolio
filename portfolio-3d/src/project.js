@@ -31,6 +31,7 @@ function shot(m, eager) {
 const watch = (m) => `<figure class="watch"><div class="case"><div class="face" data-live="${url('live/' + m.src, 'html')}">${m.video && !calm ? `<video src="${url(m.video, 'mp4')}" poster="${url(m.img)}" muted loop playsinline preload="none"></video>` : `<img src="${url(m.img)}" alt="" ${dim(id + '/' + m.img)}>`}<button type="button" class="btn go">${PLAY}${UI[lang].tryIt}</button></div></div>${cap(m)}</figure>`;
 function media(m, eager) {
   if (m.pair) return `<div class="pair">${m.pair.map((q) => shot(q)).join('')}</div>`;
+  if (m.grid) return `<div class="grid3">${m.grid.map((q) => shot(q)).join('')}</div>`;
   if (m.rail) return `<div class="film"><div class="strip" tabindex="0">${m.rail.map((q) => shot(q)).join('')}</div><div class="step"><button type="button" data-step="-1" aria-label="${UI[lang].prev}">${ARROW}</button><button type="button" data-step="1" aria-label="${UI[lang].next}">${ARROW}</button></div></div>`;
   if (m.phones) return `<div class="phones">${m.phones.map((q) => shot({ ...q, frame: 'phone' })).join('')}</div>`;
   if (m.live) return `<div class="watches">${m.live.map(watch).join('')}</div>`;
@@ -46,7 +47,10 @@ function media(m, eager) {
   return '';
 }
 const paras = (l) => (l || []).map((p) => `<p>${tx(p)}</p>`).join('');
-const part = (s) => `<section class="part"><div class="txt"><h3>${tx(s.h)}</h3><div>${paras(s.t)}</div></div>${(s.m || []).map((m) => media(m)).join('')}${s.after ? `<div class="txt"><i></i><div>${paras(s.after)}</div></div>` : ''}</section>`;
+const part = (s) => {
+  const txt = tx(s.h) ? `<div class="txt"><h3>${tx(s.h)}</h3><div>${paras(s.t)}</div></div>` : '', after = s.after ? `<div class="txt"><i></i><div>${paras(s.after)}</div></div>` : '', m = (s.m || []).map((q) => media(q)).join('');
+  return `<section class="part${s.side ? ' side' : ''}${txt ? '' : ' more'}">${txt}${s.side ? `<div class="col">${m}</div>` : m}${after}</section>`;
+};
 
 /* ---------- Fotografie ---------- */
 const narrow = matchMedia('(max-width: 700px)');
@@ -74,9 +78,9 @@ function renderProject() {
   const pic = (q, full) => `<img src="${BASE}projects/${q.id}.webp" alt="" ${dim(q.id)} class="${full ? 'full' : ''}">`;
   page.setAttribute('aria-label', p.title); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
   page.innerHTML = `${bar()}
-  <header class="head"><div class="in"><h2>${p.title}</h2><p class="lead">${tx(c.lead)}</p>
+  <header class="head"><div class="in${c.hero.thumb && c.hero.full ? '' : ' split'}"><h2>${p.title}</h2><div class="intro"><p class="lead">${tx(c.lead)}</p>
     <dl class="meta">${c.meta.map(([a, b]) => `<div><dt>${tx(a)}</dt><dd>${tx(b)}</dd></div>`).join('')}</dl>
-    ${p.link || c.video ? `<div class="acts">${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${t.open}</a>` : ''}${c.video ? `<a class="btn" href="${c.video}" target="_blank" rel="noopener">${t.video}</a>` : ''}</div>` : ''}
+    ${p.link || c.video ? `<div class="acts">${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${t.open}</a>` : ''}${c.video ? `<a class="btn" href="${c.video}" target="_blank" rel="noopener">${t.video}</a>` : ''}</div>` : ''}</div>
     <div class="hero-media">${c.hero.thumb ? `<div class="thumb">${pic(p, c.hero.full)}</div>` : media(c.hero, true)}</div></div></header>
   <div class="in">
     ${p.facts.length ? `<dl class="nums">${p.facts.map((f) => `<div><dt>${(en && f[3]) || f[0]}</dt><dd>${en ? f[2] : f[1]}</dd></div>`).join('')}</dl>` : ''}
