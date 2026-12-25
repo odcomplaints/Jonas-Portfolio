@@ -58,17 +58,18 @@ export async function createActor(el, hero, holo, calm) {
   /** Schaut die Figur gerade im Stehen in die Kamera, oder wirft sie schon? Dann wirft jeder Klick. */
   st.facing = () => w >= 1 && (tt >= 0 || !!act?.at(bt).facing);
   const held = basketball(); held.visible = false; fig.root.add(held);
-  /* Jeder Druck zählt: queue sammelt offene Würfe, true heißt mit Stepback. Davon gibt es zwei, dann erst nach COOL Sekunden wieder. Je mehr warten, desto schneller läuft der Ablauf, ab drei fliegen mehrere Bälle pro Sprung. */
-  const QUEUE = 24, STEPS = 2, COOL = 7, SHOW = ['legs', 'cross', 'behind'];
-  let steps = STEPS, cool = 0;
+  /* Jeder Druck zählt: queue sammelt offene Würfe, false heißt: Taste wird gehalten. Einen Stepback gibt es nur zu Beginn eines frischen Wurfs:
+     die Figur steht nicht mehr dort, wo sie zuletzt geworfen hat, und seit dem letzten Ball ist eine Sekunde vergangen. Je mehr warten, desto schneller läuft der Ablauf, ab drei fliegen mehrere Bälle pro Sprung. */
+  const QUEUE = 24, COOL = 1, AWAY = 0.3, SHOW = ['legs', 'cross', 'behind'];
+  let since = 99; const last = { x: 9, z: 9 }, fresh = (p) => since > 4 || (since > COOL && Math.hypot(p.x - last.x, p.z - last.z) > AWAY);
   const next = (from, chained) => {
-    const step = queue.shift(), calmly = !queue.length && !chained; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { step, chained, trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null });
+    const step = queue.shift() && fresh(from), calmly = !queue.length && !chained; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { step, chained, trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null });
     left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
   };
   st.waiting = () => queue.length;
   /** Ball werfen, aus jeder Lage. held: Taste wird gehalten, dann nie mit Stepback. release bekommt den Ort, an dem er die Hände verlässt. */
   st.shoot = (to, release, held) => {
-    if (st.s > 0.01 || ((act || tt >= 0) && w < 1)) return false; goal = to; letGo = release; if (queue.length < QUEUE) { const step = !held && steps > 0; if (step) { steps--; cool = COOL; } queue.push(step); }
+    if (st.s > 0.01 || ((act || tt >= 0) && w < 1)) return false; goal = to; letGo = release; if (queue.length < QUEUE) queue.push(!held);
     // Mitten im Ausholen oder Loslassen reiht sich der Wurf ein, sonst beginnt er sofort aus der jetzigen Haltung
     if (tt >= 0) return true;
     const now = act ? act.at(bt) : { x: -0.12, y: 0, z: -0.02, yaw: Math.PI, chair: 0, seat: true, pose: hi > 0.01 ? blendPose(POSES.sit, greet, hi) : POSES.sit };
@@ -80,15 +81,15 @@ export async function createActor(el, hero, holo, calm) {
     const s = st.s, swivel = span(s, 0.03, 0.3), go = span(s, 0.24, 0.84);
     hiT = s > 0.05 ? 0 : Math.max(0, hiT - dt); hi += ((hiT > 0 ? 1 : 0) - hi) * Math.min(1, dt * 7);
     /* Pose */
-    let br = null; hop += dt; if (cool > 0 && (cool -= dt) <= 0) steps = STEPS;
+    let br = null; hop += dt; since += dt;
     if (act || tt >= 0) {
       const pace = Math.max(flow, 1 + Math.min(1.7, queue.length * 0.4));
       if (s > 0.012) w = Math.max(0, w - dt / 0.42); else if (w >= 1) { if (tt >= 0) tt += dt * (tt < shot.calm ? 1.1 : tt < shot.release + NEXT ? (shot.fancy ? Math.max(pace, 1.45) : pace) : 1); else bt += dt; }
       const ring = (list, n, t) => { while (n < list.length && list[n][0] <= t) { if (w >= 1) st.onCue?.(list[n][1], list[n][2]); n++; } return n; };
       if (tt >= 0) {
         tcue = ring(shot.cues, tcue, tt); const R = shot.release;
-        if (tt >= R && !sent && w >= 1 && queue.length > 1) while (left < 3 && queue.length && !queue[0]) { queue.shift(); left++; }
-        while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; letGo(toRoom(r.ball, r)); }
+        if (tt >= R && !sent && w >= 1 && queue.length > 1) while (left < 3 && queue.length) { queue.shift(); left++; }
+        while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; since = 0; last.x = r.x; last.z = r.z; letGo(toRoom(r.ball, r)); }
         if (queue.length && w >= 1 && sent >= left && tt >= R + NEXT) next(shot.at(tt), true);
         // Danach steht die Figur mit dem Ball da und schaut in die Kamera
         if (tt >= shot.len) { tt = -1; act = ACTS.look; bt = act.ready; cue = act.cues.findIndex((c) => c[0] > bt); }

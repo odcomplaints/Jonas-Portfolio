@@ -166,7 +166,7 @@ $('#hero-stage').onclick = (e) => {
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
-/** Sprungwurf, die ersten beiden mit Stepback, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
+/** Sprungwurf, ein frischer Wurf beginnt mit Stepback, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
 function toss(held) {
   const n = stages.hero.name, a = stages.actor, cue = (k, v) => sound.play(k, v);
   n.onNet = () => cue('net'); n.onBin = () => { cue('thud', 0.6); };
