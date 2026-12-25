@@ -117,7 +117,7 @@ export async function createHero(el, progress) {
   let shown = 0, lift = 0, was = 0;
   const aim = (x, y, e = 0) => {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
-    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (X === LX ? (st.mobile ? 1.5 : 1) : 1.2)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.02 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
+    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (X === LX ? (st.mobile ? 1.5 : 1) : st.mobile ? 1.46 : 1.2)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X + (st.mobile && X === LX ? 0.02 : 0); to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
     if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; const o = off[st.side === 'lounge' ? 2 : 1]; cam.view.offsetX = off[0][0] + (o[0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (o[1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };
@@ -128,7 +128,7 @@ export async function createHero(el, progress) {
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
       g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.185) / st.w) * 2 - 1, -0.38));
       if (st.lounge) { const r = st.lounge.go; r.size = g.size; r.group.position.copy(st.mobile ? onFloor(0.5, -0.6) : onFloor((0.72 * st.cw) / st.w, -0.83)); }
-      const was = st.side; st.side = 'studio'; aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.5)); b.group.position.x -= CX;
+      const was = st.side; st.side = 'studio'; aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.42, -0.7) : onFloor((0.8 * st.cw) / st.w, -0.5)); b.group.position.x -= CX;
       if (st.lounge) { st.side = 'lounge'; shown = 0; aim(0, 0, 1); cam.updateMatrixWorld(); const l = st.lounge.home; l.size = b.size; l.group.position.copy(st.mobile ? onFloor(-0.4, -0.59) : onFloor((-0.8 * st.cw) / st.w, -0.8)); l.group.position.x -= LX; }
       st.side = was; shown = -1; aim(0, 0, st.side ? over() : 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
