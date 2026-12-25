@@ -78,9 +78,9 @@ function leather() {
         gl_FragColor=vec4(mix(c,c*vec3(.34,.25,.23),uNight),1.);\n#include <colorspace_fragment>\n}` });
 }
 const softBlob = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0.6 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.1,.05,.05,o*pow(max(0.,1.-d),1.5));}' });
-/** Freie Fläche vorn rechts neben dem Teppich. Nur hier liegt und spielt sich der Ball, nie vor Fernseher oder Sofa. */
+/** Freie Fläche vorn rechts neben dem Teppich. Hier liegt der Ball und wird jongliert. Nur beim Dribbeln führt ihn die Figur durchs ganze Zimmer. */
 export const PITCH = { x: [1.95, 2.74], z: [0.02, 0.82] };
-/** Der Ball bewegt sich nie von allein, nur durch einen Klick oder die Figur, und bleibt immer in PITCH. */
+/** Der Ball bewegt sich nie von allein, nur durch einen Klick oder die Figur, und kommt immer in PITCH zur Ruhe. */
 function football3d(root) {
   const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(BALL, 40, 28), leather()), sh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), softBlob());
   sh.position.y = 0.03; sh.renderOrder = 1; g.add(m, sh); root.add(g); const p = new THREE.Vector3(2.4, BALL, 0.55), v = new THREE.Vector3(), ax = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -89,7 +89,9 @@ function football3d(root) {
   const fall = (o, h, loud) => { o.vy -= G * h; o.y += o.vy * h; if (o.y < BALL) { o.y = BALL; if (o.vy < -0.5) { if (loud) hit(-o.vy); o.vy *= -0.62; } else o.vy = 0; } return Math.exp(-(o.y > BALL + 0.01 ? 0.1 : 1.5) * h); };
   /** Mit Schwung up so anstoßen, dass der Ball genau bei (x, z) ausrollt: erst den Weg bei Tempo 1 ausrechnen, dann teilen. */
   st.to = (x, z, up) => { x = Math.min(PITCH.x[1], Math.max(PITCH.x[0], x)); z = Math.min(PITCH.z[1], Math.max(PITCH.z[0], z)); const o = { y: p.y, vy: up }; let k = 1, way = 0; for (let n = 0; n < 1500 && k > 0.002; n++) { way += k / 180; k *= fall(o, 1 / 180); } st.held = false; v.set((x - p.x) / way, up, (z - p.z) / way); };
-  st.pos = p; st.held = false; st.speed = () => Math.hypot(v.x, v.z);
+  /** Bricht die Figur mitten im Spiel ab, liegt der Ball wieder an seinem Platz. */
+  st.park = () => { if (st.held) { st.held = false; p.set(Math.min(PITCH.x[1], Math.max(PITCH.x[0], p.x)), BALL, Math.min(PITCH.z[1], Math.max(PITCH.z[0], p.z))); v.set(0, 0, 0); } st.nudge = null; };
+  st.pos = p; st.held = false; st.nudge = null; st.speed = () => Math.hypot(v.x, v.z);
   st.spin = (a) => m.quaternion.premultiply(q.setFromAxisAngle(ax.set(-1, 0, 0), a));
   /** Um eine kleine Strecke rollen, wenn die Figur den Ball führt. */
   st.roll = (dx, dz) => { const l = Math.hypot(dx, dz); if (l > 1e-5) m.quaternion.premultiply(q.setFromAxisAngle(ax.set(dz / l, 0, -dx / l), l / BALL)); };
@@ -181,7 +183,7 @@ export async function createLounge(scene, calm) {
     hit: (name) => { U.uHot.value = PROPS.indexOf(name); U.uHit.value = 0; },
     /** Klick auf den Ball: hüpft zu einer anderen Stelle der Ballfläche, möglichst weit an der Figur (who) vorbei. */
     kick(who) {
-      const b = ball.pos; let best = -1, to = [b.x, b.z];
+      if (ball.nudge) return ball.nudge(); const b = ball.pos; let best = -1, to = [b.x, b.z];
       for (let i = 0; i < 24; i++) { const x = mix(...PITCH.x, Math.random()), z = mix(...PITCH.z, Math.random()), dx = x - b.x, dz = z - b.z, l = Math.hypot(dx, dz); if (l < 0.3) continue; const u = who ? clamp(((who.x - b.x) * dx + (who.z - b.z) * dz) / (l * l)) : 0, free = who ? Math.min(0.45, Math.hypot(b.x + dx * u - who.x, b.z + dz * u - who.z)) : 0.45, score = free * 3 + Math.min(l, 0.6) + Math.random() * 0.2; if (score > best) { best = score; to = [x, z]; } }
       ball.to(...to, 2.9 + Math.random() * 0.7);
     },
