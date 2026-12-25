@@ -3,6 +3,7 @@ import './project.css';
 import { UI, PROJECTS, MORE } from './content.js';
 import { CASES } from './cases.js';
 import SIZES from './media.json';
+import { PHOTOS_ID, series, rows } from './photos.js';
 import { sound } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -45,13 +46,32 @@ function media(m, eager) {
 const paras = (l) => (l || []).map((p) => `<p>${tx(p)}</p>`).join('');
 const part = (s) => `<section class="part"><div class="txt"><h3>${tx(s.h)}</h3><div>${paras(s.t)}</div></div>${(s.m || []).map((m) => media(m)).join('')}${s.after ? `<div class="txt"><i></i><div>${paras(s.after)}</div></div>` : ''}</section>`;
 
+/* ---------- Fotografie ---------- */
+const narrow = matchMedia('(max-width: 700px)');
+narrow.addEventListener('change', () => { if (id === PHOTOS_ID) setLang(lang); });
+function photo(p, wide, eager) {
+  const src = `${BASE}photos/${p.id}`, i = shots.push({ src: src + '.webp', cap: p.cap }) - 1, r = p.w / p.h, s = Math.min(1, 1100 / Math.max(p.w, p.h));
+  return `<button type="button" class="photo" data-shot="${i}" style="--r:${r.toFixed(4)}" aria-label="${UI[lang].zoom}${p.cap ? ': ' + tx(p.cap) : ''}"><img src="${src}-s.webp" srcset="${src}-s.webp ${Math.round(p.w * s)}w, ${src}.webp ${p.w}w" sizes="${Math.round((r / wide) * 88)}vw" width="${p.w}" height="${p.h}" alt="" ${eager ? '' : 'loading="lazy"'}></button>`;
+}
+function renderPhotos() {
+  const t = UI[lang], want = narrow.matches ? 1.2 : 1.9;
+  page.setAttribute('aria-label', t.photos); page.style.setProperty('--c', '#141315'); page.classList.add('on-dark');
+  page.innerHTML = `${bar()}<header class="head"><div class="in"><h2>${t.photos}</h2></div></header>
+  <div class="in wall">${series.map((s, n) => `<section>${s.title ? `<div class="txt"><h3>${tx(s.title)}</h3><div>${paras(s.text)}</div></div>` : ''}${rows(s.photos, want).map(({ row, rest }, k) => { const sum = row.reduce((a, p) => a + p.w / p.h, rest); return `<div class="row">${row.map((p) => photo(p, sum, !n && k < 2)).join('')}${rest ? `<i style="--r:${rest.toFixed(4)}"></i>` : ''}</div>`; }).join('')}</section>`).join('')}</div>`;
+}
+
 /* ---------- Seite ---------- */
+const bar = () => `<div class="top"><button class="back" type="button">${ARROW}<span>${UI[lang].back}</span></button><button class="tongue" type="button" aria-label="${UI[lang].langLabel}">${UI[lang].lang}</button></div>`;
 function render() {
+  clean(); shots = []; page.classList.toggle('photos', id === PHOTOS_ID);
+  if (id === PHOTOS_ID) renderPhotos(); else renderProject();
+  wire();
+}
+function renderProject() {
   const p = ALL.find((q) => q.id === id), c = CASES[id], t = UI[lang], en = lang === 'en', nx = ALL.find((q) => q.id === c.related) || ALL[(ALL.indexOf(p) + 1) % ALL.length];
-  clean(); shots = [];
   const pic = (q, full) => `<img src="${BASE}projects/${q.id}.webp" alt="" ${dim(q.id)} class="${full ? 'full' : ''}">`;
   page.setAttribute('aria-label', p.title); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
-  page.innerHTML = `<div class="top"><button class="back" type="button">${ARROW}<span>${t.back}</span></button><button class="tongue" type="button" aria-label="${t.langLabel}">${t.lang}</button></div>
+  page.innerHTML = `${bar()}
   <header class="head"><div class="in"><h2>${p.title}</h2><p class="lead">${tx(c.lead)}</p>
     <dl class="meta">${c.meta.map(([a, b]) => `<div><dt>${tx(a)}</dt><dd>${tx(b)}</dd></div>`).join('')}</dl>
     ${p.link || c.video ? `<div class="acts">${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${t.open}</a>` : ''}${c.video ? `<a class="btn" href="${c.video}" target="_blank" rel="noopener">${t.video}</a>` : ''}</div>` : ''}
@@ -62,7 +82,6 @@ function render() {
     <ul class="tags">${p.tags.map((g) => `<li>${g}</li>`).join('')}</ul>
   </div>
   <button class="nextup${light(nx.bg) ? '' : ' on-dark'}" type="button" data-next="${nx.id}" style="--c:${nx.bg}"><span class="in"><span><small>${t.nextProject}</small><b>${nx.title}</b><em>${tx([nx.de[0], nx.en[0]])}</em></span><span class="npic">${pic(nx)}</span></span></button>`;
-  wire();
 }
 function clean() { undo.forEach((f) => f()); undo = []; }
 function wire() {
@@ -71,7 +90,7 @@ function wire() {
   $$('video[loop]', page).forEach((v) => io.observe(v)); undo.push(() => io.disconnect());
   if (!calm) {
     const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in-view'); seen.unobserve(e.target); } }), { root: page, rootMargin: '0px 0px -8% 0px' });
-    $$('.part,.nums,.nextup', page).forEach((e) => { e.classList.add('rise'); seen.observe(e); }); undo.push(() => seen.disconnect());
+    $$('.part,.nums,.nextup,.row', page).forEach((e) => { e.classList.add('rise'); seen.observe(e); }); undo.push(() => seen.disconnect());
   }
   const spots = $$('[data-demo]', page);
   if (spots.length) { let live = true; undo.push(() => (live = false)); import('./demos.js').then(({ DEMOS }) => { if (live) spots.forEach((e) => { const stop = DEMOS[e.dataset.demo](e, { lang, calm, root: page }); if (stop) undo.push(stop); }); }); }
@@ -89,7 +108,7 @@ let at = 0, x0 = null;
 function zoom(i) {
   at = (i + shots.length) % shots.length; const s = shots[at], t = UI[lang];
   box.innerHTML = `<img src="${s.src}" alt=""><p>${tx(s.cap) || ''}<span>${at + 1} / ${shots.length}</span></p><button type="button" class="x" aria-label="${t.close}">${CROSS}</button>${shots.length > 1 ? `<button type="button" class="pv" aria-label="${t.prev}">${ARROW}</button><button type="button" class="nx" aria-label="${t.next}">${ARROW}</button>` : ''}`;
-  if (!box.open) { box.showModal(); sound.play('open', 0.6); }
+  if (!box.open) { box.showModal(); sound.play(id === PHOTOS_ID ? 'shutter' : 'open', 0.6); }
 }
 box.addEventListener('click', (e) => { if (e.target.closest('.pv')) zoom(at - 1); else if (e.target.closest('.nx')) zoom(at + 1); else if (e.target.tagName !== 'IMG') box.close(); });
 box.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && shots.length > 1) { e.preventDefault(); zoom(at + d); } });
@@ -98,7 +117,7 @@ box.addEventListener('close', () => $(`[data-shot="${at}"]`, page)?.focus({ prev
 
 /* ---------- Öffnen, wechseln, schließen ---------- */
 // Die Adresse trägt die Projekt-ID (#od-complaints): So lässt sich jede Seite verlinken, und "Zurück" im Browser funktioniert.
-const known = () => { const h = location.hash.slice(1); return CASES[h] ? h : null; };
+const known = () => { const h = location.hash.slice(1); return CASES[h] || h === PHOTOS_ID ? h : null; };
 let hooks = {}, from = null;
 export const isOpen = () => page.open;
 export function setLang(l) { lang = l; if (page.open) { const y = page.scrollTop; render(); page.scrollTop = y; } }
@@ -113,8 +132,15 @@ function open(next) {
   if (calm) return;
   const r = from || { left: innerWidth * 0.3, right: innerWidth * 0.7, top: innerHeight, bottom: innerHeight };
   const clip = (a, b, c, d, q) => `inset(${Math.max(0, a)}px ${Math.max(0, b)}px ${Math.max(0, c)}px ${Math.max(0, d)}px round ${q}px)`;
-  page.animate({ clipPath: swap ? [`inset(100% 0 0 0 round 40px)`, 'inset(0 0 0 0 round 0px)'] : [clip(r.top, innerWidth - r.right, innerHeight - r.bottom, r.left, 28), clip(0, 0, 0, 0, 0)] }, { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)' });
+  if (id === PHOTOS_ID && !swap) iris((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+  else page.animate({ clipPath: swap ? [`inset(100% 0 0 0 round 40px)`, 'inset(0 0 0 0 round 0px)'] : [clip(r.top, innerWidth - r.right, innerHeight - r.bottom, r.left, 28), clip(0, 0, 0, 0, 0)] }, { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)' });
   page.querySelector('.head .in').animate({ opacity: [0, 1], transform: ['translateY(40px)', 'none'] }, { duration: 700, delay: 180, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+/** Die Fotoseite geht auf wie eine Blende: ein Siebeneck, das sich beim Öffnen dreht. */
+function iris(x, y) {
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / Math.cos(Math.PI / 7), N = 30;
+  const clipPath = Array.from({ length: N + 1 }, (_, i) => { const k = i / N, q = far * k * k * k, a = k * 1.5; return `polygon(${Array.from({ length: 7 }, (_, j) => { const w = a + (j / 7) * Math.PI * 2; return `${(x + Math.cos(w) * q).toFixed(1)}px ${(y + Math.sin(w) * q).toFixed(1)}px`; }).join(',')})`; });
+  page.animate({ clipPath }, { duration: 760, easing: 'linear' });
 }
 page.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
 page.addEventListener('close', () => { clean(); page.innerHTML = ''; id = null; sound.play('close'); hooks.close?.(); if (known()) leave(); });

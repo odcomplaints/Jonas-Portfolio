@@ -27,3 +27,10 @@ Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Gro�
 - Bilder und Videos liegen in `public/projects/<id>/`. Bilder als WebP (höchstens etwa 1700 px breit), Videos als MP4 ohne Ton. `src/media.json` enthält die Bildgrößen, damit beim Laden nichts springt. Fehlt dort ein neues Bild, funktioniert es trotzdem.
 - `public/projects/magnetic-watchfaces/live/` ist der originale Code der drei Ziffernblätter, `public/projects/cipher-craft/app/` die gebaute App. Beide starten erst auf Klick.
 - Die kleinen Vorführungen (Deutschlandkarte, Pi-hole, Verschlüsselung, Grill Me, Rams-Zeichnungen) stehen in `src/demos.js`.
+
+## Fotografie
+
+- Die Polaroid im Zimmer, die Kamera im Fotostudio und der Knopf unter den Projekten öffnen dieselbe Seite. Adresse: `#fotografie`.
+- Neue Bilder: `npm run photos -- <Ordner oder Bilder>` (JPG, PNG, WebP, AVIF, TIFF; HEIC vorher als JPG exportieren). Das Skript dreht sie richtig, entfernt alle Metadaten samt Aufnahmeort und legt zwei Größen in `public/photos/` ab. Danach erscheinen sie von selbst am Ende der Seite. Gleicher Dateiname ersetzt das alte Bild.
+- Reihenfolge, Bildtexte und Serien (mit Titel und Text) stehen in `src/photos.js`. Hoch- und Querformate dürfen gemischt sein, die Zeilen füllen sich von selbst, ohne Bilder zu beschneiden.
+- Zum Entfernen den Eintrag in `src/photos.js`, `src/photos.json` und die beiden Dateien löschen.

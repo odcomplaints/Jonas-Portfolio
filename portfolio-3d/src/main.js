@@ -13,6 +13,7 @@ import { BEAT } from './three/hakken.js';
 import { createActor, cardAt, scanAt } from './three/actor.js';
 import { sound } from './sound.js';
 import * as project from './project.js';
+import { PHOTOS_ID } from './photos.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -68,6 +69,9 @@ dlg.addEventListener('close', () => { lenis?.start(); sound.play('close'); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) project.goto(b.dataset.id, $('.pic', b).getBoundingClientRect()); });
 const openProject = (id) => project.goto(id);
+/** Fotoseite, geht von der angeklickten Stelle aus auf. */
+const openPhotos = (x, y) => project.goto(PHOTOS_ID, { left: x, right: x, top: y, bottom: y });
+$('#photos').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); openPhotos((r.left + r.right) / 2, (r.top + r.bottom) / 2); };
 /* ---------- Shirt-Fenster ---------- */
 let shirtStage = null;
 dlg.addEventListener('close', () => (shirtStage = null));
@@ -121,13 +125,19 @@ if (!calm) addEventListener('pointermove', px, { passive: true });
 const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
 const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
+// Beide Kameras lösen erst aus, dann geht die Fotoseite auf
+const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || project.isOpen() || openPhotos(x, y), calm ? 0 : 420);
+// Auf dem Handy ist die Polaroid nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
+const coarse = matchMedia('(pointer:coarse)').matches, NEAR = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * 16, Math.sin(i * Math.PI / 4) * 16]);
 $('#hero-stage').onclick = (e) => {
-  const h = at('hero', e); if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
+  let h = at('hero', e); if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
+  if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
   if (h === 'arrow') return walk(true); if (h === 'home') return walk(false);
-  if (h.startsWith('s:')) { const n = h.slice(2), S = stages.hero.studio; if (n === 'tripod' || n === 'softbox') { sound.play('shutter'); calm ? S.hit(n) : S.flash(); } else { S.hit(n); sound.play(VOICE2[n] || 'hover'); } return; }
+  if (h.startsWith('s:')) { const n = h.slice(2), S = stages.hero.studio; if (n === 'tripod' || n === 'softbox') { sound.play('shutter'); calm ? S.hit(n) : S.flash(); if (n === 'tripod') snap(e); } else { S.hit(n); sound.play(VOICE2[n] || 'hover'); } return; }
   if (h.startsWith('shirt')) { const i = +h.slice(5); stages.hero.studio.push(i, 1.6); sound.play('paper'); setTimeout(() => dlg.open || openShirt(i), calm ? 0 : 420); return; }
   if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
   stages.hero.hit(GROUPS.indexOf(h)); sound.play(VOICE[h] || 'pop');
+  if (h === 'camera') snap(e);
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
