@@ -56,7 +56,7 @@ const floor = { ...POSES.stand, leg: [0.238], hl: [0.23, 0.085, 0.36], hr: [-0.2
 const UP = { ...floor, hip: [0, 0.385, 0], torso: [1.2, 0, 0], head: [-0.85, 0, 0] }, LOW = { ...floor, hip: [0, 0.265, 0.0], torso: [1.42, 0, 0], head: [-0.8, 0, 0] };
 const DUCK = { ...POSES.stand, hip: [0, 0.4, -0.06], torso: [0.75, 0, 0], head: [-0.4, 0, 0], hl: [0.22, 0.12, 0.36], hr: [-0.22, 0.12, 0.36], hlr: [-1.2, 0, 0], hrr: [-1.2, 0, 0], pl: [1, 0.3, -0.4], pr: [-1, 0.3, -0.4], kl: [0.3, 0.2, 1], kr: [-0.3, 0.2, 1] };
 const REPS = 6, REP = 0.95, P0 = 1.15, P1 = P0 + REPS * REP;
-const pushups = action('push', { path: [[-0.82, 0.45], [-0.5, 0.88]], face: PI / 2 + 0.02, dur: P1 + 1.5,
+const pushups = action('push', { path: [[-0.86, 0.5], [-0.84, 0.88], [-0.54, 1.06]], face: PI / 2 + 0.02, dur: P1 + 1.5,
   cues: [[0.85, 'step', 0.6], [1.0, 'step', 0.6], ...Array.from({ length: REPS }, (_, i) => [P0 + i * REP + REP * 0.45, i === REPS - 1 ? 'strain' : 'pull']), [P1 + 1, 'done', 0.6]],
   act(k, dur) {
     const n = Math.floor((k - P0) / REP), q = (k - P0) / REP - n, d = k > P0 && k < P1 ? (n === REPS - 1 ? ease(q, 0, 0.35) * (1 - ease(q, 0.45, 1)) : ease(q, 0, 0.45) * (1 - ease(q, 0.5, 0.95))) : 0, body = blendPose(UP, LOW, d);

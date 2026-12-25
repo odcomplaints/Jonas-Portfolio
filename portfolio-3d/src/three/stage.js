@@ -51,14 +51,16 @@ export function figureLights(scene, k = 1) {
  * Material für gebackene Räume. Jeder Punkt kennt den Drehpunkt und die Nummer seines Gegenstands,
  * deshalb können einzelne Dinge aufpoppen, hereinfallen und auf Klicks reagieren.
  */
-export function propMaterial(map, u, o = {}) {
+/** bend: { decl, code } verbiegt 'transformed', bevor die Gruppe springt oder wackelt. */
+export function propMaterial(map, u, o = {}, bend = { decl: '', code: '' }) {
   const m = new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
+  m.customProgramCacheKey = () => 'prop' + bend.code; // sonst teilen sich alle dasselbe Programm
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec3 _piv; attribute float _grp; uniform float uIn, uGap, uDrop, uHot, uHit, uTime;
+      attribute vec3 _piv; attribute float _grp; uniform float uIn, uGap, uDrop, uHot, uHit, uTime; ${bend.decl}
       float back(float x){ x=clamp(x,0.,1.); float c=1.9; float y=x-1.; return 1.+(c+1.)*y*y*y+c*y*y; }`)
-      .replace('#include <begin_vertex>', `vec3 transformed=position;
+      .replace('#include <begin_vertex>', `vec3 transformed=position; ${bend.code}
       float q=(uIn-_grp*uGap)/.75; vec3 r=transformed-_piv;
       if(uDrop>.5){ float d=clamp(q,0.,1.); float h=1.-d; float fall=d<.62?1.-pow(d/.62,2.):.09*sin((d-.62)/.38*3.1416)*(1.-d)*2.6;
         float sq=d>.62?sin((d-.62)/.38*6.283)*.07*(1.-d)*2.6:0.; r.y*=1.-sq; r.xz*=1.+sq*.6; float a=fall*.5*(mod(_grp,2.)*2.-1.); if(d<.62){ float c=cos(a),s2=sin(a); r.xy=mat2(c,-s2,s2,c)*r.xy; }

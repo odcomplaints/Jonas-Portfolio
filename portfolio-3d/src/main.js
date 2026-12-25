@@ -166,11 +166,11 @@ $('#hero-stage').onclick = (e) => {
   // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
-/** Stepback und Sprungwurf, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
-function toss() {
+/** Sprungwurf, die ersten beiden mit Stepback, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
+function toss(held) {
   const n = stages.hero.name, a = stages.actor, cue = (k, v) => sound.play(k, v);
   n.onNet = () => cue('net'); n.onBin = () => { cue('thud', 0.6); };
-  if (a) a.onCue = cue; if (calm || !a?.shoot(n.hoop, (from) => n.toss(from))) { n.hit(1); cue('net'); }
+  if (a) a.onCue = cue; if (calm || !a?.shoot(n.hoop, (from) => n.toss(from), held)) { n.hit(1); cue('net'); }
 }
 /** Schwenk ins Fotostudio (true) oder zurück ins Zimmer (false). */
 function walk(on) {
@@ -179,10 +179,10 @@ function walk(on) {
   gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = on ? 1 : 0; S.skip(); } else gsap.to(h, { k: on ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
 }
 $('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false); $('.to-outfit').onclick = openOutfits;
-// W wirft. Gedrückt halten geht auch, dann folgt Wurf auf Wurf
+// W wirft. Gedrückt halten geht auch, dann folgt Ball auf Ball, aber kein weiterer Stepback
 addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'w' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
-  if (!stages.hero?.name || stages.hero.k > 0 || pos > 0.01 || dlg.open || project.isOpen() || (e.repeat && stages.actor?.waiting() > 1)) return; toss();
+  if (!stages.hero?.name || stages.hero.k > 0 || pos > 0.01 || dlg.open || project.isOpen() || (e.repeat && stages.actor?.waiting() > 3)) return; toss(e.repeat);
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(false); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };

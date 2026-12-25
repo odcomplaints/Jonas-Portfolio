@@ -13,6 +13,13 @@ const PLACE = {
 
 /** Weicher runder Schatten auf dem Boden. */
 const softShadow = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.12,.06,.05,o*pow(max(0.,1.-d),1.5));}' });
+/* Netz: alles knapp unter dem Ring. Unten schwingt es am weitesten, oben hängt es fest. Der Ball drückt es dort auf, wo er gerade ist. */
+const NET = {
+  decl: 'uniform vec3 uSwing; uniform float uTwist, uBall, uBulge, uRipple;',
+  code: `{ vec3 c=vec3(${HOOP.toArray().join(',')}); vec2 h=transformed.xz-c.xz; float d=c.y-transformed.y, q=clamp((d-.02)/.21,0.,1.2);
+    if(_grp>.5&&_grp<1.5&&d>.02&&d<.26&&dot(h,h)<.0225){ float g=(d-uBall)/.06, a=uTwist*q, s=sin(a), k=cos(a);
+      h=mat2(k,-s,s,k)*h*(1.+uBulge*exp(-g*g)+uRipple*sin(d*46.-uTime*30.)*q); transformed.xz=c.xz+h+uSwing.xz*q*q; transformed.y-=uSwing.y*q; } }`,
+};
 /** Kleiner Basketball in Rot mit schwarzen Nähten. */
 let ballGeo = null, ballMat = null;
 export function basketball() {
@@ -26,10 +33,10 @@ export function basketball() {
 }
 
 export async function createName(kind, scene) {
-  const U = propUniforms(0, GAP), f = `name_${kind}`, group = new THREE.Group(), P = PLACE[kind];
+  const U = Object.assign(propUniforms(0, GAP), { uSwing: { value: new THREE.Vector3() }, uTwist: { value: 0 }, uBall: { value: 9 }, uBulge: { value: 0 }, uRipple: { value: 0 } }), f = `name_${kind}`, group = new THREE.Group(), P = PLACE[kind];
   const [src, map, shade, glow, binMap] = await Promise.all([loadModel(f + '.glb'), loadTexture(f + '.webp'), loadTexture(f + '_shade.webp'), kind === 'wall' ? loadTexture('name_glow.webp') : null, loadTexture('bin.webp')]);
   const quad = src.getObjectByName('shade').geometry;
-  const mesh = new THREE.Mesh(src.getObjectByName('letters').geometry, propMaterial(map, U));
+  const mesh = new THREE.Mesh(src.getObjectByName('letters').geometry, propMaterial(map, U, {}, NET));
   mesh.frustumCulled = false;
   const flat = (m, order) => {
     const q = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: m, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
@@ -60,6 +67,22 @@ export async function createName(kind, scene) {
   st.skip = () => { U.uIn.value = END; Ub.uIn.value = 1; };
   st.dispose = () => { scene.remove(group, bin, shadow, ...balls.map((b) => b.m)); mesh.material.dispose(); shadeMat.dispose(); glowMat?.dispose(); };
 
+  /* Federn: Auslenkung und Geschwindigkeit des Netzes. Jeder Treffer gibt einen Stoß, schnelle Folgen schaukeln sich auf. */
+  const swing = U.uSwing.value, push = new THREE.Vector3(); let twist = 0; const cap = (x, m) => Math.max(-m, Math.min(m, x));
+  st.swish = (q) => {
+    const dx = hoop.x - q.from.x, dz = hoop.z - q.from.z, l = Math.hypot(dx, dz) || 1, k = 0.9 + Math.random() * 0.7, side = (Math.random() - 0.5) * 1.6;
+    push.x = cap(push.x + (dx / l) * k + side * 0.5, 2); push.z = cap(push.z + (dz / l) * k + side, 2); push.y = cap(push.y + 2.4, 2.8); twist = cap(twist + (Math.random() < 0.5 ? -11 : 11), 14); U.uRipple.value = 0.16;
+  };
+  function sway(dt) {
+    for (let n = 2, h = dt / 2; n--; ) {
+      for (const [a, k, c] of [['x', 150, 3.6], ['z', 150, 3.6], ['y', 330, 5]]) { push[a] -= (swing[a] * k + push[a] * c) * h; swing[a] += push[a] * h; }
+      twist -= (U.uTwist.value * 210 + twist * 4.5) * h; U.uTwist.value += twist * h;
+    }
+    // Der Ball, der gerade im Netz steckt, beult es aus
+    let at = 9; for (const b of balls) if (b.t >= b.fly) { const d = (hoop.y - b.m.position.y) / group.scale.x; if (d > -0.05 && d < 0.34 && d < at) at = d; }
+    if (at < 9) U.uBall.value = at; U.uBulge.value += ((at < 9 ? 0.42 : 0) - U.uBulge.value) * Math.min(1, dt * (at < 9 ? 60 : 9)); U.uRipple.value *= Math.exp(-dt * 3.2); U.uTime.value += dt;
+  }
+
   /** Links bündig zum Seitenrand (pad in Pixeln), rechts nie weiter als P.right. */
   st.place = (cam, w, pad, mobile) => {
     let left = P.m.x, s = P.m.s, y = P.m.y, dz = P.m.z;
@@ -84,7 +107,7 @@ export async function createName(kind, scene) {
       const top = q.top, u = a * (q.up + q.down) - q.up;
       m.position.set(q.from.x + (hoop.x - q.from.x) * a, top - u * u, q.from.z + (hoop.z - q.from.z) * a); return;
     }
-    if (!q.in) { q.in = true; st.hit(HOOP_NO); st.onNet?.(); }
+    if (!q.in) { q.in = true; st.hit(HOOP_NO); st.swish(q); st.onNet?.(); }
     const d = (q.t - q.fly) / DROP, y1 = st.mouth + 0.04;
     if (d < 1) { const e = d * 0.55 + d * d * 0.45; m.position.set(hoop.x + (st.binAt[0] - hoop.x) * d, hoop.y + (y1 - hoop.y) * e, hoop.z + (st.binAt[1] - hoop.z) * d); return; }
     if (d - 1 < (dt * 1.5) / DROP) { st.hitBin(); st.onBin?.(); }
@@ -99,6 +122,7 @@ export async function createName(kind, scene) {
     }
     if (st.play && U.uIn.value > 0.5) Ub.uIn.value = Math.min(1, Ub.uIn.value + dt * 0.95); Ub.uHit.value += dt; shadow.material.uniforms.o.value = 0.45 * Math.min(1, Ub.uIn.value * 1.4);
     for (const q of balls) if (q.t >= 0) fly(q, dt);
+    sway(dt);
     const k = Math.min(1, Math.max(0, (U.uIn.value - 0.3) / (END - 0.3)));
     shadeMat.opacity = k; U.uHit.value += dt;
     if (glowMat) {
