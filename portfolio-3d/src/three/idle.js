@@ -22,19 +22,26 @@ function route(pts, y0, y1) {
     return { x: v.x, y: 0, z: v.z, yaw, pose: walk(u * L, ease(t, 0, 0.3) * (1 - ease(t, dur - 0.3, dur)))};
   } };
 }
+/** Zum Stuhl zurücklaufen und hinsetzen. pts: Weg ohne den Stuhl, yaw: Blickrichtung am Anfang. */
+export function leave(pts, yaw) {
+  const home = route([...pts, OUT], yaw, null), seat = near(-PI / 2, home.end), D = home.dur, E = D + 0.4, chair = PI / 2;
+  return { len: E + LENGTH - T.sit, cues: [...home.cues, ...CUES.filter((c) => c[0] >= T.sit).map(([t, ...c]) => [E + t - T.sit, ...c])], at(t) {
+    if (t < D) return { ...home.at(t), chair };
+    if (t < E) { const k = (t - D) / 0.4; return { x: OUT[0], y: 0, z: OUT[1], yaw: mix(home.end, seat, ease(k, 0, 1)), chair, pose: walk(k * STRIDE * 2, Math.sin(k * PI) * 0.45) }; }
+    return breakAt(t - E + T.sit);
+  } };
+}
 /** Aufstehen, hingehen, etwas tun, zurückgehen, hinsetzen. do(k) liefert die Pose k Sekunden nach der Ankunft. */
 function action(name, { path, face, dur, act, cues = [] }) {
-  const go = route([OUT, ...path], 1.5 * PI, face), spot = path.at(-1), home = route([...path].reverse().concat([OUT]), go.end, null), seat = near(-PI / 2, home.end);
-  const A = T.go, B = A + go.dur, C = B + dur, D = C + home.dur, E = D + 0.4, len = E + LENGTH - T.sit, chair = PI / 2;
+  const go = route([OUT, ...path], 1.5 * PI, face), spot = path.at(-1), home = leave([...path].reverse(), go.end);
+  const A = T.go, B = A + go.dur, C = B + dur, len = C + home.len, chair = PI / 2;
   return { name, len, from: B,
-    cues: [...CUES.filter((c) => c[0] < T.go), ...go.cues.map(([t, ...c]) => [A + t, ...c]), ...cues.map(([t, ...c]) => [B + t, ...c]), ...home.cues.map(([t, ...c]) => [C + t, ...c]), ...CUES.filter((c) => c[0] >= T.sit).map(([t, ...c]) => [E + t - T.sit, ...c])].sort((a, b) => a[0] - b[0]),
+    cues: [...CUES.filter((c) => c[0] < T.go), ...go.cues.map(([t, ...c]) => [A + t, ...c]), ...cues.map(([t, ...c]) => [B + t, ...c]), ...home.cues.map(([t, ...c]) => [C + t, ...c])].sort((a, b) => a[0] - b[0]),
     at(t) {
       if (t < A) return breakAt(t);
       if (t < B) return { ...go.at(t - A), chair };
       if (t < C) return { x: spot[0], y: 0, z: spot[1], yaw: go.end, chair, ...act(t - B, dur) };
-      if (t < D) return { ...home.at(t - C), chair };
-      if (t < E) { const k = (t - D) / 0.4; return { x: OUT[0], y: 0, z: OUT[1], yaw: mix(home.end, seat, ease(k, 0, 1)), chair, pose: walk(k * STRIDE * 2, Math.sin(k * PI) * 0.45) }; }
-      return breakAt(t - E + T.sit);
+      return home.at(t - C);
     } };
 }
 const STAND = walk(0, 0);
@@ -73,5 +80,18 @@ const look = action('look', { path: [[-0.85, 0.42], [-0.78, 0.98]], face: 0.6, d
     return { pose: chain(k, [[0, STAND], [0.45, wave], [1.6, wave], [S0, q.pose], [dur - 0.4, q.pose], [dur, STAND]]), facing: k > 0.2 && k < dur - 0.2, eyes: 1, ball: k > S0 - 0.35 && k < dur - 0.3 ? q.ball : null, roll: q.spin };
   } });
 look.ready = look.from + S0 - 0.35;
+
+/* ---------- Von allein werfen ---------- */
+// Kurz zu uns schauen, ein Trick, dann bei shoot der Wurf mit Stepback aus shoot.js. Jedes Mal ein anderer Trick.
+const SOLO = [['legs', 'bounce'], ['behind'], ['spin'], ['cross', 'legs'], ['toss']].map((names) => {
+  const R = routine(names), L0 = 1.15, dur = L0 + R.len + 0.5, still = R.at(0), a = action('solo', { path: [[-0.85, 0.42], [-0.6, 0.62]], face: 0.5, dur, cues: [[0.25, 'grab', 0.4], ...R.cues.map(([t, ...c]) => [L0 + t, ...c])],
+    act(k) {
+      const q = k < L0 ? still : R.at(k - L0), nod = Math.sin(clamp((k - 0.55) / 0.4) * PI) * 0.12, calm = { ...q.pose, head: [q.pose.head[0] + nod, q.pose.head[1], 0.06] };
+      return { pose: chain(k, [[0, STAND], [0.4, calm], [L0, q.pose], [dur - 0.4, q.pose], [dur, STAND]]), facing: k > 0.2 && k < dur - 0.2, eyes: 1, ball: k > 0.2 && k < dur - 0.3 ? q.ball : null, roll: q.spin };
+    } });
+  a.shoot = a.from + L0 + R.len; return a;
+});
+let turn = 0;
+export const solo = () => SOLO[turn++ % SOLO.length];
 
 export const ACTS = { bar: { name: 'bar', len: LENGTH, cues: CUES, at: breakAt }, arcade, push: pushups, look };

@@ -1,18 +1,10 @@
 import * as THREE from 'three';
 import { createName } from './name.js';
 import { createStudio, CX } from './studio.js';
-import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick } from './stage.js';
+import { createLounge, LX } from './lounge.js';
+import { Stage, GROUPS, loadModel, loadTexture, propMaterial, propUniforms, pick, screen } from './stage.js';
 
 const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
-
-/** Bildschirm, der auf einer 2D-Leinwand gezeichnet wird. */
-function screen(w, h, draw, fps = 12) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'), t = new THREE.CanvasTexture(c);
-  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  let last = -1;
-  return { tex: t, tick(s) { const f = Math.floor(s * fps); if (f === last) return; last = f; draw(g, w, h, f); t.needsUpdate = true; } };
-}
 
 const LINES = (() => { let s = 9; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); const C = ['#ff5a52', '#efe6da', '#9a9290', '#efe6da', '#ffb3a6'];
   return Array.from({ length: 40 }, (_, i) => ({ ind: [0, 1, 2, 2, 1, 2, 3, 3, 2, 1, 0][i % 11], parts: i % 11 === 10 ? [] : Array.from({ length: 1 + Math.floor(r() * 4) }, () => [2 + Math.floor(r() * 9), C[Math.floor(r() * 5)]]) })); })();
@@ -107,7 +99,7 @@ export async function createHero(el, progress) {
 
   if (can) { const c = (st.canShade = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), blob.material.clone())); c.rotation.x = -Math.PI / 2; c.position.set(0.575, 0.7765, -0.892); c.renderOrder = 1; st.scene.add(c); }
 
-  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(CX + 2, 2.95, 7.4), look2 = new THREE.Vector3(CX + 0.05, 0.98, -0.6), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
+  const cam = st.camera, base = new THREE.Vector3(3.3, 3.05, 6.1), look = new THREE.Vector3(), base2 = new THREE.Vector3(2, 2.95, 7.4), look2 = new THREE.Vector3(0.05, 0.98, -0.6), wing = () => (st.side === 'lounge' ? LX : CX), eye = new THREE.Vector3(), to = new THREE.Vector3(), off = [[0, 0], [0, 0]];
   st.frame = (w, h) => {
     const a = w / h, mobile = w < 821 && h > w;
     cam.fov = mobile ? 34 : 27; st.dist = mobile ? Math.max(1, 0.98 / a) * 1.12 : Math.max(1, 1.62 / a);
@@ -117,11 +109,11 @@ export async function createHero(el, progress) {
     st.mobile = mobile; st.pad = (w - st.cw) / 2 + Math.min(Math.max(20, st.cw * 0.06), h * 0.15);
     look.set(mobile ? 0.2 : 0.42, mobile ? 0.95 : 1.12, -0.5);
   };
-  /** Kamera ausrichten. e: 0 im Zimmer, 1 im Fotostudio, dazwischen im Bogen hinüber. */
+  /** Kamera ausrichten. e: 0 im Zimmer, 1 im Nachbarraum (st.side), dazwischen im Bogen hinüber. */
   let shown = 0, lift = 0, was = 0;
   const aim = (x, y, e = 0) => {
     cam.position.copy(base).sub(look).multiplyScalar(st.dist).add(look); to.copy(look);
-    if (e > 0) { const up = Math.sin(e * Math.PI); eye.copy(base2).sub(look2).multiplyScalar(st.dist2).add(look2); cam.position.lerp(eye, e); cam.position.z += up * 1.1; to.lerp(look2, e); to.x += up * (st.k > st.kWas ? -1.4 : 1.4) * 0.6; }
+    if (e > 0) { const up = Math.sin(e * Math.PI), X = wing(); eye.copy(base2).sub(look2).multiplyScalar(st.dist2 * (st.mobile && X === LX ? 1.28 : 1)).add(look2); eye.x += X; cam.position.lerp(eye, e); cam.position.z += up * 1.1; eye.copy(look2).x += X; to.lerp(eye, e); to.x += up * (st.k > st.kWas ? 0.84 : -0.84) * Math.sign(X); }
     cam.position.x += x; cam.position.y += y; cam.lookAt(to);
     if ((e !== shown || lift !== was) && cam.view) { shown = e; was = lift; cam.view.offsetX = off[0][0] + (off[1][0] - off[0][0]) * e; cam.view.offsetY = off[0][1] + (off[1][1] - off[0][1]) * e - lift * st.h * 0.15; cam.updateProjectionMatrix(); }
   };
@@ -131,29 +123,33 @@ export async function createHero(el, progress) {
   const placeName = () => { if (!st.w) return; lift = 0; aim(0, 0, 0); shown = 0; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.name?.place(cam, st.w, st.pad, st.mobile);
     if (st.studio) { const g = st.studio.go; g.size = st.mobile ? 1.05 : 1;
       g.group.position.copy(st.mobile ? onFloor(-0.52, -0.6) : onFloor(((st.pad + st.cw * 0.185) / st.w) * 2 - 1, -0.38));
-      aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX; aim(0, 0, 0); } };
+      const was = st.side; st.side = 'studio'; aim(0, 0, 1); cam.updateMatrixWorld(); const b = st.studio.home; b.size = st.mobile ? 1.15 : 0.78; b.group.position.copy(st.mobile ? onFloor(0.4, -0.59) : onFloor((0.8 * st.cw) / st.w, -0.8)); b.group.position.x -= CX;
+      if (st.lounge) { st.side = 'lounge'; aim(0, 0, 1); cam.updateMatrixWorld(); const l = st.lounge.home; l.size = b.size; l.group.position.copy(st.mobile ? onFloor(-0.4, -0.59) : onFloor((-0.8 * st.cw) / st.w, -0.8)); l.group.position.x -= LX; }
+      st.side = was; aim(0, 0, st.side ? over() : 0); } };
   st.setName = async (kind) => { const n = await createName(kind, st.scene); st.name?.dispose(); st.name = n; n.onPop = () => st.onPop?.(); st.resize(); return n; };
-  /* Fotostudio: wird nachgeladen, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
-  st.k = 0; st.kWas = 0; st.s = 0; let room = true;
+  /* Nachbarräume: werden nachgeladen. side sagt, welcher dran ist, k führt die Kamera hinüber (0..1), beim Scrollen geht es von allein zurück */
+  st.k = 0; st.kWas = 0; st.s = 0; st.side = null; let room = true;
   st.openStudio = async () => { st.studio = await createStudio(st.scene); st.resize(); return st.studio; };
+  st.openLounge = async (calm) => { st.lounge = await createLounge(st.scene, calm); st.resize(); return st.lounge; };
   const over = () => { const x = Math.min(1, Math.max(0, (st.s - 0.02) / 0.26)); return st.k * (1 - x * x * (3 - 2 * x)); };
   /** Ganz drüben wird das Zimmer nicht mehr gezeichnet. */
-  const showRoom = (v) => { if (v === room) return; room = v; for (const o of st.scene.children) if (o !== st.studio?.root) o.visible = v; };
+  const showRoom = (v) => { if (v === room) return; room = v; for (const o of st.scene.children) if (o !== st.studio?.root && o !== st.lounge?.root) o.visible = v; };
   /* Aufbau und Reaktionen */
-  const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, typed = 34;
+  const END = GROUPS.length * 0.075 + 0.75; let wait = 4, seen = -1, glow = 0, typed = 34;
   st.play = false; st.busy = 1; st.onPop = null;
   st.skip = () => { U.uIn.value = END; st.name?.skip(); };
   st.hit = (g) => { U.uHot.value = g; U.uHit.value = 0; };
   const sit = st.body = new THREE.Box3(new THREE.Vector3(-0.42, 0.45, -0.4), new THREE.Vector3(0.18, 1.72, 0.3)), tmp = new THREE.Vector3();
-  const ar = new THREE.Raycaster(), pickArrow = (x, y) => { ar.setFromCamera({ x, y: -y }, cam); return ar.intersectObject(st.studio.go.mesh)[0]; };
+  const ar = new THREE.Raycaster(), pickArrow = (r, x, y) => { if (!r?.go.group.visible) return false; ar.setFromCamera({ x, y: -y }, cam); return !!ar.intersectObject(r.go.mesh)[0]; };
   /** Name des Gegenstands unter dem Zeiger, 'figure' für die Figur oder null. */
-  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st.studio ? st.studio.at(st, x, y) : null; if (st.studio?.go.group.visible) { const a = pickArrow(x, y); if (a) return 'arrow'; } const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
+  st.at = (x, y) => { if (st.k > 0) return st.k > 0.97 && st[st.side] ? st[st.side].at(st, x, y) : null; if (pickArrow(st.studio, x, y)) return 'arrow'; if (pickArrow(st.lounge, x, y)) return 'go'; const l = st.name ? pick(st, [st.name.mesh], x, y).g : -1; if (l === 1) return 'hoop'; if (l >= 0) return 'letter' + l; if (st.name && pick(st, [st.name.bin], x, y).g >= 0) return 'bin'; const h = pick(st, solid, x, y); const f = h.ray.intersectBox(sit, tmp); if (f && f.distanceTo(cam.position) < h.d + 0.1) return 'figure'; return GROUPS[h.g] || null; };
   /** Wie weit ist ein Gegenstand aufgeploppt (0..1)? */
   st.grown = (n) => { const x = Math.min(1, Math.max(0, (U.uIn.value - GROUPS.indexOf(n) * 0.075) / 0.75)) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x * x; };
   st.update = (t, dt) => {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
     const e = over(); showRoom(e < 0.999); if (st.canShade) st.canShade.material.uniforms.o.value = 1.5 * Math.min(1, Math.max(0, (U.uIn.value - END + 0.4) / 0.4));
-    st.studio?.update(t, dt, e, U.uIn.value >= END && st.k === 0);
+    for (const n of ['studio', 'lounge']) st[n]?.update(t, dt, st.side === n ? e : 0, U.uIn.value >= END && st.k === 0);
+    const g = st.lounge?.glow || 0; if (g !== glow) { glow = g; st.renderer.setClearColor(st.lounge.dusk, g); }
     U.uHit.value += dt; U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
     const want = st.name && !st.mobile ? st.name.over() : 0; lift = Math.abs(want - lift) < 0.002 ? want : lift + (want - lift) * Math.min(1, dt * 4.5);
     aim(st.sway.x * 0.28, -st.sway.y * 0.16, e); st.kWas = st.k;

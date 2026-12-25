@@ -3,7 +3,7 @@ import sys, os, shutil, numpy as np
 from PIL import Image, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); B, O = sys.argv[1] + '/', H + '/../public/models/'
 os.makedirs(O, exist_ok=True)
-NAME = 'name_wall' if os.path.exists(B + 'glow.webp') else 'studio' if os.path.exists(B + 'studio.glb') else 'name_floor'   # Ordner aus name.py oder studio.py
+NAME = 'lounge' if os.path.exists(B + 'lounge.glb') else 'name_wall' if os.path.exists(B + 'glow.webp') else 'studio' if os.path.exists(B + 'studio.glb') else 'name_floor'   # Ordner aus name.py oder studio.py
 for n in ('room_a', 'room_b', 'boxes'):
     if os.path.exists(B + n + '.png') and Image.open(B + n + '.png').size[0] == 2048: Image.open(B + n + '.png').convert('RGB').save(O + n + '.webp', quality=88, method=5)
 f = lambda p: np.asarray(Image.open(p).convert('RGB').filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
@@ -16,7 +16,17 @@ for n in ('floor', 'wall', 'bfloor', 'shade'):
     a = 1 - r.max(2); a = np.maximum(a, (1 - r).max(2) * .9); c = np.clip((r - (1 - a[..., None])) / np.maximum(a[..., None], 1e-3), 0, 1)
     h, w = a.shape; y, x = np.mgrid[0:h, 0:w]; top = y if n != 'floor' else y + w; bot = h-1-y if n != 'wall' else h-1-y + w   # an der Raumkante nicht ausblenden
     e = np.minimum.reduce([x, top, w-1-x, bot]) / (w * (.12 if n == 'shade' else .06)); a = a * np.clip(e, 0, 1)
-    Image.fromarray((np.dstack([c, a]) * 255).astype('uint8'), 'RGBA').save(O + (NAME + '_shade' if n == 'shade' else 's' + n if NAME == 'studio' else n) + '.webp', quality=90, method=5, exact=True)
+    Image.fromarray((np.dstack([c, a]) * 255).astype('uint8'), 'RGBA').save(O + (NAME + '_shade' if n == 'shade' else 's' + n if NAME == 'studio' else 'l' + n if NAME == 'lounge' else n) + '.webp', quality=90, method=5, exact=True)
+if NAME == 'lounge':
+    for n in ('lounge', 'lrug', 'cones'):
+        for e in ('', '_n'): Image.open(B + n + e + '.png').convert('RGB').save(O + n + e + '.webp', quality=86, method=5)
+    # Abend: ganze Bilder von Boden und Wand, die zum Rand hin in eine einzige Farbe auslaufen
+    ims = {n: f(B + n + '1_n.png') for n in ('floor', 'wall')}; h, w = ims['wall'].shape[:2]; col = np.median(np.concatenate([ims['wall'][:h // 9].reshape(-1, 3), ims['wall'][:, :w // 14].reshape(-1, 3), ims['wall'][:, -w // 14:].reshape(-1, 3)]), 0)
+    print('DUSK (lounge.js): #' + ''.join(f'{int(c * 255):02x}' for c in col))
+    for n, im in ims.items():
+        h, w = im.shape[:2]; y, x = np.mgrid[0:h, 0:w]; top = y if n == 'wall' else y + w; bot = h - 1 - y if n == 'floor' else y * 0 + w
+        a = np.clip(np.minimum.reduce([x, top, w - 1 - x, bot]) / (w * .2), 0, 1); a = a * a * (3 - 2 * a); Image.fromarray((np.dstack([im, a]) * 255).astype('uint8'), 'RGBA').save(O + 'l' + n + '_n.webp', quality=92, method=5, exact=True)
+    shutil.copy(B + 'lounge.glb', O); sys.exit()
 if NAME == 'studio':
     for n in ('studio', 'rug', 'shirt_light', 'shirt_back', 'hanger'): Image.open(B + n + '.png').convert('RGB').save(O + n + '.webp', quality=88, method=5)
     for n in ('studio', 'shirt', 'can'): shutil.copy(B + n + '.glb', O)

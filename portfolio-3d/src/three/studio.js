@@ -13,7 +13,7 @@ const PROPS = ['rack', 'tripod', 'softbox', 'mirror', 'box0', 'box1', 'box2', 'b
 const clamp = (x) => Math.min(1, Math.max(0, x)), back = (x) => { const y = clamp(x) - 1; return 1 + 2.7 * y ** 3 + 1.7 * y * y; };
 
 /** Dicker Pfeil, der flach auf dem Boden liegt. dir -1 zeigt nach links, 1 nach rechts. */
-function arrow(dir, word) {
+export function arrow(dir, word) {
   const s = new THREE.Shape(), P = [[-0.62, 0], [-0.2, 0.36], [-0.2, 0.17], [0.6, 0.17], [0.6, -0.17], [-0.2, -0.17], [-0.2, -0.36]];
   P.forEach(([x, y], i) => (i ? s.lineTo(x * -dir, y) : s.moveTo(x * -dir, y)));
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelThickness: 0.022, bevelSize: 0.035, bevelSegments: 4 }).rotateX(-Math.PI / 2), group = new THREE.Group(), inner = new THREE.Group();

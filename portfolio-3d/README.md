@@ -17,6 +17,10 @@ Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das 
 
 Outfits: Oberteile, Mützen, Hosen und Schuhe stehen in `src/outfits.js`, dort auch das Startoutfit (`START`). Neue Shirts aus `SHIRTS` (`src/content.js`) erscheinen von selbst im Umkleide-Menü hinter dem Spiegel (`src/three/dressing.js`). Die Formen und Farben dazu baut `src/three/figure.js`. Eine zweite Variante als Blöcke auf dem Boden gab es bis Commit 2aba285. Der Tanz beim Kontakt steht in `src/three/hakken.js`.
 
+Das Wohnzimmer rechts: `src/three/lounge.js` (Pixel-Pfeil über dem Automaten, Fernseher, Basstest, Lampe für Abendstimmung, Fußball), Modell aus `blender/lounge.py`. Tag und Abend sind getrennt gebacken: `python lounge.py <ordner> day`, dann `python lounge.py <ordner> night`, danach `pack.py <ordner>` und `npx @gltf-transform/cli quantize` für `lounge.glb`. Die Farbe, die `pack.py` als DUSK ausgibt, gehört in `lounge.js`. Die Lautsprecher sind der Teufel Power HiFi nachempfunden.
+
+Von allein steht die Figur für einen No-Look-Wurf auf (`solo` in `src/three/idle.js` und `shoot.js`).
+
 Das Fotostudio nebenan: `src/three/studio.js` (Kameraschwenk in `hero.js`), Großansicht `src/three/shirtview.js`, Modelle aus `blender/studio.py` (Zielordner angeben, danach `pack.py`, dann `studio.glb`, `shirt.glb` und `can.glb` mit `npx @gltf-transform/cli quantize <datei> <datei>` verkleinern). Neues Shirt:
 
 1. Freigestelltes Foto der Vorderseite (PNG mit Transparenz) als `blender/shirts/<id>.png` ablegen und in `SHIRTS` in `blender/shirts.py` als `('<id>', None, None)` eintragen, dann `python shirts.py` laufen lassen. Neu backen muss man dafür nichts.

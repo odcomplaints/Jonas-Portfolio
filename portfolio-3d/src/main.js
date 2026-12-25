@@ -145,17 +145,20 @@ if (!calm) addEventListener('pointermove', px, { passive: true });
 /* Gegenstände reagieren auf Klicks, jeder mit seinem eigenen Ton */
 const VOICE = { tattoo: 'buzz', camera: 'shutter', arcade: 'arcade', pi: 'blip', keyboard: 'key', laptop: 'blip', monitor: 'blip', chair: 'creak', poster: 'paper', photo0: 'paper', photo1: 'paper', photo2: 'paper', rug: 'step', desk: 'step', can: 'fizz' };
 const VOICE2 = { rack: 'grab', box0: 'thud', box1: 'thud', box2: 'paper', box3: 'thud', tape: 'pop', plant: 'paper', rug: 'step' };
+const VOICE3 = { couch: 'land2', table: 'paper', board: 'step', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 // Beide Kameras lösen erst aus, dann geht die Fotoseite auf
 const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || project.isOpen() || openPhotos(x, y), calm ? 0 : 420);
-// Auf dem Handy ist die Polaroid nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
+// Auf dem Handy sind die Polaroid und der Pfeil ins Wohnzimmer nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
 const coarse = matchMedia('(pointer:coarse)').matches, NEAR = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * 16, Math.sin(i * Math.PI / 4) * 16]);
 $('#hero-stage').onclick = (e) => {
-  // Schaut die Figur in die Kamera, wirft jeder Klick. Nur der Pfeil ins Fotostudio behält seine Aufgabe.
-  let h = at('hero', e); if (h !== 'arrow' && stages.hero.k === 0 && stages.actor?.facing()) return toss();
-  if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
+  // Schaut die Figur in die Kamera, wirft jeder Klick. Nur die Pfeile in die Nachbarräume behalten ihre Aufgabe.
+  let h = at('hero', e); if (h !== 'arrow' && h !== 'go' && stages.hero.k === 0 && stages.actor?.facing()) return toss();
+  if (coarse && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'go')) h = 'go';
+  else if (coarse && (!h || h === 'desk') && NEAR.some(([x, y]) => at('hero', { clientX: e.clientX + x, clientY: e.clientY + y }) === 'camera')) h = 'camera';
   if (!h) return; if (h === 'figure') { stages.actor?.wave(); sound.play('hey'); return; }
-  if (h === 'arrow') return walk(true); if (h === 'home') return walk(false);
+  if (h === 'arrow') return walk('studio'); if (h === 'go') { sound.play('arcade'); return walk('lounge'); } if (h === 'home') return walk(null);
+  if (h.startsWith('l:')) return lounge(h.slice(2), e);
   if (h === 'hoop' || h === 'bin') return toss();
   if (h === 's:mirror') { stages.hero.studio.hit('mirror'); sound.play('blip'); setTimeout(() => dlg.open || openOutfits(), calm ? 0 : 260); return; }
   if (h.startsWith('s:')) { const n = h.slice(2), S = stages.hero.studio; if (n === 'tripod' || n === 'softbox') { sound.play('shutter'); calm ? S.hit(n) : S.flash(); if (n === 'tripod') snap(e); } else { S.hit(n); sound.play(VOICE2[n] || 'hover'); } return; }
@@ -167,26 +170,38 @@ $('#hero-stage').onclick = (e) => {
   if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
 };
 /** Sprungwurf, ein frischer Wurf beginnt mit Stepback, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
-function toss(held) {
+function toss(held, own) {
   const n = stages.hero.name, a = stages.actor, cue = (k, v) => sound.play(k, v);
   n.onNet = () => cue('net'); n.onBin = () => { cue('thud', 0.6); };
-  if (a) a.onCue = cue; if (calm || !a?.shoot(n.hoop, (from) => n.toss(from), held)) { n.hit(1); cue('net'); }
+  if (a) a.onCue = cue; if (calm || !a?.shoot(n.hoop, (from) => n.toss(from), held, own)) { n.hit(1); cue('net'); }
 }
-/** Schwenk ins Fotostudio (true) oder zurück ins Zimmer (false). */
-function walk(on) {
-  const h = stages.hero, S = h?.studio; if (!S || S.open === on || pos > 0.3) return; S.open = on; S.over = -1; S.go.over = S.home.over = false; root.classList.toggle('studio', on);
-  $('.to-studio').hidden = on; $('.to-room').hidden = $('.to-outfit').hidden = !on; if (document.activeElement?.matches?.('.walk')) $(on ? '.to-room' : '.to-studio').focus();
-  gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = on ? 1 : 0; S.skip(); } else gsap.to(h, { k: on ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
+/** Dinge im Wohnzimmer. */
+function lounge(n, e) {
+  const L = stages.hero.lounge;
+  if (n === 'ball') { L.kick(); return sound.play('kick'); }
+  if (n === 'lamp') { sound.play('switch'); const on = L.light(); return root.classList.toggle('evening', on); }
+  if (n === 'spkL' || n === 'spkR') { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); return L.bass(); }
+  if (n === 'tv') { L.zap(); return sound.play('zap'); } if (n === 'console') { L.game(); return sound.play('arcade'); }
+  L.hit(n); if (n === 'pic0' || n === 'pic1') { sound.play('shutter'); return snap(e); } sound.play(VOICE3[n] || 'hover');
 }
-$('.to-studio').onclick = () => walk(true); $('.to-room').onclick = () => walk(false); $('.to-outfit').onclick = openOutfits;
+/** Schwenk in einen Nachbarraum ('studio' links, 'lounge' rechts) oder mit null zurück ins Zimmer. */
+let inside = null;
+const doors = () => { root.classList.toggle('studio', inside === 'studio'); root.classList.toggle('lounge', inside === 'lounge'); root.classList.toggle('evening', inside === 'lounge' && !!stages.hero.lounge?.evening); $('.to-studio').hidden = !!inside || !stages.hero.studio; $('.to-lounge').hidden = !!inside || !stages.hero.lounge; $('.to-room').hidden = !inside; $('.to-outfit').hidden = inside !== 'studio'; };
+function walk(to) {
+  const h = stages.hero; if (!h || inside === to || (to && (!h[to] || h.k > 0)) || pos > 0.3) return; const from = inside; inside = to; if (to) h.side = to;
+  if (h.studio) h.studio.over = -1; for (const r of [h.studio, h.lounge]) if (r) r.go.over = r.home.over = false;
+  const focus = document.activeElement?.matches?.('.walk'); doors(); if (focus) $(to ? '.to-room' : '.to-' + from).focus();
+  gsap.killTweensOf(h, 'k'); sound.play('whoosh'); if (calm) { h.k = to ? 1 : 0; h[h.side].skip(); } else gsap.to(h, { k: to ? 1 : 0, duration: 1.7, ease: 'power3.inOut' });
+}
+$('.to-studio').onclick = () => walk('studio'); $('.to-lounge').onclick = () => walk('lounge'); $('.to-room').onclick = () => walk(null); $('.to-outfit').onclick = openOutfits;
 // W wirft. Gedrückt halten geht auch, dann folgt Ball auf Ball, aber kein weiterer Stepback
 addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'w' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
   if (!stages.hero?.name || stages.hero.k > 0 || pos > 0.01 || dlg.open || project.isOpen() || (e.repeat && stages.actor?.waiting() > 3)) return; toss(e.repeat);
 });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(null); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
-if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null && !(k === 'hero' && stages.hero.k === 0 && stages.actor?.facing()) ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
+if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null && !(k === 'hero' && stages.hero.k === 0 && stages.actor?.facing()) ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; const L = stages.hero.lounge; if (L) { L.go.over = h === 'go'; L.home.over = h === 'home'; } } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
 
 let last = 0;
@@ -207,13 +222,13 @@ lenis?.on('scroll', ScrollTrigger.update);
 let pos = 0, scan = 0, speed = 0, lastY = scrollY;
 
 /* ---------- Eigenleben ---------- */
-// Die Figur steht immer wieder von allein auf: erst in die Kamera schauen, dann reihum in zufälliger Folge
-let still = 0, pause = 5, bag = ['look'], lastAct = '';
-const nextAct = () => { if (!bag.length) { bag = ['look', 'bar', 'arcade', 'look', 'push'].sort(() => Math.random() - 0.5); if (bag[0] === lastAct) bag.push(bag.shift()); } const i = Math.max(0, bag.findIndex((n) => n !== lastAct)); return bag.splice(i, 1)[0]; };
+// Die Figur steht immer wieder von allein auf: erst ein No-Look-Wurf, dann reihum in zufälliger Folge
+let still = 0, pause = 5, bag = ['solo'], lastAct = '';
+const nextAct = () => { if (!bag.length) { bag = ['solo', 'bar', 'arcade', 'solo', 'push'].sort(() => Math.random() - 0.5); if (bag[0] === lastAct) bag.push(bag.shift()); } const i = Math.max(0, bag.findIndex((n) => n !== lastAct)); return bag.splice(i, 1)[0]; };
 if (!calm) setInterval(() => {
   const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || project.isOpen() || a.resting() || a.pop < 0.99) { still = 0; return; }
   still += 0.5; if (still < pause) return;
-  const n = nextAct(); a.onCue = (c, v) => sound.play(c, v); if (a.start(n)) { lastAct = n; still = 0; pause = 6 + Math.random() * 5; } else bag.unshift(n);
+  const n = nextAct(); a.onCue = (c, v) => sound.play(c, v); a.onSolo = () => stages.hero.k === 0 && toss(false, true); if (a.start(n)) { lastAct = n; still = 0; pause = 6 + Math.random() * 5; } else bag.unshift(n);
 }, 500);
 
 /* ---------- Scroll-Regie ---------- */
@@ -225,7 +240,7 @@ function direct() {
   const place = () => {
     const y = Math.max(0, scrollY), s = y / innerHeight, was = pos, before = scan; speed += Math.abs(y - lastY) * 0.12; lastY = y; pos = s; scan = scanAt(s);
     if (stages.holo) { stages.holo.s = s; stages.holo.scan = scan; } if (stages.actor) stages.actor.s = s; const h0 = stages.hero;
-    if (h0) { h0.s = s; if (h0.studio?.open && s > 0.3) { h0.studio.open = false; gsap.killTweensOf(h0, 'k'); h0.k = 0; root.classList.remove('studio'); $('.to-studio').hidden = false; $('.to-room').hidden = $('.to-outfit').hidden = true; } }
+    if (h0) { h0.s = s; if (inside && s > 0.3) { inside = null; gsap.killTweensOf(h0, 'k'); h0.k = 0; doors(); } }
     over.style.visibility = s < 1 ? 'visible' : 'hidden';
     if (s < 1.1) { const { r, k } = cardAt(s, calm); hero.style.transform = s > 0 && !calm ? `rotate(${r}rad) scale(${k})` : ''; hero.style.borderRadius = calm ? '' : `0 0 ${Math.min(1, s * 3) * 56}px ${Math.min(1, s * 3) * 56}px`; }
     if (s > was && s < 1.4) for (const [c, f] of cues) if (was < c && s >= c) f();
@@ -287,7 +302,8 @@ if (!calm && !root.classList.contains('name3d')) gsap.from('h1 i', { yPercent: 7
 direct(); movePill();
 project.start(lang, { open: () => { lenis?.stop(); root.classList.add('reading'); }, close: () => { root.classList.remove('reading'); lenis?.start(); } });
 setTimeout(async () => {
-  try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); $('.to-studio').hidden = false; } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
+  try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); doors(); } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
+  try { const L = await stages.hero?.openLounge(calm); if (L) { L.onPop = () => sound.play('pop', 0.6); L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }
   await load('contact', () => createContact($('#contact-stage'), calm)); arrive();
 }, 900);
 if (import.meta.env.DEV) Object.assign(window, { __stages: stages, __sound: sound });

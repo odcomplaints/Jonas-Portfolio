@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Stage, loadModel } from './stage.js';
 import { Figure, POSES, blendPose } from './figure.js';
-import { ACTS } from './idle.js';
+import { ACTS, solo, leave } from './idle.js';
 import { plan, toRoom, NEXT, BURST } from './shoot.js';
 import { basketball } from './name.js';
 import { HOT } from './holo.js';
@@ -50,10 +50,10 @@ export async function createActor(el, hero, holo, calm) {
   st.wave = () => { if (w > 0.5) hop = 0; else hiT = 2.6; };
   /* Aktionen: act läuft über bt (Sekunden), w blendet sie beim Scrollen schnell aus. Ein Wurf (tt) hält act so lange an. */
   let act = null, bt = 0, w = 0, hop = 9, cue = 0; const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), pw = new THREE.Vector3(), wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
-  let tt = -1, shot = null, goal = null, letGo = null, queue = [], left = 0, sent = 0, count = 0, tcue = 0, size = 0, flow = 1;
-  st.onCue = null; st.resting = () => !!act || tt >= 0;
-  /** Startet eine Aktion aus idle.js: 'look', 'bar', 'arcade' oder 'push'. */
-  st.start = (name) => { if (act || tt >= 0 || st.s > 0.01 || hiT > 0) return false; act = ACTS[name]; bt = 0; w = 1; cue = 0; return true; };
+  let tt = -1, shot = null, goal = null, letGo = null, queue = [], alone = false, left = 0, sent = 0, count = 0, tcue = 0, size = 0, flow = 1;
+  st.onCue = null; /* Die Figur will von allein werfen */ st.onSolo = null; st.resting = () => !!act || tt >= 0;
+  /** Startet eine Aktion aus idle.js: 'solo', 'look', 'bar', 'arcade' oder 'push'. */
+  st.start = (name) => { if (act || tt >= 0 || st.s > 0.01 || hiT > 0) return false; act = name === 'solo' ? solo() : ACTS[name]; bt = 0; w = 1; cue = 0; return true; };
   st.seek = (name, x) => { st.start(name); bt = x; while (cue < act.cues.length && act.cues[cue][0] <= x) cue++; };
   /** Schaut die Figur gerade im Stehen in die Kamera, oder wirft sie schon? Dann wirft jeder Klick. */
   st.facing = () => w >= 1 && (tt >= 0 || !!act?.at(bt).facing);
@@ -63,17 +63,17 @@ export async function createActor(el, hero, holo, calm) {
   const QUEUE = 24, COOL = 1, AWAY = 0.3, SHOW = ['legs', 'cross', 'behind'];
   let since = 99; const last = { x: 9, z: 9 }, fresh = (p) => since > 4 || (since > COOL && Math.hypot(p.x - last.x, p.z - last.z) > AWAY);
   const next = (from, chained) => {
-    const step = queue.shift() && fresh(from), calmly = !queue.length && !chained; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { step, chained, trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null });
-    left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
+    const step = queue.shift() && fresh(from), calmly = !queue.length && !chained && !alone; flow = chained ? 1.6 : 1; count++; shot = plan(from, goal, { step: step || alone, chained, solo: alone, trick: calmly && count % 4 === 2 ? SHOW[Math.floor(count / 4) % SHOW.length] : null });
+    alone = false; left = 1; sent = 0; tt = 0; tcue = 0; act = null; w = 1;
   };
   st.waiting = () => queue.length;
-  /** Ball werfen, aus jeder Lage. held: Taste wird gehalten, dann nie mit Stepback. release bekommt den Ort, an dem er die Hände verlässt. */
-  st.shoot = (to, release, held) => {
+  /** Ball werfen, aus jeder Lage. held: Taste wird gehalten, dann nie mit Stepback. own: die Figur wirft von sich aus, ohne hinzusehen. release bekommt den Ort, an dem er die Hände verlässt. */
+  st.shoot = (to, release, held, own) => {
     if (st.s > 0.01 || ((act || tt >= 0) && w < 1)) return false; goal = to; letGo = release; if (queue.length < QUEUE) queue.push(!held);
     // Mitten im Ausholen oder Loslassen reiht sich der Wurf ein, sonst beginnt er sofort aus der jetzigen Haltung
     if (tt >= 0) return true;
     const now = act ? act.at(bt) : { x: -0.12, y: 0, z: -0.02, yaw: Math.PI, chair: 0, seat: true, pose: hi > 0.01 ? blendPose(POSES.sit, greet, hi) : POSES.sit };
-    hiT = 0; hi = 0; next(now); return true;
+    hiT = 0; hi = 0; alone = !!own; next(now); return true;
   };
   st.s = 0; st.pop = 0; st.type = 1;
 
@@ -92,8 +92,9 @@ export async function createActor(el, hero, holo, calm) {
         while (w >= 1 && sent < left && tt >= R + sent * BURST) { const r = shot.at(R - 1e-4); sent++; since = 0; last.x = r.x; last.z = r.z; letGo(toRoom(r.ball, r)); }
         if (queue.length && w >= 1 && sent >= left && tt >= R + NEXT) next(shot.at(tt), true);
         // Danach steht die Figur mit dem Ball da und schaut in die Kamera
-        if (tt >= shot.len) { tt = -1; act = ACTS.look; bt = act.ready; cue = act.cues.findIndex((c) => c[0] > bt); }
-      } else cue = ring(act.cues, cue, bt);
+        if (tt >= shot.len && shot.solo) { const p = shot.at(shot.len); tt = -1; act = leave([[p.x, p.z]], p.yaw); bt = 0; cue = 0; }
+        else if (tt >= shot.len) { tt = -1; act = ACTS.look; bt = act.ready; cue = act.cues.findIndex((c) => c[0] > bt); }
+      } else { cue = ring(act.cues, cue, bt); if (act.shoot && w >= 1 && bt >= act.shoot) st.onSolo?.(); }
       if (act && bt >= act.len) act = null; if (w <= 0) { act = null; tt = -1; queue.length = 0; }
       br = tt >= 0 ? shot.at(tt) : act ? act.at(bt) : null; if (!br) w = 0;
     }

@@ -52,6 +52,13 @@ export class Sound {
       pull: () => { this.hiss(t, 0.5, 'bandpass', 900 + r * 200, 1.2, 0.12, 0.18, this.fx, 520); one('sawtooth', 150 + r * 20, 118, 0.16, 0.018, 0.05, 0.05); },
       strain: () => { this.hiss(t, 0.85, 'bandpass', 760, 1.4, 0.16, 0.4, this.fx, 1250); one('triangle', 150, 205, 0.75, 0.07, 0.05, 0.3); one('sawtooth', 98, 122, 0.6, 0.02, 0.1, 0.2); },
       net: () => { this.hiss(t, 0.2, 'bandpass', 2600, 1.1, 0.3, 0.02, this.fx, 1100); one('triangle', 880, 760, 0.08, 0.05); },
+      // Wohnzimmer: Basstest, Lampenschalter, Umschalten, Schuss, Polster
+      sub: () => { one('sine', 92, 38, 0.42, 0.62, 0, 0.003); this.hiss(t, 0.02, 'lowpass', 900, 0.7, 0.1); },
+      sub2: () => { one('sine', 130, 52, 0.3, 0.5, 0, 0.003); one('triangle', 78, 40, 0.25, 0.12); },
+      switch: () => { this.hiss(t, 0.012, 'bandpass', 3200, 1.2, 0.34); one('sine', 420, 240, 0.03, 0.14); this.hiss(t + 0.05, 0.01, 'bandpass', 2100, 1.2, 0.16); },
+      zap: () => { this.hiss(t, 0.2, 'highpass', 1800, 0.6, 0.13, 0.005); one('square', 1500, 180, 0.09, 0.025); },
+      kick: () => { one('sine', 210, 62, 0.13, 0.5); this.hiss(t, 0.035, 'bandpass', 1300, 0.9, 0.3); },
+      land2: () => { one('sine', 95, 55, 0.18, 0.25); this.hiss(t, 0.26, 'lowpass', 520, 0.6, 0.22, 0.04); },
       paper: () => this.hiss(t, 0.16, 'highpass', 2600, 0.5, 0.17, 0.03),
       buzz: () => { const g = this.env(0.06 * v, t, 0.03, 0.55); const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 1500; b.connect(g); this.osc('sawtooth', 112, t, 0.55, b, 118); this.osc('square', 56, t, 0.55, b); },
       shutter: () => { this.hiss(t, 0.02, 'highpass', 3500, 0.8, 0.2); this.hiss(t + 0.09, 0.03, 'highpass', 2200, 0.8, 0.16); one('sawtooth', 210, 260, 0.45, 0.018, 0.16, 0.05); },

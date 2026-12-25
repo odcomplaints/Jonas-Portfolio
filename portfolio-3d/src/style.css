@@ -36,7 +36,7 @@ h1 span{display:block;white-space:nowrap}h1 i{font-style:normal;display:inline-b
 .name3d h1{opacity:0}
 .walk{position:absolute;left:calc(var(--gut) + 26px);top:110px;padding:10px 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:650}.walk:not(:focus-visible){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .shoplink{position:absolute;left:calc(var(--gut) + 26px);bottom:24px;background:var(--ink);color:#fff;border-radius:99px;padding:10px 24px;font-weight:650;line-height:24px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility .4s,background .25s}.shoplink:hover{background:var(--red)}
-.studio .shoplink{opacity:1;visibility:visible;transform:none;transition-delay:.9s,.9s,.9s,0s}.studio .mouse{visibility:hidden}
+.studio .shoplink{opacity:1;visibility:visible;transform:none;transition-delay:.9s,.9s,.9s,0s}.studio .mouse,.lounge .mouse{visibility:hidden}
 .mouse{position:absolute;left:50%;bottom:22px;width:26px;margin-left:-13px}.mouse .w{animation:wheel 1.8s infinite}@keyframes wheel{0%{transform:none;opacity:1}70%,100%{transform:translateY(7px);opacity:0}}
 
 #actor-stage{position:fixed;z-index:4;pointer-events:none}

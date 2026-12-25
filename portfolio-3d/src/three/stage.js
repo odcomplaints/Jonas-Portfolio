@@ -72,6 +72,15 @@ export function propMaterial(map, u, o = {}, bend = { decl: '', code: '' }) {
 }
 export const propUniforms = (drop = 0, gap = 0.075) => ({ uIn: { value: 0 }, uGap: { value: gap }, uDrop: { value: drop }, uHot: { value: -9 }, uHit: { value: 9 }, uTime: { value: 0 } });
 
+/** Bildschirm, der auf einer 2D-Leinwand gezeichnet wird. */
+export function screen(w, h, draw, fps = 12) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), t = new THREE.CanvasTexture(c);
+  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  let last = -1;
+  return { tex: t, tick(s) { const f = Math.floor(s * fps); if (f === last) return; last = f; draw(g, w, h, f); t.needsUpdate = true; } };
+}
+
 /** Eine Leinwand pro Abschnitt; rechnet nur, solange sie zu sehen ist. */
 export class Stage {
   constructor(el, { fov = 27, watch = true } = {}) {
