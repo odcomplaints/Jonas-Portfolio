@@ -62,7 +62,7 @@ export const PROJECTS = [
     facts: [['248', 'Jahre braucht Pluto für einen Umlauf', 'years for Pluto to orbit the sun'], ['−229 °C', 'Mitteltemperatur', 'mean temperature'], ['5', 'Monde', 'moons'], ['2015', 'Vorbeiflug von New Horizons', 'New Horizons flyby']],
   },
   {
-    id: 'od-complaints', title: 'OD Complaints', bg: '#f1ece6', link: 'https://odcomplaints.com', tags: ['React', 'TypeScript', 'Stripe', 'WebGL'],
+    id: 'od-complaints', title: 'OD Complaints', bg: '#000000', link: 'https://odcomplaints.com', tags: ['React', 'TypeScript', 'Stripe', 'WebGL'],
     de: ['Tattoo-Studio und Second-Hand-Shop'],
     en: ['Tattoo studio and second-hand shop'],
     facts: [['75+', 'Unikate im Shop', 'one-off pieces'], ['13', 'Seiten und Routen', 'pages and routes'], ['24', 'Flash-Designs', 'flash designs'], ['2', 'Sprachen', 'languages']],
@@ -74,9 +74,9 @@ export const PROJECTS = [
     facts: [],
   },
   {
-    id: 'data-visualisation', title: 'Data Visualisation', bg: '#fbf9f6', tags: ['D3.js', 'JavaScript', 'Generative Art', 'SVG'],
-    de: ['Handel, Bevölkerung, Punkte'],
-    en: ['Trade, population, dots'],
+    id: 'data-visualisation', title: 'Data Visualisation', bg: '#fbf9f6', tags: ['JavaScript', 'Canvas', 'Generative Art', 'SVG'],
+    de: ['Deutschland aus Punkten'],
+    en: ['Germany made of dots'],
     facts: [],
   },
   {
@@ -95,9 +95,9 @@ export const PROJECTS = [
 
 export const MORE = [
   { id: 'component-library', title: 'Component Library', bg: '#fbf9f6', tags: ['React', 'UI'], de: ['Eigene Komponenten'], en: ['My own components'], facts: [] },
-  { id: 'cipher-craft', title: 'Cipher Craft', bg: '#e6e0da', tags: ['React', 'TypeScript', 'Web Crypto API'], de: ['Passwort-Generator'], en: ['Password generator'], facts: [] },
+  { id: 'kryptographie', title: 'Kryptographie-Projekt', titleEn: 'Cryptography project', bg: '#e6e0da', tags: ['React', 'TypeScript', 'Web Crypto API'], de: ['Geheimnisse, die im Browser bleiben'], en: ['Secrets that stay in the browser'], facts: [] },
   { id: 'pi-hole-ad-block', title: 'Pi-Hole AD-Block', bg: '#1d1c1e', tags: ['Raspberry Pi', 'DNS'], de: ['Werbefilter fürs Heimnetz'], en: ['Ad filter for the home network'], facts: [] },
-  { id: 'grill-me-skill', title: 'Grill Me Skill', bg: '#171717', tags: ['AI', 'Prompt Design'], de: ['Prompt-Vorlage für KI-Agenten'], en: ['Prompt template for AI agents'], facts: [] },
+  { id: 'grill-me-skill', title: 'Grill Me Skill', bg: '#171717', tags: ['AI', 'Prompt Design'], de: ['Meine Fassung des bekannten Skills'], en: ['My take on the well-known skill'], facts: [] },
   { id: 'adipositas-agent', title: 'Adipositas Agent', bg: '#000000', tags: ['Health', 'AI Concept'], de: ['Konzept für einen Health-Agenten'], en: ['Concept for a health agent'], facts: [] },
-  { id: 'dieter-rams', title: 'Dieter Rams', bg: '#ffffff', tags: ['Designgeschichte', 'Braun'], de: ['Designgeschichte'], en: ['Design history'], facts: [] },
+  { id: 'dieter-rams', title: 'Dieter Rams', bg: '#ffffff', tags: ['Designgeschichte', 'Braun'], de: ['Weniger, aber besser'], en: ['Less, but better'], facts: [] },
 ];

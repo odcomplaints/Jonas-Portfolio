@@ -8,7 +8,9 @@ const N = 4, TOP = 2.3, BACK = -1.85, MID = 0.62, SPREAD = [-1.85, -0.95, 0.95, 
 const LASER = [[-0.68, 1.31, -1.82, -1], [1.94, 1.31, -1.82, 1]], RAYS = 6;
 /** Kleinster Abstand zweier Blitze in Sekunden. Nicht verkürzen: mehr als drei Blitze pro Sekunde können epileptische Anfälle auslösen (WCAG 2.3.1). */
 const GAP = 0.36, DESKX = 0.2;
-const clamp = (x) => Math.min(1, Math.max(0, x));
+const clamp = (x) => Math.min(1, Math.max(0, x)), soft = (x) => x * x * (3 - 2 * x);
+/** Licht nur addieren und die Deckkraft der Leinwand nicht anfassen: hinter ihr liegt die helle Seite, ein ausgehender Strahl würde sonst als schwarzer Kegel stehen bleiben. */
+const GLOW = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 
 export function createClub(root, ox, calm) {
   const V = () => Array.from({ length: N }, () => new THREE.Vector3()), U = { uW: { value: 0 }, uFlash: { value: 0 }, uWash: { value: 0 }, uKey: { value: 0 }, uFrom: { value: V() }, uDir: { value: V() }, uCol: { value: V() } };
@@ -39,7 +41,7 @@ export function createClub(root, ox, calm) {
   for (const x of [-1.5, 1.5]) add(rig, new THREE.CylinderGeometry(0.006, 0.006, 3, 6), edge, x, 1.65, 0);
   const cone = new THREE.CylinderGeometry(0.045, 0.42, 4.6, 48, 1, true).translate(0, -2.3, 0).rotateX(-Math.PI / 2), heads = SPREAD.map((x) => { // Kegel zeigt nach +z
     const g = new THREE.Group(); g.position.set(x, -0.14, 0); rig.add(g); add(rig, new THREE.BoxGeometry(0.13, 0.05, 0.13), edge, x, -0.035, 0); add(g, new THREE.CylinderGeometry(0.066, 0.052, 0.17, 20).rotateX(Math.PI / 2), dark); const lens = add(g, new THREE.CircleGeometry(0.054, 24), M('#fff'), 0, 0, 0.087);
-    const beam = add(g, cone, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Vector3() } },
+    const beam = add(g, cone, new THREE.ShaderMaterial({ ...GLOW, uniforms: { c: { value: new THREE.Vector3() } },
       vertexShader: 'varying vec3 n,v;varying float l;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=position.z/4.6;gl_Position=projectionMatrix*p;}',
       fragmentShader: 'uniform vec3 c;varying vec3 n,v;varying float l;void main(){float e=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c*pow(e,2.6)*.3*pow(1.-l,1.7),1.);\n#include <colorspace_fragment>\n}' }), 0, 0, 0.08);
     beam.renderOrder = 6; return { g, lens, beam };
@@ -47,7 +49,7 @@ export function createClub(root, ox, calm) {
   const strobes = [-1.4, 1.4].map((x) => { add(rig, new THREE.BoxGeometry(0.42, 0.13, 0.07), edge, x, -0.1, 0); return add(rig, new THREE.PlaneGeometry(0.38, 0.09), M('#fff'), x, -0.1, 0.037); });
 
   /* Laser: je ein Fächer pro Box, jeder Strahl ist ein flaches Band, das zum Ende hin ausläuft */
-  const band = new THREE.PlaneGeometry(0.026, 3.4).translate(0, 1.7, 0), laser = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { o: { value: 0 } },
+  const band = new THREE.PlaneGeometry(0.026, 3.4).translate(0, 1.7, 0), laser = new THREE.ShaderMaterial({ ...GLOW, uniforms: { o: { value: 0 } },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=abs(u.x-.5)*2.,a=pow(1.-u.y,1.4)*smoothstep(0.,.015,u.y);gl_FragColor=vec4((vec3(1.,.1,.07)*pow(1.-d,1.6)+vec3(.9,.55,.45)*(1.-smoothstep(0.,.3,d)))*a*o,1.);\n#include <colorspace_fragment>\n}' });
   const fans = LASER.map(([x, y, z, side]) => { const g = new THREE.Group(); g.position.set(x, y, z); for (let i = 0; i < RAYS; i++) add(g, band, laser, 0, 0.05, i * 0.004).renderOrder = 6; const box = new THREE.Group(); box.position.set(x, y, z); add(box, new THREE.BoxGeometry(0.2, 0.08, 0.12), edge, 0, 0.01, 0); root.add(g, box); return { g, box, side }; });
@@ -55,20 +57,20 @@ export function createClub(root, ox, calm) {
 
   const at = new THREE.Vector3(), look = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), zero = new THREE.Vector3(), aim = heads.map(() => new THREE.Vector3(0, -1, 0.6)), lamp = heads.map(() => 0);
   const hide = () => { rig.visible = false; for (const m of ground) m.visible = false; for (const f of fans) f.g.visible = f.box.visible = false; };
-  let T = 0, last = -9, slot = -1;
+  let T = 0, last = -9, slot = -1, lift = 0; // lift: wie weit die Traverse unten ist
   const st = {
     k: 0, on: false, U, light,
     /** Helligkeit der Umgebung, damit der Hintergrund der Seite mitgeht. */
     tint: (c) => { const f = U.uFlash.value * 0.95, w = U.uW.value; return c.setRGB(...['r', 'g', 'b'].map((n, i) => c[n] * (1 + (AMB[i] + WHITE[i] * f - 1) * w))); },
-    off() { st.k = 0; st.on = false; U.uW.value = U.uFlash.value = 0; hide(); },
+    off() { st.k = lift = 0; st.on = false; U.uW.value = U.uFlash.value = 0; hide(); },
     /** on: es wird aufgelegt, drop: Hände oben, dann übernehmen die Blitzer. */
     update(dt, on, drop) {
-      if (on && !st.on) { T = 0; last = -9; slot = -1; } st.on = on; const d = (on ? 1 : 0) - st.k; if (!on && st.k === 0) { hide(); return; }
-      st.k = clamp(st.k + Math.sign(d) * Math.min(Math.abs(d), dt * (on ? 1.5 : 1.25))); T += dt; const k = st.k, w = clamp(k * 1.7), beat = T * 2, n = Math.floor(beat), ph = beat - n, bar = Math.floor(T / 4) % 2, mode = calm ? 0 : drop ? 1 : bar ? 2 : 0;
-      U.uW.value = w; rig.visible = true; paper.opacity = w; for (const m of ground) m.visible = true; const y = clamp(k * 1.1), rise = 1 - (1 - y) ** 3; rig.position.set(0, TOP + (1 - rise) * 1.5, BACK);
+      if (on && !st.on) { T = 0; last = -9; slot = -1; } st.on = on; const d = (on ? 1 : 0) - st.k; if (!on && st.k === 0 && lift === 0) { hide(); return; }
+      st.k = clamp(st.k + Math.sign(d) * Math.min(Math.abs(d), dt * (on ? 1.5 : 2.2))); lift = clamp(lift + dt * (on ? 1.65 : -1.5)); T += dt; const k = st.k, w = on ? clamp(k * 1.7) : soft(k), beat = T * 2, n = Math.floor(beat), ph = beat - n, bar = Math.floor(T / 4) % 2, mode = calm ? 0 : drop ? 1 : bar ? 2 : 0;
+      U.uW.value = w; rig.visible = true; paper.opacity = w; for (const m of ground) m.visible = w > 0; const rise = on ? 1 - (1 - lift) ** 3 : soft(lift); rig.position.set(0, TOP + (1 - rise) * 1.5, BACK);
       // Blitze nur beim Drop, dazwischen ist es fast dunkel. Sonst trägt das bewegte Licht allein.
       U.uFlash.value *= Math.exp(-dt * 15); const s = mode === 1 ? Math.floor(T / GAP) : -1; if (s !== slot) { slot = s; if (s >= 0 && on && k > 0.9 && T - last > GAP - 0.02) { last = T; U.uFlash.value = 1; } }
-      const f = U.uFlash.value, full = clamp(k * 3 - 2), v = calm ? 0.3 : 1, pulse = (1 - ph) ** 2; for (const m of strobes) m.material.color.setScalar(0.1 + f * 0.9);
+      const f = U.uFlash.value, full = on ? clamp(k * 3 - 2) : soft(k) * k * k, v = calm ? 0.3 : 1, pulse = (1 - ph) ** 2; for (const m of strobes) m.material.color.setScalar(0.1 + f * 0.9);
       U.uKey.value += ((mode === 1 ? 0.25 : 0.95) * full - U.uKey.value) * Math.min(1, dt * 8); U.uWash.value += ((mode === 1 ? 0.12 : 0.62 + (calm ? 0 : 0.2 * pulse)) * full - U.uWash.value) * Math.min(1, dt * 14);
       // Scheinwerfer: links und rechts spiegelbildlich. Die Ziele bleiben neben dem Pult, die Lichtkegel laufen also nie über die Figur.
       heads.forEach((h, i) => {
@@ -78,7 +80,7 @@ export function createClub(root, ox, calm) {
         U.uCol.value[i].fromArray(c).multiplyScalar(b); U.uDir.value[i].copy(aim[i]); U.uFrom.value[i].set(SPREAD[i], rig.position.y - 0.14, BACK); h.beam.material.uniforms.c.value.fromArray(c).multiplyScalar(b); h.lens.material.color.setRGB(...c.map((x) => 0.08 + x * b));
       });
       // Laser: der Fächer öffnet und schließt sich hinter der Figur
-      const open = mode === 1 ? 0.17 : 0.1 + 0.06 * Math.sin(T * v * 1.4), tilt = 0.42 + Math.sin(T * v * 0.8) * 0.22, glow = full * (mode === 1 ? 0.9 : mode === 2 ? 0.75 : 0); laser.uniforms.o.value += (glow - laser.uniforms.o.value) * Math.min(1, dt * 10);
+      const open = mode === 1 ? 0.17 : 0.1 + 0.06 * Math.sin(T * v * 1.4), tilt = 0.42 + Math.sin(T * v * 0.8) * 0.22, glow = full * (mode === 1 ? 0.9 : mode === 2 ? 0.75 : 0); laser.uniforms.o.value = Math.min(laser.uniforms.o.value + (glow - laser.uniforms.o.value) * Math.min(1, dt * 10), full);
       for (const q of fans) { q.box.visible = true; q.box.scale.setScalar(Math.max(0.001, rise)); q.g.visible = laser.uniforms.o.value > 0.01; q.g.children.forEach((m, i) => (m.rotation.z = -q.side * (tilt + (i - (RAYS - 1) / 2) * open))); }
     },
   };

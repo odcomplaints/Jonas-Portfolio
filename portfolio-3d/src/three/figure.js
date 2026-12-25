@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CLOSET, START } from '../outfits.js';
 import { loadTexture } from './stage.js';
+import { handGeometry, WRIST } from './hand.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -121,7 +122,7 @@ function joint(a, b, la, lb, pole) {
 const base = {
   hip: [0, 0.6, 0], torso: [0, 0, 0], head: [0, 0, 0],
   hl: [0.3, 0.5, 0.05], hr: [-0.3, 0.5, 0.05], hlr: [0, 0, 0.08], hrr: [0, 0, -0.08],
-  pl: [0.5, 0, -0.8], pr: [-0.5, 0, -0.8],
+  pl: [0.5, 0, -0.8], pr: [-0.5, 0, -0.8], palm: [0, 0], // palm: Handflächen links/rechts nach vorn drehen (0 bis 1)
   fl: [0.115, 0.075, 0], fr: [-0.115, 0.075, 0], flr: [0, 0.16, 0], frr: [0, -0.16, 0],
   kl: [0.15, 0, 1], kr: [-0.15, 0, 1], leg: [0.236],
 };
@@ -145,12 +146,12 @@ export const POSES = {
   stepR: { ...base, leg: [0.255], hip: [0, 0.63, 0.02], torso: [0.06, -0.14, 0.03], head: [-0.02, 0.08, 0], hl: [0.27, 0.6, 0.24], hr: [-0.27, 0.55, -0.18], hlr: [-0.5, 0, 0], hrr: [0.4, 0, 0],
     fr: [-0.105, 0.17, 0.15], fl: [0.11, 0.09, -0.04], frr: [-0.2, -0.1, 0], flr: [0.2, 0.1, 0] },
   proud: { ...base, torso: [-0.06, 0, 0], head: [-0.05, 0, 0.05], hl: [0.2, 0.62, 0.09], hr: [-0.2, 0.62, 0.09], hlr: [0, 0.5, -1.1], hrr: [0, -0.5, 1.1], pl: [1, 0, -0.4], pr: [-1, 0, -0.4] },
-  wave: { ...base, torso: [0, 0, 0.05], head: [0, 0, -0.1],
+  wave: { ...base, palm: [0, 1], torso: [0, 0, 0.05], head: [0, 0, -0.1],
     hr: [-0.42, 1.22, 0.12], hrr: [0, 0, 2.95], pr: [-1, -0.5, -0.1], hl: [0.28, 0.52, 0.04] },
 };
 export const blendPose = (a, b, t) => {
   const o = {};
-  for (const k in a) o[k] = a[k].map((v, i) => mix(v, b[k][i], t));
+  for (const k in a) o[k] = a[k].map((v, i) => mix(v, (b[k] || a[k])[i], t));
   return o;
 };
 
@@ -319,19 +320,16 @@ export class Figure {
     const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
     const armR = (t) => mix(0.079, 0.06, t) + 0.01 * bump(t, 0.82, 0.12) + 0.0025 * Math.sin(t * 34) * bump(t, 0.55, 0.2);
     const legR = (t) => mix(0.108, 0.078, t) + 0.016 * bump(t, 0.9, 0.09) - 0.012 * bump(t, 1.0, 0.03);
-    const skinR = (t) => mix(0.054, 0.043, t) + 0.005 * bump(t, 0.66, 0.16), sleeveR = (t) => mix(0.081, 0.097, t) - 0.006 * bump(t, 1, 0.05);
+    const skinR = (t) => mix(0.054, WRIST, t) + 0.005 * bump(t, 0.6, 0.16), sleeveR = (t) => mix(0.081, 0.097, t) - 0.006 * bump(t, 1, 0.05);
     this.arms = []; this.legs = [];
     for (const s of [1, -1]) {
       const l = new Limb(armR, hoodie, [1.4, 1.6]); this.root.add(l.mesh);
       const bare = new Limb(skinR, skin), sleeve = new Limb(sleeveR, cloth), cap = L(ball, cloth, this.root, [0, 0, 0], [0.083, 0.083, 0.083]); this.root.add(bare.mesh, sleeve.mesh); light.push(bare.mesh, sleeve.mesh); warm.push(l.mesh);
       const sh = W(ball, hoodie, this.root, [0, 0, 0], [0.084, 0.084, 0.084]);
-      const hand = new THREE.Group(); hand.scale.setScalar(1.14); this.root.add(hand);
+      const hand = new THREE.Group(); this.root.add(hand);
       const cuff = [[0.046, 0.03], [0.056, 0.026], [0.059, 0.0], [0.056, -0.026], [0.044, -0.03]].map((p) => new THREE.Vector2(...p));
       const cf = W(new THREE.LatheGeometry(cuff.reverse(), 28), rib, this.root);
-      mesh(ball, skin, hand, [0, -0.05, 0], [0.036, 0.054, 0.048]);
-      L(ball, skin, hand, [0, 0, 0], [0.0385, 0.036, 0.0385]);
-      for (let i = 0; i < 4; i++) mesh(new THREE.CapsuleGeometry(0.0145, 0.034, 6, 12), skin, hand, [-s * 0.006, -0.1 + Math.abs(i - 1.4) * 0.006, (i - 1.5) * 0.0235], [1, 1, 1], [0, 0, -s * 0.16]);
-      mesh(new THREE.CapsuleGeometry(0.0155, 0.032, 6, 12), skin, hand, [-s * 0.014, -0.05, 0.05], [1, 1, 1], [-0.75, 0, 0]);
+      mesh(handGeometry(s), skin, hand);
       this.arms.push({ s, limb: l, shoulder: sh, hand, cuff: cf, bare, sleeve, cap });
 
       const leg = new Limb(legR, pants, [1, 1], 0.45); this.root.add(leg.mesh);
@@ -403,6 +401,7 @@ export class Figure {
       a.cuff.position.copy(h); a.cuff.quaternion.setFromUnitVectors(V(0, -1, 0), dir);
       a.hand.position.copy(h);
       a.hand.rotation.set(...r); if (!L && o.wave) a.hand.rotation.z += Math.sin(o.t * 9) * 0.25 * o.wave;
+      const palm = p.palm?.[L ? 0 : 1]; if (palm) a.hand.rotateY(-a.s * palm * 1.4);
     }
     for (const l of this.legs) {
       const L = l.s > 0, f = V(...(L ? p.fl : p.fr)), hp = V(l.s * 0.088, -0.03, 0).applyMatrix4(this.torso.matrix), an = f.clone().add(V(0, 0.05, -0.0));

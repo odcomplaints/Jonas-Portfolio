@@ -15,14 +15,14 @@ const keys = (t, k) => { let i = k.length - 1; while (i && t < k[i][0]) i--; con
 
 /* ---------- Haltungen ---------- */
 const CHILL = { ...S, hip: [0.03, 0.59, 0], torso: [-0.03, 0, -0.04], head: [-0.08, 0, 0.09] };
-const JOY = { ...S, torso: [-0.1, 0, 0], head: [-0.2, 0, 0], hl: [0.32, 1.32, 0.05], hr: [-0.32, 1.32, 0.05], hlr: [PI, 0, 0.3], hrr: [PI, 0, -0.3], pl: [1, -0.2, 0], pr: [-1, -0.2, 0] };
+const JOY = { ...S, torso: [-0.1, 0, 0], head: [-0.2, 0, 0], hl: [0.32, 1.32, 0.05], hr: [-0.32, 1.32, 0.05], hlr: [PI, 0, 0.3], hrr: [PI, 0, -0.3], pl: [1, -0.2, 0], pr: [-1, -0.2, 0], palm: [1, 1] };
 const FLEX = { ...S, torso: [-0.07, 0, 0], head: [-0.06, 0.12, 0.08], hl: [0.33, 1.2, 0.05], hr: [-0.33, 1.2, 0.05], hlr: [PI, 0, 0.35], hrr: [PI, 0, -0.35], pl: [1, -0.25, 0], pr: [-1, -0.25, 0] };
 const TRAP = { ...S, leg: [0.246], hip: [0.03, 0.58, 0], torso: [-0.02, 0.12, 0], head: [-0.06, 0, 0.08], fr: [-0.06, 0.32, 0.27], frr: [-0.1, 0, 0], fl: [0.12, 0.075, 0], hl: [0.27, 0.6, -0.02], hr: [-0.27, 0.6, 0.02], hlr: [0, 0.4, -0.6], hrr: [0, -0.4, 0.6] };
 const AIM = { ...S, torso: [0.04, 0.3, 0], head: [-0.06, -0.3, 0], hr: [-0.13, 1.17, 0.3], hrr: [-2.6, 0, 0], pr: [-0.7, -0.8, 0.1], hl: [0.28, 0.55, 0.02], fr: [-0.1, 0.075, 0.13], fl: [0.13, 0.075, -0.09] };
 const WIND = { ...AIM, hr: [-0.15, 1.18, 0.15], hrr: [-3, 0, 0] }, FLY = { ...AIM, torso: [0.12, 0.2, 0], head: [-0.14, -0.2, 0], hr: [-0.12, 1.14, 0.46], hrr: [-1.6, 0, 0] };
 // Das Sofa ist tief: Oberschenkel liegen auf dem Polster, die Füße baumeln vor der Kante
 const COUCH = { ...POSES.sit, leg: [0.3], hip: [0, 0.71, 0], torso: [-0.12, 0.24, 0], head: [0.05, 0.46, 0], fl: [0.12, 0.38, 0.38], fr: [-0.12, 0.38, 0.38], flr: [0.12, 0.12, 0], frr: [0.12, -0.12, 0], kl: [0.1, 1, 0.8], kr: [-0.1, 1, 0.8], hl: [0.13, 0.88, 0.33], hr: [-0.05, 0.88, 0.36], hlr: [-1.5, 0, 0.5], hrr: [-1.5, 0, -0.5], pl: [1, -0.6, -0.2], pr: [-1, -0.6, -0.2] };
-const LEAN = { ...COUCH, torso: [0.22, 0.24, 0], head: [-0.16, 0.42, 0], hl: [0.13, 0.9, 0.46], hr: [-0.05, 0.9, 0.48] }, GOAL = { ...COUCH, torso: [-0.16, 0.2, 0], head: [-0.14, 0.3, 0], hl: [0.34, 1.36, 0.1], hr: [-0.34, 1.36, 0.1], hlr: [PI, 0, 0.3], hrr: [PI, 0, -0.3], pl: [1, -0.2, 0], pr: [-1, -0.2, 0] };
+const LEAN = { ...COUCH, torso: [0.22, 0.24, 0], head: [-0.16, 0.42, 0], hl: [0.13, 0.9, 0.46], hr: [-0.05, 0.9, 0.48] }, GOAL = { ...COUCH, torso: [-0.16, 0.2, 0], head: [-0.14, 0.3, 0], hl: [0.34, 1.36, 0.1], hr: [-0.34, 1.36, 0.1], hlr: [PI, 0, 0.3], hrr: [PI, 0, -0.3], pl: [1, -0.2, 0], pr: [-1, -0.2, 0], palm: [1, 1] };
 const LOOKUP = { ...S, torso: [-0.03, 0, 0], head: [-0.16, 0, 0.05], hr: [-0.12, 1.2, 0.37], hrr: [-2.6, 0, 0], pr: [-0.8, -0.6, 0], hl: [0.2, 0.62, 0.09], hlr: [0, 0.5, -1.1], pl: [1, 0, -0.4] };
 const SHOOT = { ...S, hip: [0, 0.55, 0], leg: [0.246], torso: [0.24, 0, 0], head: [-0.12, 0, 0.1], hl: [0.1, 1.0, 0.36], hr: [-0.1, 1.0, 0.36], hlr: [-1.6, 0, 0.3], hrr: [-1.6, 0, -0.3], pl: [1, -0.6, 0], pr: [-1, -0.6, 0] };
 
@@ -182,7 +182,7 @@ export function createVisitor(scene, X) {
       D.held[s] = 0;
     };
     yield* mix2(1.6); yield* scratch(0); yield* scratch(1); if (Math.random() < 0.5) yield* scratch(0); yield* mix2(1.2); D.live = 1; R.bass();
-    cut(0.2); for (let t = 0; t < 4.6; ) { const dt = yield; t += dt; T += dt; const up = ease(t, 0.9, 1.15) * ease(4.4 - t, 0, 0.3), p = blendPose({ ...BASE, hr: [-0.05, Y + 0.02, 0.36] }, { ...BASE, torso: [-0.03, 0, 0], head: [-0.12, 0, 0], hr: [-0.3, 1.36 + Math.sin(T * PI * 4) * 0.045, 0.1], hrr: [PI, 0, -0.3], pr: [-1, -0.2, 0] }, up); show(nod(p, T, 1.25)); }
+    cut(0.2); for (let t = 0; t < 4.6; ) { const dt = yield; t += dt; T += dt; const up = ease(t, 0.9, 1.15) * ease(4.4 - t, 0, 0.3), p = blendPose({ ...BASE, hr: [-0.05, Y + 0.02, 0.36] }, { ...BASE, torso: [-0.03, 0, 0], head: [-0.12, 0, 0], hr: [-0.3, 1.36 + Math.sin(T * PI * 4) * 0.045, 0.1], hrr: [PI, 0, -0.3], pr: [-1, -0.2, 0], palm: [0, 1] }, up); show(nod(p, T, 1.25)); }
     yield* mix2(1); if (Math.random() < 0.5) yield* scratch(1); D.live = 0; phonesOn = 0; yield* hold(EARS, 0.55, 0.22); yield* go(Math.random() < 0.5 ? [-1.0, -0.78] : [1.42, -0.72], { near: 0.12 });
   }
   /** Anlage aufdrehen und mitwippen. */

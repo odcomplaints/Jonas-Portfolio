@@ -122,42 +122,50 @@ export const CASES = {
   },
 
   'magnetic-watchfaces': {
-    meta: [[COURSE, 'IG1 Programmiertes Entwerfen'], [TERM, ['Sommersemester 2025', 'Summer term 2025']], [TEAM, 'Theo Hönig, Jonas Geiger, Luzian Häbe'], [SCHOOL, HFG]],
-    lead: ['Drei Ziffernblätter, bei denen nicht Zeiger die Zeit anzeigen, sondern Physik: Partikel, Stoff und Kugeln reagieren auf unsichtbare Magnete.', 'Three watch faces where physics tells the time instead of hands: particles, fabric and balls react to invisible magnets.'],
+    meta: [[COURSE, 'IG1 Programmiertes Entwerfen'], [TERM, ['Sommersemester 2025', 'Summer term 2025']], [KIND, ['Einzelarbeit', 'Solo work']], [['Entwurf und Code', 'Design and code'], 'Jonas Geiger'], [SCHOOL, HFG]],
+    lead: ['Zwei Ziffernblätter, bei denen nicht Zeiger die Zeit anzeigen, sondern Physik: Ein Netz und ein Haufen Kugeln reagieren auf unsichtbare Magnete.', 'Two watch faces where physics tells the time instead of hands: a net and a pile of balls react to invisible magnets.'],
     hero: { live: [
-      { src: 'uhr-1', img: 'uhr-1', cap: ['Partikelzeit: Magnete ziehen Formen zu Ziffern zusammen.', 'Particle time: magnets pull shapes together into digits.'] },
-      { src: 'uhr-2', img: 'uhr-2', video: 'uhr-2', cap: ['Magnetnetz: Die Zeiger greifen in ein Stoffnetz und verformen es.', 'Magnetic net: the hands grab a fabric net and deform it.'] },
+      { src: 'uhr-2', img: 'uhr-2', video: 'uhr-2', cap: ['Magnetnetz: Die Zeiger greifen in ein feines Netz und verformen es.', 'Magnetic net: the hands grab a fine net and deform it.'] },
       { src: 'uhr-3', img: 'uhr-3', video: 'uhr-3', cap: ['Kugeluhr: Kugeln sammeln sich um die Zeit.', 'Ball clock: balls gather around the time.'] },
     ] },
     parts: [
       { h: ['Die Aufgabe', 'The brief'], t: [
-        ['Im Kurs Programmiertes Entwerfen haben wir interaktive, animierte Ziffernblätter für eine Smartwatch entwickelt. Wenig Rechenleistung, kleine Fläche, reduzierte Grafik: Trotzdem sollten sie funktionieren und überraschen.', 'In the course Programmed Design we developed interactive, animated watch faces for a smartwatch. Little computing power, a small surface, reduced graphics: they still had to work and surprise.'],
+        ['Im Kurs Programmiertes Entwerfen ging es um interaktive, animierte Ziffernblätter für eine Smartwatch. Wenig Rechenleistung, kleine Fläche, reduzierte Grafik: Trotzdem sollten sie funktionieren und überraschen.', 'The course Programmed Design was about interactive, animated watch faces for a smartwatch. Little computing power, a small surface, reduced graphics: they still had to work and surprise.'],
       ] },
       { h: ['Die Idee', 'The idea'], t: [
-        ['Magnetismus kann man nicht sehen, nur seine Wirkung. Genau das machen die drei Entwürfe zum Prinzip. Man liest die Zeit an dem ab, was sie mit ihrer Umgebung macht.', 'You cannot see magnetism, only its effect. All three designs turn that into their principle. You read the time from what it does to its surroundings.'],
-      ] },
-      { h: ['So funktioniert es', 'How it works'], t: [
-        ['p5.js und Canvas zeichnen, matter.js rechnet Kräfte, Kollisionen und Federn. Beim Netz hängt jeder Knoten an seinen Nachbarn, die Zeiger greifen direkt hinein. Die Uhren oben laufen mit unserem originalen Code, gezeigt wird die echte Uhrzeit.', 'p5.js and canvas do the drawing, matter.js calculates forces, collisions and springs. In the net every node is tied to its neighbours and the hands grab right into it. The watches above run our original code and show the real time.'],
+        ['Magnetismus kann man nicht sehen, nur seine Wirkung. Genau das machen beide Entwürfe zum Prinzip. Man liest die Zeit an dem ab, was sie mit ihrer Umgebung macht.', 'You cannot see magnetism, only its effect. Both designs turn that into their principle. You read the time from what it does to its surroundings.'],
       ], m: [{ list: [
-        [['p5.js', 'p5.js'], ['Zeichnen und Animation', 'Drawing and animation']], [['matter.js', 'matter.js'], ['Kräfte, Kollisionen, Federn', 'Forces, collisions, springs']], [['Smartwatch', 'Smartwatch'], ['Kleine Fläche, wenig Leistung', 'Small surface, little power']],
+        [['Magnetnetz', 'Magnetic net'], ['Ein feines Gitter liegt ruhig da, bis die Zeiger daran ziehen. Wo sie stehen, entsteht eine Falte, und an ihr erkennt man die Uhrzeit.', 'A fine grid lies still until the hands pull on it. Where they stand a fold appears, and that fold tells you the time.']],
+        [['Kugeluhr', 'Ball clock'], ['Viele kleine Kugeln stoßen sich an, rollen aneinander vorbei und finden trotzdem immer wieder in die Form der Uhr zurück.', 'Many small balls bump into each other, roll past one another and still keep finding their way back into the shape of the clock.']],
+        [['Gemeinsam', 'In common'], ['Schwarz, Weiß und ein einziges Magenta. Die Bewegung soll auffallen, nicht die Dekoration.', 'Black, white and a single magenta. The movement should stand out, not the decoration.']],
+      ] }] },
+      { h: ['So funktioniert es', 'How it works'], t: [
+        ['matter.js rechnet Kräfte, Kollisionen und Federn, gezeichnet wird auf Canvas. Beim Netz hängt jeder Knoten an seinen Nachbarn, die Zeiger greifen direkt hinein. Die Uhren oben laufen mit meinem originalen Code, gezeigt wird die echte Uhrzeit.', 'matter.js calculates forces, collisions and springs, and the drawing happens on canvas. In the net every node is tied to its neighbours and the hands grab right into it. The watches above run my original code and show the real time.'],
+      ], m: [{ list: [
+        [['Canvas und p5.js', 'Canvas and p5.js'], ['Zeichnen und Animation', 'Drawing and animation']], [['matter.js', 'matter.js'], ['Kräfte, Kollisionen, Federn', 'Forces, collisions, springs']], [['Smartwatch', 'Smartwatch'], ['Kleine Fläche, wenig Leistung', 'Small surface, little power']],
       ] }] },
     ],
   },
 
   'data-visualisation': {
-    meta: [[TECH, 'D3.js, JavaScript, Canvas, SVG'], [KIND, ['Drei Visualisierungen', 'Three visualisations']]],
-    lead: ['Drei Wege, aus Daten ein Bild zu machen: ein Kreis voller Handelsströme, eine Bevölkerung im Rund und ein Land aus Punkten.', 'Three ways to turn data into an image: a circle full of trade flows, a population in the round and a country made of dots.'],
-    hero: { img: 'chord', fit: 'contain', cap: ['Handelsströme Neuseelands als Chord-Diagramm', 'New Zealand’s trade flows as a chord diagram'] },
+    meta: [[TECH, 'JavaScript, Canvas, SVG'], [['Verfahren', 'Method'], 'Poisson-Disc-Sampling (Bridson)'], [KIND, ['Generative Karte', 'Generative map']]],
+    lead: ['Ein Land, das nur aus Punkten besteht. Kein Umriss, keine Grenzen, keine Beschriftung, und trotzdem erkennt man Deutschland sofort.', 'A country made of nothing but dots. No outline, no borders, no labels, and you still recognise Germany at once.'],
+    hero: { demo: 'germany', cap: ['Die Karte wächst live. Mit dem Regler änderst du den Mindestabstand.', 'The map grows live. Use the slider to change the minimum distance.'] },
     parts: [
-      { h: ['Neuseelands Handelsströme', 'New Zealand’s trade flows'], t: [
-        ['Ein Chord-Diagramm zeigt Beziehungen in einem einzigen Kreis. Jedes Band verbindet zwei Seiten eines Handels, seine Breite steht für das Volumen. So erkennt man auf einen Blick, welche Ströme dominieren.', 'A chord diagram shows relationships in a single circle. Each ribbon connects two sides of a trade and its width stands for the volume. You can see at a glance which flows dominate.'],
+      { h: ['Zufall mit Abstand', 'Randomness with distance'], t: [
+        ['Verteilt man Punkte rein zufällig, entstehen Klumpen und Löcher. Ein Raster ist gleichmäßig, wirkt aber wie Karopapier. Dazwischen liegt das Poisson-Disc-Sampling: zufällig, aber kein Punkt kommt einem anderen zu nahe. Das Auge liest so eine Fläche, kein Muster.', 'Spread dots purely at random and you get clumps and holes. A grid is even but looks like graph paper. Poisson disc sampling sits in between: random, but no dot gets too close to another. The eye reads a surface, not a pattern.'],
+      ], m: [{ grid: [{ img: 'zufall', fit: 'contain', cap: ['Reiner Zufall', 'Pure randomness'] }, { img: 'raster', fit: 'contain', cap: ['Raster', 'Grid'] }, { img: 'abstand', fit: 'contain', cap: ['Zufall mit Mindestabstand', 'Randomness with a minimum distance'] }] }] },
+      { h: ['So wächst die Karte', 'How the map grows'], t: [
+        ['Der Algorithmus stammt von Robert Bridson (<a href="https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf" target="_blank" rel="noopener">SIGGRAPH 2007</a>). Als Grundlage diente mir ein Observable-Notebook, das ich mit dem Umriss von Deutschland kombiniert habe.', 'The algorithm is by Robert Bridson (<a href="https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf" target="_blank" rel="noopener">SIGGRAPH 2007</a>). I started from an Observable notebook and combined it with the outline of Germany.'],
+      ], m: [{ list: [
+        [['1. Start', '1. Start'], ['Ein erster Punkt landet im Südwesten, dort bin ich zu Hause.', 'A first dot lands in the south-west, where I am at home.']],
+        [['2. Nachbarn suchen', '2. Find neighbours'], ['Rund um einen vorhandenen Punkt werden bis zu 30 neue Stellen ausprobiert.', 'Up to 30 new spots are tried around an existing dot.']],
+        [['3. Prüfen', '3. Check'], ['Liegt die Stelle im Land und weit genug von allen anderen entfernt, bleibt der Punkt.', 'If the spot lies inside the country and far enough from all others, the dot stays.']],
+        [['4. Weiterziehen', '4. Move on'], ['Passt rundherum nichts mehr, ist der Punkt fertig. Sind alle fertig, ist die Karte voll.', 'If nothing fits around it any more, the dot is done. When all are done, the map is full.']],
+      ] }] },
+      { h: ['Warum es schnell bleibt', 'Why it stays fast'], t: [
+        ['Jeden neuen Punkt mit allen anderen zu vergleichen würde immer langsamer. Deshalb liegt ein unsichtbares Gitter unter der Karte, in dem jede Zelle höchstens einen Punkt enthält. Geprüft werden nur die Zellen direkt daneben, egal wie viele Punkte es schon gibt.', 'Comparing every new dot with all others would get slower and slower. So an invisible grid lies beneath the map, and each cell holds at most one dot. Only the cells right next to it are checked, no matter how many dots exist already.'],
       ] },
-      { h: ['Bevölkerung im Kreis', 'Population in the round'], t: [
-        ['Die Bevölkerung der US-Bundesstaaten nach Altersgruppen, gestapelt und im Kreis angeordnet. Fünfzig Staaten passen so auf ein Quadrat, und die großen brechen deutlich aus dem Ring aus.', 'The population of the US states by age group, stacked and arranged in a circle. Fifty states fit into a square this way, and the big ones clearly break out of the ring.'],
-      ], m: [{ img: 'radial', fit: 'contain', cap: ['Radiales, gestapeltes Balkendiagramm', 'Radial stacked bar chart'] }] },
-      { h: ['Deutschland aus Punkten', 'Germany made of dots'], t: [
-        ['Der Algorithmus von Robert Bridson verteilt Punkte zufällig, hält aber immer einen Mindestabstand ein. Das wirkt natürlicher als ein Raster. Als Grundlage diente ein Observable-Notebook, das ich mit dem Umriss von Deutschland kombiniert habe. Hier wächst die Karte live.', 'Robert Bridson’s algorithm spreads points at random but always keeps a minimum distance. It looks more natural than a grid. I started from an Observable notebook and combined it with the outline of Germany. Here the map grows live.'],
-      ], m: [{ demo: 'germany', cap: ['Mit dem Regler änderst du den Mindestabstand.', 'Use the slider to change the minimum distance.'] }] },
     ],
   },
 
@@ -203,7 +211,7 @@ export const CASES = {
   'private-messenger-server': {
     meta: [[WHERE, ['Im Arcade-Automaten', 'Inside the arcade cabinet']], [TECH, 'Raspberry Pi, Linux, Docker, Matrix'], [KIND, ['Eigenes Projekt', 'Own project']]],
     lead: ['Außen Retro-Spielkonsole, innen ein eigener Messenger-Server. Ende-zu-Ende-verschlüsselt, nur auf Einladung und mit voller Hoheit über die eigenen Daten.', 'A retro games console on the outside, a private messenger server on the inside. End-to-end encrypted, invitation only and with full control over my own data.'],
-    hero: { thumb: true },
+    hero: { thumb: true, full: true },
     parts: [
       { h: ['Hidden Server', 'Hidden server'], t: [
         ['Der Raspberry Pi steckt direkt im Automaten. Von außen sieht man ein Spielgerät, im Inneren arbeitet ein vollwertiger Kommunikationsknoten. Hardware-Bastelei, Retro-Gaming und Netzwerkadministration in einem Gehäuse, praktisch im Alltag und ein Hingucker mit Geschichte.', 'The Raspberry Pi sits right inside the cabinet. From the outside you see a games machine, on the inside a full communication node is at work. Hardware tinkering, retro gaming and network administration in one housing, useful every day and a conversation piece.'],
@@ -240,36 +248,67 @@ export const CASES = {
     related: 'private-messenger-server',
   },
 
-  'cipher-craft': {
-    meta: [[TECH, 'React, TypeScript, Web Crypto API'], [KIND, ['Web-App', 'Web app']]],
-    lead: ['Ein Passwort-Generator, der nichts verschickt. Länge und Zeichen wählen, Stärke ablesen, kopieren.', 'A password generator that sends nothing. Choose length and characters, read the strength, copy.'],
-    hero: { app: 'app/index.html', img: 'app', cap: ['Die echte App, direkt hier zum Ausprobieren', 'The real app, ready to try right here'] },
+  kryptographie: {
+    meta: [[TECH, 'React, TypeScript, Web Crypto API'], [KIND, ['Web-App', 'Web app']], [['Vorbild', 'Inspired by'], 'Privnote']],
+    lead: ['Wie viel Sicherheit passt in eine einzige Seite? Eine kleine App, die starke Passwörter erzeugt, ohne dass auch nur ein Zeichen den Browser verlässt.', 'How much security fits on a single page? A small app that creates strong passwords without a single character leaving the browser.'],
+    hero: { thumb: true, full: true },
     parts: [
-      { h: ['Echter Zufall', 'Real randomness'], t: [
-        ['Die Passwörter entstehen über die Web Crypto API des Browsers, also mit kryptografisch sicherem Zufall. Alles passiert lokal, es werden keine Daten übertragen.', 'Passwords are created with the browser’s Web Crypto API, using cryptographically secure randomness. Everything happens locally and no data is transmitted.'],
+      { h: ['Das Vorbild', 'The inspiration'], t: [
+        ['Den Anstoß gab <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>. Man schreibt dort eine Notiz, sie wird im Browser verschlüsselt, und man verschickt nur einen Link. Hat ihn jemand geöffnet, zerstört sich die Notiz. Kein Konto, keine Installation, eine Aufgabe.', 'The spark came from <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>. You write a note there, it is encrypted in the browser, and all you send is a link. Once someone has opened it, the note destroys itself. No account, no installation, one job.'],
+        ['Mich hat daran beeindruckt, wie wenig man verstehen muss, um sicher zu sein. Dieses Prinzip wollte ich selbst bauen und habe dabei eine Stufe früher angefangen: beim Geheimnis selbst, also beim Passwort.', 'What impressed me is how little you need to understand to be safe. I wanted to build that principle myself and started one step earlier: with the secret itself, the password.'],
       ] },
-      { h: ['Stärke ablesen', 'Reading strength'], t: [
-        ['Großbuchstaben, Ziffern und Symbole lassen sich einzeln zuschalten, die Länge reicht von 8 bis 64 Zeichen. Eine Anzeige rechnet sofort um, wie viele Bits an Sicherheit dabei herauskommen.', 'Capital letters, digits and symbols can be switched on individually, and the length ranges from 8 to 64 characters. A gauge instantly shows how many bits of security that gives you.'],
+      { h: ['Das Prinzip zum Ausprobieren', 'The principle, hands on'], t: [
+        ['So funktioniert eine Notiz, die man nur einmal lesen kann. Der Schlüssel steckt im hinteren Teil des Links, gespeichert wird nur der unlesbare Teil.', 'This is how a note that can only be read once works. The key sits in the last part of the link, and only the unreadable part is stored.'],
+      ], m: [{ demo: 'note', cap: ['Für diese Seite gebaut, mit echtem AES-GCM. Alles bleibt in deinem Browser, es wird nichts verschickt.', 'Built for this page, with real AES-GCM. Everything stays in your browser and nothing is sent.'] }] },
+      { h: ['Die App', 'The app'], t: [
+        ['Eine Seite, eine Aufgabe: Länge wählen, Zeichen zuschalten, erzeugen, kopieren. Schwarzer Grund, rote Akzente und eine Schrift mit Serifen, damit es sich eher nach Tresor anfühlt als nach Formular.', 'One page, one job: choose a length, switch on characters, generate, copy. Black ground, red accents and a serif typeface, so it feels more like a vault than a form.'],
+      ], m: [{ app: 'app/index.html', img: 'app', cap: ['Die echte App, direkt hier zum Ausprobieren', 'The real app, ready to try right here'] }] },
+      { h: ['So ist sie gebaut', 'How it is built'], t: [
+        ['Die Oberfläche besteht aus drei Bausteinen in React und TypeScript: Passwort, Stärke und Einstellungen. Die Logik dahinter liegt getrennt davon, dadurch lässt sich beides unabhängig ändern.', 'The interface consists of three building blocks in React and TypeScript: password, strength and settings. The logic behind them is kept separate, so either side can change on its own.'],
+      ], m: [{ list: [
+        [['1. Zeichenvorrat', '1. Character pool'], ['Kleinbuchstaben sind immer dabei. Großbuchstaben, Ziffern und 26 Sonderzeichen kommen einzeln dazu, zusammen 88 Zeichen.', 'Lowercase letters are always in. Capitals, digits and 26 symbols can be added one by one, 88 characters in total.']],
+        [['2. Echter Zufall', '2. Real randomness'], ['Der Zufall kommt aus der Web Crypto API und nicht aus Math.random, denn das ist für Geheimnisse nicht gedacht.', 'The randomness comes from the Web Crypto API and not from Math.random, which is not meant for secrets.']],
+        [['3. Stärke berechnen', '3. Calculate strength'], ['Zeichenvorrat hoch Länge ergibt alle Möglichkeiten, der Logarithmus davon die Stärke in Bit.', 'Pool size to the power of the length gives all possibilities, and the logarithm of that is the strength in bits.']],
+        [['4. Aufdecken', '4. Reveal'], ['Das neue Passwort erscheint Zeichen für Zeichen, bis dahin stehen dort nur Punkte.', 'The new password appears character by character. Until then there are only dots.']],
+        [['5. Kopieren', '5. Copy'], ['Ein Klick legt es in die Zwischenablage. Auch Screenreader bekommen die Bestätigung mit.', 'One click puts it on the clipboard. Screen readers get the confirmation too.']],
+        [['6. Vergessen', '6. Forget'], ['Kein Server, kein Speicher, kein Konto. Ist die Seite zu, ist das Passwort weg.', 'No server, no storage, no account. Close the page and the password is gone.']],
+      ] }] },
+      { h: ['Länge schlägt Sonderzeichen', 'Length beats symbols'], t: [
+        ['Jedes zusätzliche Zeichen bringt rund 6,5 Bit und macht das Raten damit fast neunzigmal so aufwendig. Deshalb steht der Regler für die Länge ganz oben, und die App schlägt 16 bis 20 Zeichen vor.', 'Every extra character adds about 6.5 bits and makes guessing almost ninety times as hard. That is why the length slider comes first, and the app recommends 16 to 20 characters.'],
+      ], m: [{ list: [
+        [['8 Zeichen', '8 characters'], ['52 Bit, in der App „Good“', '52 bits, “Good” in the app']], [['12 Zeichen', '12 characters'], ['78 Bit, „Strong“', '78 bits, “Strong”']], [['16 Zeichen', '16 characters'], ['103 Bit, „Excellent“', '103 bits, “Excellent”']],
+      ] }] },
+      { h: ['Was sie nicht kann', 'What it cannot do'], t: [
+        ['Die Stärke gilt nur für zufällig erzeugte Passwörter, nicht für ausgedachte. Und das beste Passwort hilft nicht, wenn man es überall benutzt. Deshalb gehört das Ergebnis in einen Passwortmanager.', 'The strength only holds for randomly generated passwords, not for ones you make up. And the best password does not help if you use it everywhere. So the result belongs in a password manager.'],
       ] },
     ],
+    related: 'private-messenger-server',
   },
 
   'grill-me-skill': {
-    meta: [[TECH, 'Claude Code, Cursor, Browser-Chats'], [KIND, ['Prompt-Vorlage für KI-Agenten', 'Prompt template for AI agents']]],
-    lead: ['Eine Vorlage, die den Spieß umdreht: Statt sofort eine Lösung auszuspucken, fragt die KI mich aus, bis meine Idee wirklich durchdacht ist.', 'A template that turns the tables: instead of spitting out a solution right away, the AI questions me until my idea is truly thought through.'],
+    meta: [[['Vorbild', 'Based on'], ['„grill-me“ von Matt Pocock', '“grill-me” by Matt Pocock']], [TECH, 'Claude Code, Cursor, Browser-Chats'], [KIND, ['Eigene, kleinere Fassung', 'My own, smaller version']]],
+    lead: ['Den Grill-Me-Skill kennen viele, die mit KI programmieren. Das hier ist meine kleinere Fassung: gleiches Prinzip, aber auf meine Sprache, meine Arbeitsweise und meinen Geschmack zugeschnitten.', 'Many people who code with AI know the Grill Me skill. This is my smaller version: same principle, but tailored to my language, my way of working and my taste.'],
     hero: { thumb: true, full: true },
     parts: [
+      { h: ['Das Original', 'The original'], t: [
+        ['Der bekannte Skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">„grill-me“</a> stammt von Matt Pocock und ist frei verfügbar. Er dreht den Spieß um: Statt sofort eine Lösung auszuspucken, fragt die KI so lange nach, bis ein Plan wirklich durchdacht ist.', 'The well-known skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">“grill-me”</a> is by Matt Pocock and freely available. It turns the tables: instead of spitting out a solution right away, the AI keeps asking until a plan is truly thought through.'],
+        ['Die Idee ist also nicht von mir. Ich habe sie mir abgeschaut und so umgebaut, dass sie sich nach mir anhört.', 'So the idea is not mine. I borrowed it and rebuilt it until it sounded like me.'],
+      ] },
+      { h: ['Was daran meins ist', 'What makes it mine'], t: [], m: [{ list: [
+        [['Meine Sprache', 'My language'], ['Die Fragen kommen so, wie ich selbst rede und denke. Ich muss nichts übersetzen, bevor ich antworte.', 'The questions come the way I talk and think. I don’t have to translate anything before I answer.']],
+        [['Meine Arbeitsweise', 'My way of working'], ['Kleiner als das Vorbild und auf das reduziert, was ich im Studium und in meinen Projekten wirklich brauche.', 'Smaller than its model and reduced to what I really need at university and in my projects.']],
+        [['Mein Geschmack', 'My taste'], ['Die Vorschläge gehen in meine Richtung. Am Ende soll das Ergebnis meine Handschrift tragen und nicht die der KI.', 'The suggestions go in my direction. In the end the result should carry my handwriting, not the AI’s.']],
+      ] }] },
       { h: ['Wie es sich anfühlt', 'What it feels like'], t: [
         ['Immer nur eine Frage auf einmal, und zu jeder Frage gleich ein eigener Antwortvorschlag. Man stimmt zu, widerspricht oder denkt weiter.', 'Only one question at a time, and every question comes with a suggested answer. You agree, disagree or keep thinking.'],
       ], m: [{ demo: 'grill', cap: ['Nachgestelltes Beispiel, ohne echte KI', 'Re-enacted example without a real AI'] }] },
-      { h: ['Wofür ich ihn nutze', 'What I use it for'], t: [], m: [{ list: [
+      { h: ['Wofür ich ihn nutze', 'What I use it for'], t: [
+        ['In Claude Code und Cursor ist der Skill direkt installiert, in Browser-Chats liegt er als fester System-Prompt. So ist er überall griffbereit.', 'In Claude Code and Cursor the skill is installed directly, in browser chats it sits there as a fixed system prompt. That way it is always at hand.'],
+      ], m: [{ list: [
         [['Hausarbeiten', 'Term papers'], ['Vage Ideen sauber strukturieren, bevor ich anfange zu schreiben.', 'Structuring vague ideas properly before I start writing.']],
         [['Programmierprojekte', 'Coding projects'], ['Entscheidungen klären, bevor Code entsteht.', 'Settling decisions before any code exists.']],
         [['Prüfungen', 'Exams'], ['Mich mit meinen eigenen Vorlesungsfolien abfragen lassen.', 'Being quizzed on my own lecture slides.']],
       ] }] },
-      { h: ['Immer griffbereit', 'Always at hand'], t: [
-        ['Per Terminal ist der Skill direkt in Coding-Tools wie Claude Code und Cursor installiert. In Browser-Chats liegt er als fester System-Prompt.', 'The skill is installed via the terminal in coding tools such as Claude Code and Cursor. In browser chats it sits there as a fixed system prompt.'],
-      ] },
       { h: ['Warum', 'Why'], t: [
         ['Ich will im Studium keine halbgaren KI-Ergebnisse blind kopieren. Die hartnäckigen Rückfragen zeigen mir meine Denkfehler früh, sparen Nacharbeit und bringen mich so tief in den Stoff, dass ich jedes Ergebnis später verteidigen kann.', 'I don’t want to blindly copy half-baked AI results at university. The persistent questions reveal my errors in thinking early, save rework and take me so deep into the material that I can defend every result later.'],
       ] },
@@ -308,21 +347,40 @@ export const CASES = {
       { h: ['Worum es geht', 'What it is about'], t: [
         ['Rams prägte ab den 1950er-Jahren das Design von Braun und Vitsœ und damit die Nachkriegsmoderne in Deutschland. Ich wollte ihn nicht nur biografisch darstellen, sondern seine Prinzipien in den deutschen Funktionalismus einordnen und an konkreten Produkten belegen.', 'From the 1950s Rams shaped the design of Braun and Vitsœ and with it post-war modernism in Germany. I did not want to present only his biography but to place his principles within German functionalism and prove them with specific products.'],
       ] },
-      { h: ['Der Weg dorthin', 'The path there'], t: [
-        ['Studium der Architektur und Innenarchitektur in Wiesbaden, 1955 der Einstieg bei Braun, später die Leitung der Designabteilung, parallel die Arbeit für Vitsœ. Großen Einfluss hatte die HfG Ulm um Hans Gugelot und Otl Aicher: weg vom verspielten „Gelsenkirchener Barock“, hin zur Sache.', 'Architecture and interior design studies in Wiesbaden, joining Braun in 1955, later heading its design department while working for Vitsœ in parallel. The HfG Ulm around Hans Gugelot and Otl Aicher had a strong influence: away from ornate post-war taste, towards the essential.'],
-      ] },
+      { h: ['Vom Tischler zum Designer', 'From carpenter to designer'], t: [
+        ['Rams wurde 1932 in Wiesbaden geboren. Mit 15 begann er an der dortigen Werkkunstschule, unterbrach das Studium für eine Tischlerlehre und schloss 1953 als Architekt mit Auszeichnung ab. Das Handwerk merkt man seinen Entwürfen an: Fugen, Radien und Proportionen sitzen.', 'Rams was born in Wiesbaden in 1932. At 15 he started at the local school of art, paused his studies for a carpentry apprenticeship and graduated in architecture with honours in 1953. You can sense the craft in his designs: joints, radii and proportions are spot on.'],
+        ['Zu Braun kam er 1955 eigentlich als Architekt und Innenarchitekt. Wenige Jahre später leitete er dort das Design, und das für über drei Jahrzehnte. Großen Einfluss hatte die HfG Ulm um Hans Gugelot und Otl Aicher: weg vom verspielten „Gelsenkirchener Barock“, hin zur Sache.', 'He actually joined Braun in 1955 as an architect and interior designer. A few years later he was head of design, and stayed so for more than three decades. The HfG Ulm around Hans Gugelot and Otl Aicher had a strong influence: away from ornate post-war taste, towards the essential.'],
+      ], m: [{ list: [
+        [['1932', '1932'], ['Geboren in Wiesbaden', 'Born in Wiesbaden']],
+        [['1955', '1955'], ['Einstieg bei Braun, mit 23 Jahren', 'Joins Braun at the age of 23']],
+        [['1956', '1956'], ['Phonosuper SK 4, gemeinsam mit Hans Gugelot', 'Phonosuper SK 4, together with Hans Gugelot']],
+        [['1959', '1959'], ['Beginn der Zusammenarbeit mit Vitsœ, daraus entsteht das Regalsystem 606', 'Start of the collaboration with Vitsœ, which leads to the 606 shelving system']],
+        [['1995', '1995'], ['Abschied von der Designleitung bei Braun', 'Steps down as head of design at Braun']],
+        [['2007', '2007'], ['Designpreis der Bundesrepublik Deutschland für sein Lebenswerk', 'German Design Prize for his life’s work']],
+      ] }] },
       { h: ['Ein bewusster Gegenentwurf', 'A deliberate counter-design'], t: [
-        ['Sachlich zu gestalten war in den 1950er- und 1960er-Jahren keine Selbstverständlichkeit, sondern eine Absage an Produkte, die vor allem Status zeigen sollten. Den Phonosuper SK 4 mit seinem durchsichtigen Deckel nannte man bald „Schneewittchensarg“.', 'Designing soberly was not a given in the 1950s and 1960s. It was a rejection of products meant above all to show status. The Phonosuper SK 4 with its transparent lid was soon nicknamed “Snow White’s coffin”.'],
-        ['Bemerkenswert ist auch, wie früh Rams Langlebigkeit als ökologische Frage verstanden hat.', 'It is also remarkable how early Rams understood longevity as an ecological question.'],
+        ['Sachlich zu gestalten war in den 1950er- und 1960er-Jahren keine Selbstverständlichkeit, sondern eine Absage an Produkte, die vor allem Status zeigen sollten. Radios waren damals Möbel, mit Holzfurnier, Stoff und goldenen Leisten.', 'Designing soberly was not a given in the 1950s and 1960s. It was a rejection of products meant above all to show status. Radios were furniture back then, with wood veneer, fabric and golden trim.'],
+        ['Der Phonosuper SK 4 zeigte stattdessen, was er ist: ein weißer Kasten, zwei Holzwangen, ein durchsichtiger Deckel. Spötter nannten ihn „Schneewittchensarg“. Heute ist der Spitzname ein Ehrentitel.', 'The Phonosuper SK 4 showed what it was instead: a white box, two wooden sides, a transparent lid. Critics mocked it as “Snow White’s coffin”. Today the nickname is a badge of honour.'],
       ] },
       { h: ['Vier Klassiker', 'Four classics'], t: [
         ['Material, Farbe, Typografie, Raster und Bedienlogik habe ich an vier Entwürfen im Detail untersucht.', 'I examined material, colour, typography, grid and operating logic in detail using four designs.'],
-      ], m: [{ demo: 'rams', cap: ['Vereinfachte Zeichnungen der untersuchten Produkte', 'Simplified drawings of the products examined'] }] },
+      ], m: [{ demo: 'rams', cap: ['Vereinfachte Zeichnungen der untersuchten Produkte', 'Simplified drawings of the products examined'] }, { list: [
+        [['Phonosuper SK 4', 'Phonosuper SK 4'], ['Radio und Plattenspieler in einem. Die Bedienung liegt offen obenauf statt versteckt hinter einer Klappe.', 'Radio and record player in one. The controls lie openly on top instead of hiding behind a flap.']],
+        [['Taschenradio T 3', 'T 3 pocket radio'], ['Ein Quadrat aus Löchern, ein Kreis zum Drehen. Mehr braucht ein Radio nicht, und an den ersten iPod erinnert es bis heute.', 'A square of holes, a circle to turn. A radio needs nothing more, and it still brings the first iPod to mind.']],
+        [['Regalsystem 606', '606 shelving system'], ['Schienen, Böden, Schränke, alles lässt sich umstecken und mitnehmen. Es wird bis heute von Vitsœ hergestellt.', 'Rails, shelves, cabinets: everything can be rearranged and taken along. Vitsœ still makes it today.']],
+        [['Taschenrechner ET 66', 'ET 66 calculator'], ['Mit Dietrich Lubs. Runde, gewölbte Tasten und ein Farbsystem, das ohne Anleitung auskommt: Gelb ist das Ergebnis.', 'With Dietrich Lubs. Round, domed keys and a colour system that needs no manual: yellow is the result.']],
+      ] }] },
       { h: ['Zehn Thesen für gutes Design', 'Ten principles for good design'], t: [
+        ['Ende der 1970er-Jahre fragte sich Rams, ob seine eigenen Entwürfe gutes Design sind. Aus der Antwort wurden zehn Thesen.', 'In the late 1970s Rams asked himself whether his own designs were good design. The answer turned into ten principles.'],
         ['Jede These habe ich an konkreten Details belegt, zum Beispiel an der Anordnung von Bedienelementen oder am modularen Aufbau. Gutes Design …', 'I backed up each principle with concrete details, such as the arrangement of controls or modular construction. Good design …'],
       ], m: [{ theses: [['ist innovativ', 'is innovative'], ['macht ein Produkt brauchbar', 'makes a product useful'], ['ist ästhetisch', 'is aesthetic'], ['macht ein Produkt verständlich', 'makes a product understandable'], ['ist unaufdringlich', 'is unobtrusive'], ['ist ehrlich', 'is honest'], ['ist langlebig', 'is long-lasting'], ['ist konsequent bis ins letzte Detail', 'is thorough down to the last detail'], ['ist umweltfreundlich', 'is environmentally friendly'], ['ist so wenig Design wie möglich', 'is as little design as possible']] }] },
+      { h: ['Seiner Zeit voraus', 'Ahead of his time'], t: [
+        ['Schon in den 1970er-Jahren sprach Rams über Nachhaltigkeit und darüber, dass Dinge nicht absichtlich veralten dürfen. Langlebigkeit war für ihn keine Stilfrage, sondern eine ökologische. „Weniger, aber besser“ meint genau das: weniger Produkte, die dafür bleiben.', 'As early as the 1970s Rams spoke about sustainability and about things that must not be made to go out of date. For him longevity was not a question of style but an ecological one. “Less, but better” means exactly that: fewer products, but ones that last.'],
+      ] },
       { h: ['Bis heute', 'Until today'], t: [
+        ['Im Film „Objectified“ nennt Rams Apple als eines der wenigen Unternehmen, die nach seinen Grundsätzen gestalten. Mit Preisgeld hat er außerdem den Grundstein für die Dieter und Ingeborg Rams Stiftung gelegt, die gutes Design fördert.', 'In the film “Objectified” Rams names Apple as one of the few companies that design by his principles. He also used prize money to help start the Dieter and Ingeborg Rams Foundation, which promotes good design.'],
         ['Seine Formensprache reicht bis zu Apple und Jonathan Ive und in aktuelle Debatten über Reparierbarkeit und Wegwerfdesign. Am Ende steht für mich eine gestalterische Ethik: Ordnung, Verständlichkeit, Langlebigkeit und Verantwortung gegenüber Mensch und Umwelt.', 'His design language reaches as far as Apple and Jonathan Ive and into today’s debates about repairability and throwaway design. What remains for me is a design ethic: order, clarity, longevity and responsibility towards people and the environment.'],
+        ['Zum Weiterlesen: <a href="https://designmuseum.org/designers/dieter-rams" target="_blank" rel="noopener">Design Museum London</a>, <a href="https://www.vitsoe.com/rw/about/dieter-rams" target="_blank" rel="noopener">Vitsœ</a> und <a href="https://en.wikipedia.org/wiki/Dieter_Rams" target="_blank" rel="noopener">Wikipedia</a>.', 'Further reading: <a href="https://designmuseum.org/designers/dieter-rams" target="_blank" rel="noopener">Design Museum London</a>, <a href="https://www.vitsoe.com/rw/about/dieter-rams" target="_blank" rel="noopener">Vitsœ</a> and <a href="https://en.wikipedia.org/wiki/Dieter_Rams" target="_blank" rel="noopener">Wikipedia</a>.'],
       ] },
     ],
   },

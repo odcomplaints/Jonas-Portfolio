@@ -18,6 +18,7 @@ page.addEventListener('scroll', () => page.classList.toggle('past', page.scrollT
 
 let lang = 'de', id = null, shots = [], undo = [];
 const tx = (v) => (Array.isArray(v) ? v[lang === 'en' ? 1 : 0] : v);
+const name = (p) => (lang === 'en' && p.titleEn) || p.title;
 const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140; };
 const url = (f, ext = 'webp') => `${BASE}projects/${id}/${f}.${ext}`;
 const dim = (key) => { const s = SIZES[key]; return s ? `width="${s[0]}" height="${s[1]}"` : ''; };
@@ -76,9 +77,9 @@ function render() {
 function renderProject() {
   const p = ALL.find((q) => q.id === id), c = CASES[id], t = UI[lang], en = lang === 'en', nx = ALL.find((q) => q.id === c.related) || ALL[(ALL.indexOf(p) + 1) % ALL.length];
   const pic = (q, full) => `<img src="${BASE}projects/${q.id}.webp" alt="" ${dim(q.id)} class="${full ? 'full' : ''}">`;
-  page.setAttribute('aria-label', p.title); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
+  page.setAttribute('aria-label', name(p)); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
   page.innerHTML = `${bar()}
-  <header class="head"><div class="in${c.hero.thumb && c.hero.full ? '' : ' split'}"><h2>${p.title}</h2><div class="intro"><p class="lead">${tx(c.lead)}</p>
+  <header class="head"><div class="in${c.hero.thumb && c.hero.full ? '' : ' split'}"><h2>${name(p)}</h2><div class="intro"><p class="lead">${tx(c.lead)}</p>
     <dl class="meta">${c.meta.map(([a, b]) => `<div><dt>${tx(a)}</dt><dd>${tx(b)}</dd></div>`).join('')}</dl>
     ${p.link || c.video ? `<div class="acts">${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${t.open}</a>` : ''}${c.video ? `<a class="btn" href="${c.video}" target="_blank" rel="noopener">${t.video}</a>` : ''}</div>` : ''}</div>
     <div class="hero-media">${c.hero.thumb ? `<div class="thumb">${pic(p, c.hero.full)}</div>` : media(c.hero, true)}</div></div></header>
@@ -87,7 +88,7 @@ function renderProject() {
     ${c.parts.map(part).join('')}
     <ul class="tags">${p.tags.map((g) => `<li>${g}</li>`).join('')}</ul>
   </div>
-  <button class="nextup${light(nx.bg) ? '' : ' on-dark'}" type="button" data-next="${nx.id}" style="--c:${nx.bg}"><span class="in"><span><small>${t.nextProject}</small><b>${nx.title}</b><em>${tx([nx.de[0], nx.en[0]])}</em></span><span class="npic">${pic(nx)}</span></span></button>`;
+  <button class="nextup${light(nx.bg) ? '' : ' on-dark'}" type="button" data-next="${nx.id}" style="--c:${nx.bg}"><span class="in"><span><small>${t.nextProject}</small><b>${name(nx)}</b><em>${tx([nx.de[0], nx.en[0]])}</em></span><span class="npic">${pic(nx)}</span></span></button>`;
 }
 function clean() { undo.forEach((f) => f()); undo = []; }
 function wire() {
