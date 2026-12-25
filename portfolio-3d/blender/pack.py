@@ -17,9 +17,15 @@ for n in ('floor', 'wall', 'bfloor', 'shade'):
     h, w = a.shape; y, x = np.mgrid[0:h, 0:w]; top = y if n != 'floor' else y + w; bot = h-1-y if n != 'wall' else h-1-y + w   # an der Raumkante nicht ausblenden
     e = np.minimum.reduce([x, top, w-1-x, bot]) / (w * (.12 if n == 'shade' else .06)); a = a * np.clip(e, 0, 1)
     Image.fromarray((np.dstack([c, a]) * 255).astype('uint8'), 'RGBA').save(O + (NAME + '_shade' if n == 'shade' else 's' + n if NAME == 'studio' else 'l' + n if NAME == 'lounge' else n) + '.webp', quality=90, method=5, exact=True)
+def clean(p):
+    """Leere, schwarze Stellen der Textur mit der Farbe der nächsten gebackenen füllen, sonst zeigen winzige Flächen schwarze Punkte."""
+    import cv2
+    a = cv2.imread(p); empty = (a.max(2) < 3).astype('uint8'); _, lab = cv2.distanceTransformWithLabels(empty, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    y, x = np.nonzero(empty == 0); col = np.zeros((lab.max() + 1, 3), 'uint8'); col[lab[y, x]] = a[y, x]; print(p, 'leer', round(float(empty.mean()), 3))
+    return Image.fromarray(col[lab][:, :, ::-1])
 if NAME == 'lounge':
     for n in ('lounge', 'lrug', 'cones'):
-        for e in ('', '_n'): Image.open(B + n + e + '.png').convert('RGB').save(O + n + e + '.webp', quality=86, method=5)
+        for e in ('', '_n'): (clean(B + n + e + '.png') if n == 'lounge' else Image.open(B + n + e + '.png').convert('RGB')).save(O + n + e + '.webp', quality=86, method=5)
     # Abend: ganze Bilder von Boden und Wand, die zum Rand hin in eine einzige Farbe auslaufen
     ims = {n: f(B + n + '1_n.png') for n in ('floor', 'wall')}; h, w = ims['wall'].shape[:2]; col = np.median(np.concatenate([ims['wall'][:h // 9].reshape(-1, 3), ims['wall'][:, :w // 14].reshape(-1, 3), ims['wall'][:, -w // 14:].reshape(-1, 3)]), 0)
     print('DUSK (lounge.js): #' + ''.join(f'{int(c * 255):02x}' for c in col))
