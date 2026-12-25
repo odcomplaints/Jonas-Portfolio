@@ -332,7 +332,7 @@ direct(); movePill();
 project.start(lang, { open: () => { lenis?.stop(); root.classList.add('reading'); }, close: () => { root.classList.remove('reading'); lenis?.start(); } });
 setTimeout(async () => {
   try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); doors(); } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
-  try { const L = await stages.hero?.openLounge(calm); if (L) { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); L.onPop = () => sound.play('pop', 0.6); L.onDart = () => sound.play('dart'); L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }
+  try { const L = await stages.hero?.openLounge(calm); if (L) { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); L.onPop = () => sound.play('pop', 0.6); L.onDart = () => sound.play('dart'); L.onClub = (on) => { sound.play('switch'); if (on) sound.play('whoosh', 0.6); }; L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }
   // Ohne Animationen bleiben die Nachbarräume leer
   if (!calm) try { const v = await stages.hero?.openVisitor(); if (v) v.onCue = (k, x) => sound.play(k, x); } catch (e) { console.warn('Figur im Nachbarraum nicht verfügbar', e); }
   await load('contact', () => createContact($('#contact-stage'), calm)); arrive();

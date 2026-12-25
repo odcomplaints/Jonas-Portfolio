@@ -49,7 +49,7 @@ function gamepad() {
 // from: von wo er kommt, block: runde Hindernisse [x, z, Radius]
 const ROOM = {
   lounge: { from: [-6.6, 2.75], hello: [-0.95, 1.2], block: [[-2.27, 1.36, 0.52], [-2.13, 0.3, 0.8], [-1.93, -0.72, 0.8], [2.78, -1.62, 0.42], [-0.68, -1.84, 0.5], [1.94, -1.84, 0.5]] },
-  studio: { from: [6.6, LANE], hello: [-1.45, LANE], block: [[RAILING.x, LANE, 0.75], [2.05, 0.35, 0.52], [-2.45, -0.1, 0.65], [-1.98, -0.95, 0.5], [-0.76, 1.38, 0.24], [2.62, -1.82, 0.6]] },
+  studio: { from: [6.6, LANE], hello: [-1.45, LANE], block: [...RAILING.feet.map((x) => [x, LANE, 0.34]), [2.05, 0.35, 0.52], [-2.45, -0.1, 0.65], [-1.98, -0.95, 0.5], [-0.76, 1.38, 0.24], [2.62, -1.82, 0.6]] },
 };
 
 /** Ums DJ-Pult herum: liegt es zwischen a und b, gibt das den nächsten Eckpunkt des kürzesten Wegs außen herum zurück. */
@@ -66,7 +66,7 @@ export function createVisitor(scene, X) {
   const fig = new Figure(), me = { x: 0, z: 0, y: 0, yaw: 0, d: 0, amp: 0, tilt: 0 }, board = skateboard(), sparks = createSparks(), pad = gamepad(), group = new THREE.Group(); group.add(fig.root, board.g, sparks.mesh); fig.root.add(pad); scene.add(group); fig.root.traverse((m) => (m.frustumCulled = false)); group.visible = false; pad.visible = false; board.g.visible = false;
   const hemi = new THREE.HemisphereLight('#ffffff', '#b9a79c', 2.3), key = new THREE.DirectionalLight('#fff1e6', 1.9), rim = new THREE.DirectionalLight('#ffffff', 0.7), lamp = new THREE.PointLight('#ffb469', 0, 0, 1.6); scene.add(hemi, key, rim, key.target, rim.target, lamp);
   const shade = (w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float o;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(.1,.05,.045,o*pow(max(0.,1.-d),1.6));}' })); m.renderOrder = 2; group.add(m); return m; }, blob = shade(0.85, 0.85), under = shade(1.05, 0.42);
-  const body = new THREE.Box3(), tmp = new THREE.Vector3(), day = { hemi: new THREE.Color('#ffffff'), dusk: new THREE.Color('#8d83a8') };
+  const body = new THREE.Box3(), tmp = new THREE.Vector3(), day = { hemi: new THREE.Color('#ffffff'), dusk: new THREE.Color('#8d83a8'), club: new THREE.Color('#ff8f86'), red: new THREE.Color('#ff3226') };
   let side = null, script = null, wait = 0, shown = S, from = S, m = 1, blend = 0.25, target = S, flat = 1, hi = 0, bag = [], last = '', R = null, cam = null;
   const own = new Set([group, hemi, key, rim, lamp, key.target, rim.target]), st = { fig, onCue: null, here: false, owns: (o) => own.has(o) }, cue = (n, v) => st.onCue?.(n, v);
   // Kopfhörer, sitzen nur beim Auflegen auf dem Kopf
@@ -263,6 +263,7 @@ export function createVisitor(scene, X) {
     body.min.set(ox + me.x - 0.3, up, me.z - 0.28); body.max.set(ox + me.x + 0.3, up + (p.hip[1] < 0.3 ? 0.7 : 1.5), me.z + 0.28);
     // Licht des Raums: bei Tag wie im Zimmer, am Abend von der Lampe und vom Fernseher
     hemi.intensity = mix(2.3, 1.15, night); hemi.color.copy(day.hemi).lerp(day.dusk, night); key.intensity = mix(1.9, 0.35, night); rim.intensity = mix(0.7, 0.8, night); rim.color.setRGB(1, 1 - night * 0.62, 1 - night * 0.66); lamp.intensity = night * 5.5;
+    if (R?.club?.k) { const w = R.club.U.uW.value, f = R.club.U.uFlash.value; hemi.intensity = mix(hemi.intensity, 0.55 + f * 1.9, w); hemi.color.lerp(day.club, w * (1 - f)); key.intensity = mix(key.intensity, 0.12 + f * 1.8, w); rim.intensity = mix(rim.intensity, 3.2, w); rim.color.lerp(day.red, w * (1 - f)); lamp.intensity *= 1 - w; }
     key.position.set(ox - 3, 4, 4); key.target.position.set(ox, 0, 0); rim.position.set(ox + (night ? 0.62 : 3), night ? 1.6 : 3, -3); rim.target.position.set(ox, 0.8, 0); lamp.position.set(ox - 1.75, 1.6, -0.66);
   };
   return st;

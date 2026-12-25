@@ -1,18 +1,26 @@
 // Rail zum Grinden vor dem Teppich im Fotostudio, dazu die Funken. Gefahren wird in ride() in visitor.js.
 import * as THREE from 'three';
 
-/** Spur vor dem Teppich, zur Kamera hin. Alle Maße im Raum: Mitte, halbe Länge und Höhe der Stange. */
-export const LANE = 2.6, RAILING = { x: 0.2, half: 0.62, y: 0.2 };
+/** Spur vor dem Teppich, zur Kamera hin. Alle Maße im Raum: Mitte, halbe Länge und Höhe der Stange, dazu die Füße. */
+export const LANE = 2.6, RAILING = { x: 0.95, half: 1.5, y: 0.105, feet: [-0.41, 0.27, 0.95, 1.63, 2.31] };
+
+/** Stahl ohne Licht im Raum: der Glanz läuft als Verlauf um das Rohr, dazu feine Schleifspuren in Längsrichtung. */
+function steel() {
+  const c = document.createElement('canvas'), W = 1024, H = 256, g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, H); c.width = W; c.height = H;
+  for (const [p, q] of [[0, '#8e9195'], [0.1, '#c9ccce'], [0.17, '#fdfdfc'], [0.23, '#c2c5c8'], [0.34, '#83868a'], [0.46, '#4b4c50'], [0.6, '#2f2f32'], [0.74, '#59595d'], [0.86, '#a3a5a8'], [1, '#8e9195']]) l.addColorStop(p, q); g.fillStyle = l; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 420; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(20,20,24,.07)'; g.fillRect(Math.random() * W, Math.random() * H, 40 + Math.random() * 260, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
 
 export function createRail() {
-  const group = new THREE.Group(), M = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
-  // Kein Licht im Raum, deshalb bekommt jede Seite ihren festen Ton: rechts, links, oben, unten, vorn, hinten
-  const red = ['#b8231f', '#cf2b26', '#f0463e', '#7d1614', '#d92e29', '#8c1a17'].map(M), blk = ['#1b1a1c', '#2b292c', '#454247', '#141315', '#252326', '#141315'].map(M);
-  const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); group.add(o); return o; }, L = RAILING.half, H = RAILING.y;
-  const hits = [box(L * 2, 0.045, 0.06, 0, H - 0.0225, 0, red)];
-  for (const s of [-1, 1]) hits.push(box(0.035, H - 0.055, 0.04, s * (L - 0.16), (H - 0.035) / 2 + 0.008, 0, blk), box(0.07, 0.016, 0.34, s * (L - 0.16), 0.008, 0, blk));
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(46,22,18,.5)'; g.fillRect(34, 40, 188, 15); for (const s of [-1, 1]) g.fillRect(128 + s * 70 - 7, 22, 14, 52);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const shade = new THREE.Mesh(new THREE.PlaneGeometry(L * 2 * 1.36, 0.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); shade.position.y = 0.003; shade.renderOrder = -0.5; group.add(shade);
+  const group = new THREE.Group(), L = RAILING.half, H = RAILING.y, R = 0.026, M = (o) => new THREE.MeshBasicMaterial({ toneMapped: false, ...o }), hits = [], add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); group.add(o); hits.push(o); return o; };
+  // Rohr entlang x: der Verlauf beginnt oben und läuft nach vorn herum
+  const tube = new THREE.CylinderGeometry(R, R, L * 2, 32, 1, true), uv = tube.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); tube.rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
+  add(tube, M({ map: steel() }), 0, H - R, 0); for (const s of [-1, 1]) add(new THREE.SphereGeometry(R, 20, 12), M({ color: s > 0 ? '#8b8e92' : '#a9acaf' }), s * L, H - R, 0).scale.x = 0.35;
+  const plate = ['#77797d', '#8d8f93', '#b9bcbf', '#4a4b4e', '#83868a', '#55565a'].map((c) => M({ color: c })), post = M({ color: '#66686c' }), bolt = M({ color: '#3e3f42' });
+  for (const f of RAILING.feet) { const x = f - RAILING.x; add(new THREE.BoxGeometry(0.16, 0.012, 0.2), plate, x, 0.008, 0); add(new THREE.CylinderGeometry(0.016, 0.016, H - R, 14), post, x, (H - R) / 2, 0); for (const z of [-0.07, 0.07]) add(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 8), bolt, x + 0.05, 0.018, z); }
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 96; const g = c.getContext('2d'); g.filter = 'blur(8px)'; g.fillStyle = 'rgba(46,22,18,.55)'; const px = 1024 / (L * 2 + 0.5); g.fillRect(0.25 * px, 42, L * 2 * px, 14); for (const f of RAILING.feet) g.fillRect((f - RAILING.x + L + 0.25 - 0.09) * px, 28, 0.18 * px, 42);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const shade = new THREE.Mesh(new THREE.PlaneGeometry(L * 2 + 0.5, 0.5).rotateX(-Math.PI / 2), M({ map: t, transparent: true, depthWrite: false })); shade.position.y = 0.003; shade.renderOrder = -0.5; group.add(shade);
   group.position.set(RAILING.x, 0, LANE); group.traverse((o) => (o.frustumCulled = false)); return { group, hits };
 }
 

@@ -2,6 +2,7 @@
 // Ein roter Pfeil auf dem Boden führt hinüber. Modell und Texturen für Tag und Abend aus blender/lounge.py.
 import * as THREE from 'three';
 import { arrow } from './studio.js';
+import { createClub } from './club.js';
 import { createDesk } from './dj.js';
 import { loadModel, loadTexture, propMaterial, propUniforms, pick, screen } from './stage.js';
 
@@ -144,28 +145,28 @@ export async function createLounge(scene, calm) {
   const names = ['lounge', 'lrug', 'cones', 'lounge_n', 'lrug_n', 'cones_n', 'lfloor', 'lwall', 'lfloor_n', 'lwall_n'];
   const polas = await Promise.all([0, 1, 2].map((i) => loadTexture(`pola${i}.webp`))), [src, p0, p1, ...tex] = await Promise.all([loadModel('lounge.glb'), loadTexture('../photos/kran-s.webp'), loadTexture('../photos/figuren-s.webp'), ...names.map((n) => loadTexture(n + '.webp'))]), T = Object.fromEntries(names.map((n, i) => [n, tex[i]]));
   const root = new THREE.Group(), U = Object.assign(propUniforms(), { uNight: { value: 0 }, uBass: { value: 0 } }), solid = [], geo = (n) => src.getObjectByName(n).geometry; root.position.x = LX; root.visible = false; scene.add(root);
-  const add = (o) => { o.frustumCulled = false; root.add(o); return o; };
-  for (const n of ['lounge', 'lrug', 'cones']) solid.push(add(new THREE.Mesh(geo(n), dual(T[n], T[n + '_n'], U, n === 'cones' ? PUMP : undefined))));
+  const club = createClub(root, LX, calm), add = (o) => { o.frustumCulled = false; root.add(o); return o; };
+  for (const n of ['lounge', 'lrug', 'cones']) solid.push(add(new THREE.Mesh(geo(n), club.light(dual(T[n], T[n + '_n'], U, n === 'cones' ? PUMP : undefined)))));
   let clock = 0, bass = 0, test1 = -1, ch = 0; const chan = [football(() => L.onGoal?.()), test, levels(() => Math.max(bass, desk.live * 0.75 * Math.abs(Math.cos(clock * Math.PI * 2)) ** 3))], tv = screen(640, 368, (...a) => chan[desk.on || desk.live > 0 || desk.lit > 0 ? 2 : ch](...a), 14);
   solid.push(add(new THREE.Mesh(geo('tv_screen'), propMaterial(tv.tex, U))));
-  const bulb = add(new THREE.Mesh(geo('bulb'), propMaterial(null, U, { color: '#e9dccb' }))), pics = [p0, p1].map((t, i) => { const g = geo('pic' + i); g.computeBoundingBox(); const b = g.boundingBox, r = (b.max.x - b.min.x) / (b.max.y - b.min.y), k = t.image.width / t.image.height; t.repeat.set(Math.min(1, r / k), Math.min(1, k / r)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); const m = add(new THREE.Mesh(g, propMaterial(t, U))); solid.push(m); return m.material; });
+  const bulb = add(new THREE.Mesh(geo('bulb'), propMaterial(null, U, { color: '#e9dccb' }))), pics = [p0, p1].map((t, i) => { const g = geo('pic' + i); g.computeBoundingBox(); const b = g.boundingBox, r = (b.max.x - b.min.x) / (b.max.y - b.min.y), k = t.image.width / t.image.height; t.repeat.set(Math.min(1, r / k), Math.min(1, k / r)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); const m = add(new THREE.Mesh(g, club.light(propMaterial(t, U)))); solid.push(m); return m.material; });
   // Drei Polaroids zwischen den Bildern und dem Fernseher: Schatten, Foto, Reißzwecke
   POLA.forEach(([x, y, a], i) => {
-    const at = new THREE.Matrix4().makeRotationZ(a).setPosition(x, y, -2.29), piece = (g, map, o = {}) => { g.applyMatrix4(at); const n = g.attributes.position.count; g.setAttribute('_grp', new THREE.Float32BufferAttribute(Array(n).fill(PROPS.indexOf('pola' + i)), 1)); g.setAttribute('_piv', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [x, y + 0.1, -2.29]).flat(), 3)); const m = add(new THREE.Mesh(g, propMaterial(map, U, o))); solid.push(m); return m; };
+    const at = new THREE.Matrix4().makeRotationZ(a).setPosition(x, y, -2.29), piece = (g, map, o = {}) => { g.applyMatrix4(at); const n = g.attributes.position.count; g.setAttribute('_grp', new THREE.Float32BufferAttribute(Array(n).fill(PROPS.indexOf('pola' + i)), 1)); g.setAttribute('_piv', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [x, y + 0.1, -2.29]).flat(), 3)); const m = add(new THREE.Mesh(g, club.light(propMaterial(map, U, o)))); solid.push(m); return m; };
     piece(new THREE.PlaneGeometry(0.36, 0.41).translate(0.006, -0.016, 0), softShade(), { transparent: true, depthWrite: false }).renderOrder = 0; const foto = new THREE.PlaneGeometry(0.25, 0.3).translate(0, 0, 0.012); foto.attributes.uv.array.forEach((v, k, l) => k % 2 && (l[k] = 1 - v)); pics.push(piece(foto, polas[i]).material); piece(new THREE.SphereGeometry(0.016, 16, 12).translate(0, 0.128, 0.022), null, { color: '#d62c26' });
   });
-  const disc = add(new THREE.Mesh(geo('dartface'), propMaterial(dartFace(), U, { alphaTest: 0.5 }))); solid.push(disc); pics.push(disc.material);
+  const disc = add(new THREE.Mesh(geo('dartface'), club.light(propMaterial(dartFace(), U, { alphaTest: 0.5 })))); solid.push(disc); pics.push(disc.material);
   // Lichtschein um die Lampe
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,196,120,.85)'); gr.addColorStop(0.35, 'rgba(255,160,90,.28)'); gr.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); bulb.geometry.computeBoundingBox(); bulb.geometry.boundingBox.getCenter(halo.position); halo.position.y -= 0.03; halo.scale.setScalar(1.1); add(halo);
-  const plane = (n, order) => { const o = add(new THREE.Mesh(geo(n.replace('_n', '')), new THREE.MeshBasicMaterial({ map: T[n], transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }))); o.renderOrder = order; return o.material; };
+  const plane = (n, order) => { const o = add(new THREE.Mesh(geo(n.replace('_n', '')), club.light(new THREE.MeshBasicMaterial({ map: T[n], transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })))); o.renderOrder = order; return o.material; };
   const day = [plane('lfloor', -1), plane('lwall', -1)], dusk = [plane('lfloor_n', -2), plane('lwall_n', -2)];
 
   const go = arrow(1, 'Lounge'), home = arrow(-1), ball = football3d(root), darts = dartSet(root, (p) => L.onDart?.(p)), desk = createDesk(), DJ = PROPS.indexOf('dj') * 0.075; root.add(desk.group); scene.add(go.group); root.add(home.group);
-  const on = new THREE.Color('#ffe2b0'), off = new THREE.Color('#e9dccb'), ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObject(o, false)[0]; };
+  const PAPER = new THREE.Color('#e9e4df'), NIGHT = new THREE.Color(DUSK), on = new THREE.Color('#ffe2b0'), off = new THREE.Color('#e9dccb'), ray = new THREE.Raycaster(), hit = (st, o, x, y) => { ray.setFromCamera({ x, y: -y }, st.camera); return ray.intersectObject(o, false)[0]; };
   const BEATS = [0, 0.5, 1, 1.25, 1.75, 2, 2.5, 3, 3.25, 3.5, 4]; let beat = 0, was = 0;
   const L = {
-    root, go, home, ball, desk, onPop: null, onBeat: null, dusk: new THREE.Color(DUSK), night: 0, evening: false, onGoal: null, onDart: null,
+    root, go, home, ball, desk, club, onPop: null, onBeat: null, onClub: null, clear: new THREE.Color(), night: 0, evening: false, onGoal: null, onDart: null,
     skip: () => { U.uIn.value = END + 9; },
     at(st, x, y) {
       if (hit(st, home.mesh, x, y)) return 'home'; const b = hit(st, ball.mesh, x, y), p = pick(st, solid, x, y); if (b && b.distance < p.d + 0.05) return 'l:ball';
@@ -193,13 +194,16 @@ export async function createLounge(scene, calm) {
     scratch() { L.hit('dj'); desk.scratch(Math.random() < 0.5 ? 0 : 1, 0.45); },
     light() { L.evening = !L.evening; L.hit('lamp'); return L.evening; },
     update(t, dt, e, inRoom) {
-      go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; return; }
+      go.update(t, dt, inRoom); home.update(t, dt, e > 0.9); const vis = e > 0.001; root.visible = vis; if (!vis) { L.glow = 0; club.off(); return; }
       if (e > 0.35) { const a = Math.floor((U.uIn.value - 0.1) / 0.075); U.uIn.value += dt * 0.95; const b = Math.floor((U.uIn.value - 0.1) / 0.075); if (b > a && b >= 0 && b < PROPS.length) L.onPop?.(); }
-      U.uHit.value += dt; clock = t; tv.tick(t); const k = clamp((U.uIn.value - 0.1) / 0.9), want = L.evening ? 1 : 0; L.night += (want - L.night) * Math.min(1, calm ? 1 : dt * 5); if (Math.abs(want - L.night) < 0.004) L.night = want; const n = L.night; U.uNight.value = n; L.glow = n * clamp(e * 1.6 - 0.6);
-      for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k; bulb.material.color.copy(off).lerp(on, n); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
+      U.uHit.value += dt; clock = t; tv.tick(t); const k = clamp((U.uIn.value - 0.1) / 0.9), want = L.evening ? 1 : 0; L.night += (want - L.night) * Math.min(1, calm ? 1 : dt * 5); if (Math.abs(want - L.night) < 0.004) L.night = want;
+      // Beim Auflegen übernimmt das Clublicht. Erst wird es dunkel, dann wechseln die Texturen zurück auf den Tag, damit nichts aufblitzt.
+      const live = desk.live > 0; if (live !== club.on) { if (live) ch = 0; L.onClub?.(live); } club.update(dt, live, desk.live >= 1); const w = club.U.uW.value, n = L.night * (1 - clamp(club.k * 2.5 - 1.5)), dim = Math.max(n, w * 0.95 * (1 - club.U.uFlash.value)); U.uNight.value = n; L.shade = n;
+      L.glow = Math.max(n, w) * clamp(e * 1.6 - 0.6); club.tint(L.clear.copy(PAPER).lerp(NIGHT, n));
+      for (const m of day) m.opacity = k * (1 - n); for (const m of dusk) { m.opacity = k * n; m.visible = n > 0; } halo.material.opacity = n * 0.75 * k * (1 - w); bulb.material.color.copy(off).lerp(on, n).multiplyScalar(1 - w * 0.8); for (const m of pics) m.color.setRGB(1 - n * 0.55, 1 - n * 0.66, 1 - n * 0.7);
       if (test1 >= 0) { test1 += dt; while (beat < BEATS.length && test1 >= BEATS[beat]) { bass = 1; L.onBeat?.(beat); L.hit(beat % 2 ? 'spkR' : 'spkL'); beat++; } if (test1 > 4.8) { test1 = -1; ch = was; } }
       bass *= Math.exp(-dt * 7); U.uBass.value = bass * Math.sin(t * 60) * 0.5 + bass * 0.6;
-      darts.update(dt, n); { const y = clamp((U.uIn.value - DJ) / 0.75) - 1; desk.update(t, dt, n, 1 + 2.9 * y ** 3 + 1.9 * y * y); } ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = n; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
+      darts.update(dt, dim); { const y = clamp((U.uIn.value - DJ) / 0.75) - 1; desk.update(t, dt, dim, 1 + 2.9 * y ** 3 + 1.9 * y * y); } ball.mesh.scale.setScalar(Math.max(0.001, back((U.uIn.value - 0.9) / 0.6))); ball.mesh.material.uniforms.uNight.value = dim; ball.shade.visible = U.uIn.value > 1.3; ball.update(dt);
     },
   };
   ball.update(0); return L;

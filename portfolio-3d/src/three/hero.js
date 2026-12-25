@@ -156,8 +156,8 @@ export async function createHero(el, progress) {
     if (st.play && U.uIn.value < END) { U.uIn.value = Math.min(END, U.uIn.value + dt * 0.95); const n = Math.floor((U.uIn.value - 0.1) / 0.075); if (n > seen && n < GROUPS.length) { seen = n; st.onPop?.(n); } }
     const e = over(); showRoom(e < 0.999); if (st.canShade) st.canShade.material.uniforms.o.value = 1.5 * Math.min(1, Math.max(0, (U.uIn.value - END + 0.4) / 0.4));
     for (const n of ['studio', 'lounge']) st[n]?.update(t, dt, st.side === n ? e : 0, U.uIn.value >= END && st.k === 0);
-    st.visitor?.update(t, dt, e > 0.97 ? st.side : null, st[st.side], cam, st.side === 'lounge' ? st.lounge?.night || 0 : 0, e > 0.35 ? st.side : null);
-    const g = st.lounge?.glow || 0; if (g !== glow) { glow = g; st.renderer.setClearColor(st.lounge.dusk, g); }
+    st.visitor?.update(t, dt, e > 0.97 ? st.side : null, st[st.side], cam, st.side === 'lounge' ? st.lounge?.shade || 0 : 0, e > 0.35 ? st.side : null);
+    const g = st.lounge?.glow || 0; if (g || glow) { glow = g; st.renderer.setClearColor(st.lounge.clear, g); }
     U.uHit.value += dt; notes.update(dt); U.uTime.value = t; for (const m of shade) m.opacity = Math.min(1, Math.max(0, (U.uIn.value - 0.5) / 1.3));
     const want = st.name && !st.mobile ? st.name.over() : 0; lift = Math.abs(want - lift) < 0.002 ? want : lift + (want - lift) * Math.min(1, dt * 4.5);
     aim(st.sway.x * 0.28, -st.sway.y * 0.16, e); st.kWas = st.k;
