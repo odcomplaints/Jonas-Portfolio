@@ -1,4 +1,4 @@
-"""Titelbilder für zwei Projekte: das Kryptographie-Projekt (Chiffrierscheibe) und der Private Messenger Server (Schloss aus Pixeln).
+"""Titelbilder für zwei Projekte: Verschlusssache (Chiffrierscheibe) und der Private Messenger Server (Schloss aus Pixeln).
 
 Aufruf: python blender/covers.py ZIELORDNER [cipher|messenger] [samples]
 """
@@ -65,7 +65,7 @@ def cipher():
             prism([(math.cos(t) * ro, math.sin(t) * ro) for t in arc] + [(math.cos(t) * ri, math.sin(t) * ri) for t in arc[::-1]], 0, h, mat, .035)
     prism([(math.cos(t / 64 * math.tau) * .44, math.sin(t / 64 * math.tau) * .44) for t in range(64)], 0, .3, black, .05)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, location=(0, 0, .42), segments=64, ring_count=32); bpy.context.object.data.materials.append(red); bpy.ops.object.shade_smooth()
-    render('kryptographie')
+    render('verschlusssache')
 
 
 LOCK = ['...###...', '..##.##..', '..#...#..', '#########', '##o###o##', '####.####', '####.####', '#########', '.##...##.']

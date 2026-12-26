@@ -125,8 +125,8 @@ export const CASES = {
     meta: [[COURSE, 'IG1 Programmiertes Entwerfen'], [TERM, ['Sommersemester 2025', 'Summer term 2025']], [KIND, ['Einzelarbeit', 'Solo work']], [['Entwurf und Code', 'Design and code'], 'Jonas Geiger'], [SCHOOL, HFG]],
     lead: ['Zwei Ziffernblätter, bei denen nicht Zeiger die Zeit anzeigen, sondern Physik: Ein Netz und ein Haufen Kugeln reagieren auf unsichtbare Magnete.', 'Two watch faces where physics tells the time instead of hands: a net and a pile of balls react to invisible magnets.'],
     hero: { live: [
-      { src: 'uhr-2', img: 'uhr-2', video: 'uhr-2', cap: ['Magnetnetz: Die Zeiger greifen in ein feines Netz und verformen es.', 'Magnetic net: the hands grab a fine net and deform it.'] },
-      { src: 'uhr-3', img: 'uhr-3', video: 'uhr-3', cap: ['Kugeluhr: Kugeln sammeln sich um die Zeit.', 'Ball clock: balls gather around the time.'] },
+      { src: 'uhr-2', img: 'uhr-2', video: 'uhr-2', cap: ['Magnetnetz: Die Zeiger greifen in ein feines Netz und verformen es.', 'Magnetic net: the hands grab a fine net and deform it.'], tip: ['Du kannst das Netz auch selbst greifen und ziehen, mit der Maus oder dem Finger.', 'You can grab and pull the net yourself, with the mouse or your finger.'] },
+      { src: 'uhr-3', img: 'uhr-3', video: 'uhr-3', cap: ['Kugeluhr: Kugeln sammeln sich um die Zeit.', 'Ball clock: balls gather around the time.'], tip: ['Ein Klick in die Mitte schaltet den Magneten aus und wieder an.', 'A click in the middle turns the magnet off and on again.'] },
     ] },
     parts: [
       { h: ['Die Aufgabe', 'The brief'], t: [
@@ -244,45 +244,42 @@ export const CASES = {
         ['Der Pi hat eine feste lokale Adresse und ist im Router als primärer DNS-Server eingetragen. Damit laufen alle Anfragen im Netz automatisch über Pi-hole.', 'The Pi has a fixed local address and is set as the primary DNS server in the router. That way every request in the network automatically passes through Pi-hole.'],
         ['Dazu kommen passende Blocklisten für Werbung, Tracker und Schadsoftware, eigene Ausnahmen für Dienste, die sonst nicht mehr funktionieren würden, und Statistiken im Webinterface.', 'On top of that come suitable blocklists for ads, trackers and malware, my own exceptions for services that would otherwise stop working, and statistics in the web interface.'],
       ], m: [{ img: 'dns', cap: ['Das Webinterface von Pi-hole', 'The Pi-hole web interface'] }] },
+      { h: ['Mehr als ein Werbeblocker', 'More than an ad blocker'], t: [
+        ['Der Raspberry Pi kann mehr als filtern. Ich habe darauf auch meinen eigenen Matrix-Nachrichtenserver gehostet, Ende-zu-Ende-verschlüsselt und nur auf Einladung. Mehr dazu beim <a href="#private-messenger-server">Private Messenger Server</a>.', 'The Raspberry Pi can do more than filter. I also hosted my own Matrix message server on it, end-to-end encrypted and invitation only. More on that under <a href="#private-messenger-server">Private Messenger Server</a>.'],
+        ['Wie Verschlüsselung funktioniert, kannst du in meinem Projekt <a href="#verschlusssache">Verschlusssache</a> selbst ausprobieren.', 'You can try out how encryption works in my project <a href="#verschlusssache">Verschlusssache</a>.'],
+      ] },
     ],
-    related: 'private-messenger-server',
+    related: 'verschlusssache',
   },
 
-  kryptographie: {
-    meta: [[TECH, 'React, TypeScript, Web Crypto API'], [KIND, ['Web-App', 'Web app']], [['Vorbild', 'Inspired by'], 'Privnote']],
-    lead: ['Wie viel Sicherheit passt in eine einzige Seite? Eine kleine App, die starke Passwörter erzeugt, ohne dass auch nur ein Zeichen den Browser verlässt.', 'How much security fits on a single page? A small app that creates strong passwords without a single character leaving the browser.'],
+  verschlusssache: {
+    meta: [[KIND, ['Web-App', 'Web app']], [TECH, ['Web Crypto API, AES-256-GCM, PBKDF2', 'Web Crypto API, AES-256-GCM, PBKDF2']], [['Vorbild', 'Inspired by'], 'Privnote']],
+    lead: ['Nachrichten, die man nur einmal lesen kann, und Passwörter, die niemand errät. Beides entsteht hier direkt im Browser, und man sieht bei jedem Schritt zu.', 'Messages that can be read only once and passwords nobody can guess. Both are made right here in the browser, and you can watch every step.'],
     hero: { thumb: true, full: true },
     parts: [
-      { h: ['Das Vorbild', 'The inspiration'], t: [
-        ['Den Anstoß gab <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>. Man schreibt dort eine Notiz, sie wird im Browser verschlüsselt, und man verschickt nur einen Link. Hat ihn jemand geöffnet, zerstört sich die Notiz. Kein Konto, keine Installation, eine Aufgabe.', 'The spark came from <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>. You write a note there, it is encrypted in the browser, and all you send is a link. Once someone has opened it, the note destroys itself. No account, no installation, one job.'],
-        ['Mich hat daran beeindruckt, wie wenig man verstehen muss, um sicher zu sein. Dieses Prinzip wollte ich selbst bauen und habe dabei eine Stufe früher angefangen: beim Geheimnis selbst, also beim Passwort.', 'What impressed me is how little you need to understand to be safe. I wanted to build that principle myself and started one step earlier: with the secret itself, the password.'],
+      { h: ['Probier es aus', 'Try it'], t: [
+        ['Schreib eine Nachricht, verschlüssele sie und öffne den Link als Empfänger. Danach öffne ihn noch einmal. Dabei läuft ein Protokoll mit echten Werten mit.', 'Write a message, encrypt it and open the link as the recipient. Then open it once more. A log with real values runs alongside.'],
+      ], m: [{ demo: 'vault', cap: ['Echte Verschlüsselung, keine Vorführung. Nichts davon verlässt deinen Browser.', 'Real encryption, not a mock-up. None of it leaves your browser.'] }] },
+      { h: ['Die Idee', 'The idea'], t: [
+        ['Vorbild ist <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>: Man schreibt eine Notiz, verschickt nur einen Link, und nach dem Lesen zerstört sie sich selbst. Dieses Prinzip habe ich mit einem Passwort-Generator kombiniert. So deckt ein einziges Projekt drei Dinge ab, die zusammengehören.', 'The model is <a href="https://privnote.com/" target="_blank" rel="noopener">Privnote</a>: you write a note, send nothing but a link, and after reading it destroys itself. I combined that principle with a password generator. One project now covers three things that belong together.'],
+      ], m: [{ list: [
+        [['Kryptographie', 'Cryptography'], ['Aus Klartext wird Geheimtext. Ohne den Schlüssel ist er wertlos.', 'Plain text turns into ciphertext. Without the key it is worthless.']],
+        [['Nachrichten', 'Messages'], ['Ein Link, einmal lesen, vernichtet. Auf Wunsch mit einem zusätzlichen Passwort.', 'One link, one read, destroyed. With an extra password if you like.']],
+        [['Passwörter', 'Passwords'], ['Zufällig gewürfelt, mit einer Anzeige, wie lange man zum Erraten bräuchte.', 'Rolled at random, with a display of how long guessing would take.']],
+      ] }] },
+      { h: ['Warum niemand mitliest', 'Why nobody can read along'], t: [
+        ['Der Tresor und der Schlüssel liegen nie am selben Ort. Im Tresor liegt nur der Geheimtext. Der Schlüssel steht im Link hinter dem #, und diesen Teil schickt ein Browser grundsätzlich nicht an einen Server. Wer nur eines von beiden hat, hat nichts.', 'The vault and the key are never in the same place. The vault holds only the ciphertext. The key sits in the link behind the #, and a browser never sends that part to a server. Anyone who has just one of the two has nothing.'],
+        ['Mit einem zusätzlichen Passwort braucht man sogar drei Dinge. Es wird 600.000-mal verrechnet, bevor daraus ein Schlüssel wird. Beim richtigen Passwort merkt man das kaum, beim Durchprobieren wird es zur Ewigkeit. Nach drei falschen Versuchen ist die Nachricht weg.', 'With an extra password you even need three things. It is processed 600,000 times before it becomes a key. With the right password you hardly notice, but trying them all takes forever. After three wrong attempts the message is gone.'],
       ] },
-      { h: ['Das Prinzip zum Ausprobieren', 'The principle, hands on'], t: [
-        ['So funktioniert eine Notiz, die man nur einmal lesen kann. Der Schlüssel steckt im hinteren Teil des Links, gespeichert wird nur der unlesbare Teil.', 'This is how a note that can only be read once works. The key sits in the last part of the link, and only the unreadable part is stored.'],
-      ], m: [{ demo: 'note', cap: ['Für diese Seite gebaut, mit echtem AES-GCM. Alles bleibt in deinem Browser, es wird nichts verschickt.', 'Built for this page, with real AES-GCM. Everything stays in your browser and nothing is sent.'] }] },
-      { h: ['Die App', 'The app'], t: [
-        ['Eine Seite, eine Aufgabe: Länge wählen, Zeichen zuschalten, erzeugen, kopieren. Schwarzer Grund, rote Akzente und eine Schrift mit Serifen, damit es sich eher nach Tresor anfühlt als nach Formular.', 'One page, one job: choose a length, switch on characters, generate, copy. Black ground, red accents and a serif typeface, so it feels more like a vault than a form.'],
-      ], m: [{ app: 'app/index.html', img: 'app', cap: ['Die echte App, direkt hier zum Ausprobieren', 'The real app, ready to try right here'] }] },
-      { h: ['So ist sie gebaut', 'How it is built'], t: [
-        ['Die Oberfläche besteht aus drei Bausteinen in React und TypeScript: Passwort, Stärke und Einstellungen. Die Logik dahinter liegt getrennt davon, dadurch lässt sich beides unabhängig ändern.', 'The interface consists of three building blocks in React and TypeScript: password, strength and settings. The logic behind them is kept separate, so either side can change on its own.'],
-      ], m: [{ list: [
-        [['1. Zeichenvorrat', '1. Character pool'], ['Kleinbuchstaben sind immer dabei. Großbuchstaben, Ziffern und 26 Sonderzeichen kommen einzeln dazu, zusammen 88 Zeichen.', 'Lowercase letters are always in. Capitals, digits and 26 symbols can be added one by one, 88 characters in total.']],
-        [['2. Echter Zufall', '2. Real randomness'], ['Der Zufall kommt aus der Web Crypto API und nicht aus Math.random, denn das ist für Geheimnisse nicht gedacht.', 'The randomness comes from the Web Crypto API and not from Math.random, which is not meant for secrets.']],
-        [['3. Stärke berechnen', '3. Calculate strength'], ['Zeichenvorrat hoch Länge ergibt alle Möglichkeiten, der Logarithmus davon die Stärke in Bit.', 'Pool size to the power of the length gives all possibilities, and the logarithm of that is the strength in bits.']],
-        [['4. Aufdecken', '4. Reveal'], ['Das neue Passwort erscheint Zeichen für Zeichen, bis dahin stehen dort nur Punkte.', 'The new password appears character by character. Until then there are only dots.']],
-        [['5. Kopieren', '5. Copy'], ['Ein Klick legt es in die Zwischenablage. Auch Screenreader bekommen die Bestätigung mit.', 'One click puts it on the clipboard. Screen readers get the confirmation too.']],
-        [['6. Vergessen', '6. Forget'], ['Kein Server, kein Speicher, kein Konto. Ist die Seite zu, ist das Passwort weg.', 'No server, no storage, no account. Close the page and the password is gone.']],
-      ] }] },
       { h: ['Länge schlägt Sonderzeichen', 'Length beats symbols'], t: [
-        ['Jedes zusätzliche Zeichen bringt rund 6,5 Bit und macht das Raten damit fast neunzigmal so aufwendig. Deshalb steht der Regler für die Länge ganz oben, und die App schlägt 16 bis 20 Zeichen vor.', 'Every extra character adds about 6.5 bits and makes guessing almost ninety times as hard. That is why the length slider comes first, and the app recommends 16 to 20 characters.'],
-      ], m: [{ list: [
-        [['8 Zeichen', '8 characters'], ['52 Bit, in der App „Good“', '52 bits, “Good” in the app']], [['12 Zeichen', '12 characters'], ['78 Bit, „Strong“', '78 bits, “Strong”']], [['16 Zeichen', '16 characters'], ['103 Bit, „Excellent“', '103 bits, “Excellent”']],
-      ] }] },
-      { h: ['Was sie nicht kann', 'What it cannot do'], t: [
-        ['Die Stärke gilt nur für zufällig erzeugte Passwörter, nicht für ausgedachte. Und das beste Passwort hilft nicht, wenn man es überall benutzt. Deshalb gehört das Ergebnis in einen Passwortmanager.', 'The strength only holds for randomly generated passwords, not for ones you make up. And the best password does not help if you use it everywhere. So the result belongs in a password manager.'],
+        ['Jedes zusätzliche Zeichen bringt rund 6,5 Bit und macht das Raten fast neunzigmal so aufwendig. Zieh im Generator am Regler und schau, wie aus Minuten Milliarden Jahre werden.', 'Every extra character adds about 6.5 bits and makes guessing almost ninety times as hard. Drag the slider in the generator and watch minutes turn into billions of years.'],
+      ] },
+      { h: ['Der größere Bruder', 'The bigger brother'], t: [
+        ['Für einzelne Geheimnisse reicht ein Link. Für echte Gespräche habe ich einen eigenen Matrix-Nachrichtenserver aufgesetzt, auch er Ende-zu-Ende-verschlüsselt. Er läuft bei mir auf einem Raspberry Pi: <a href="#private-messenger-server">Private Messenger Server</a>.', 'For single secrets a link is enough. For real conversations I set up my own Matrix message server, which is end-to-end encrypted too. I host it on a Raspberry Pi: <a href="#private-messenger-server">Private Messenger Server</a>.'],
+        ['Was der Raspberry Pi in meinem Arcade-Automaten sonst noch kann, steht beim <a href="#pi-hole-ad-block">Pi-Hole AD-Block</a>.', 'What else the Raspberry Pi in my arcade cabinet can do is described under <a href="#pi-hole-ad-block">Pi-Hole AD-Block</a>.'],
       ] },
     ],
-    related: 'private-messenger-server',
+    related: 'pi-hole-ad-block',
   },
 
   'grill-me-skill': {

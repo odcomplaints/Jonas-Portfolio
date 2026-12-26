@@ -1,4 +1,5 @@
 // Kleine Vorführungen auf den Projektseiten. Jede Funktion füllt ein Element und gibt, wenn nötig, eine Funktion zum Aufräumen zurück.
+import { vault } from './vault.js';
 const say = (lang, de, en) => (lang === 'en' ? en : de);
 const make = (host, cls, html) => { host.className = 'dm ' + cls; host.innerHTML = html; return (s) => host.querySelector(s); };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -63,21 +64,6 @@ function crypto(host, { lang }) {
     if (mine !== turn || !host.isConnected) return; $('code').textContent = btoa(String.fromCharCode(...new Uint8Array(data))); $('p').textContent = back;
   };
   $('textarea').oninput = run; run();
-}
-
-/* Kryptographie: Notiz, die sich nach dem ersten Lesen löscht. Gespeichert ist nur der verschlüsselte Teil, der Schlüssel steckt im Link. */
-function note(host, { lang }) {
-  const $ = make(host, 'crypto note', `<label><b>${say(lang, 'Deine Notiz', 'Your note')}</b><textarea rows="3" maxlength="120" spellcheck="false">${say(lang, 'Der Schlüssel liegt unter der Monstera.', 'The key is under the monstera.')}</textarea><button type="button" class="btn lock">${say(lang, 'Link erzeugen', 'Create link')}</button></label><div class="mid"><b>${say(lang, 'Der Link', 'The link')}</b><code class="link">…</code><b>${say(lang, 'Gespeichert ist nur', 'All that is stored')}</b><code class="data">…</code></div><div><b>${say(lang, 'Empfänger', 'Recipient')}</b><p role="status">${say(lang, 'Wartet auf den Link.', 'Waiting for the link.')}</p><button type="button" class="btn open" disabled>${say(lang, 'Link öffnen', 'Open link')}</button></div>`);
-  const S = globalThis.crypto?.subtle, hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''), rnd = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)); let box = null; if (!S) { $('.lock').disabled = true; return; }
-  $('.lock').onclick = async () => {
-    const raw = rnd(16), iv = rnd(12), key = await S.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), data = await S.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode($('textarea').value)); if (!host.isConnected) return;
-    box = { iv, data, raw }; $('.link').innerHTML = `notiz.example/${hex(rnd(3))}<em>#${hex(raw)}</em>`; $('.data').textContent = hex(data).slice(0, 72) + '…'; $('p').textContent = say(lang, 'Der Link ist da. Er funktioniert genau einmal.', 'The link has arrived. It works exactly once.'); $('.open').disabled = false; $('.open').textContent = say(lang, 'Link öffnen', 'Open link');
-  };
-  $('.open').onclick = async () => {
-    if (!box) { $('p').textContent = say(lang, 'Diese Notiz gibt es nicht mehr.', 'This note no longer exists.'); $('.open').disabled = true; return; }
-    const { iv, data, raw } = box; box = null; const key = await S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), text = new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv }, key, data)); if (!host.isConnected) return;
-    $('p').textContent = text; $('.data').textContent = say(lang, 'gelöscht', 'deleted'); $('.open').textContent = say(lang, 'Noch mal öffnen', 'Open again');
-  };
 }
 
 /* Grill Me: nachgestelltes Interview, eine Frage nach der anderen */
@@ -238,4 +224,4 @@ function terms(host, { lang }) {
   const pick = (i) => { host.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', n === i)); $('small').textContent = T[i][1]; $('p').textContent = T[i][2]; };
   $('.cloud').onclick = (e) => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); }; pick(0);
 }
-export const DEMOS = { germany, dns, crypto, note, grill, rams, orbit, quiz, hold, years, states, terms };
+export const DEMOS = { germany, dns, crypto, vault, grill, rams, orbit, quiz, hold, years, states, terms };

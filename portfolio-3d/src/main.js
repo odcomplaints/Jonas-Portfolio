@@ -33,10 +33,10 @@ const ICON = {
   linkedin: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.01"/>',
 };
-const FULL = new Set(['grill-me-skill', 'adipositas-agent', 'dieter-rams', 'kryptographie', 'private-messenger-server']);
+const FULL = new Set(['grill-me-skill', 'adipositas-agent', 'dieter-rams', 'verschlusssache', 'private-messenger-server']);
 const PAD = { 'od-complaints': '6%', 'component-library': '7%', 'pi-hole-ad-block': '8%' };
 const bg = (p) => `background:${p.bg};--p:${PAD[p.id] || 0}`;
-const tile = (p) => `<button class="tile${FULL.has(p.id) ? ' full' : ''}" type="button" data-id="${p.id}"><span class="pic" style="${bg(p)}"><img src="${BASE}projects/${p.id}.webp" alt="" loading="lazy"></span><b>${(lang === 'en' && p.titleEn) || p.title}</b><small>${p[lang][0]}</small></button>`;
+const tile = (p) => `<button class="tile${FULL.has(p.id) ? ' full' : ''}" type="button" data-id="${p.id}"><span class="pic" style="${bg(p)}"><img src="${BASE}projects/${p.id}.webp" alt="" loading="lazy"></span><b>${p.title}</b><small>${p[lang][0]}</small></button>`;
 
 function setText() {
   const t = UI[lang]; root.lang = lang;

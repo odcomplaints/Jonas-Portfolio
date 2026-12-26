@@ -18,7 +18,6 @@ page.addEventListener('scroll', () => page.classList.toggle('past', page.scrollT
 
 let lang = 'de', id = null, shots = [], undo = [];
 const tx = (v) => (Array.isArray(v) ? v[lang === 'en' ? 1 : 0] : v);
-const name = (p) => (lang === 'en' && p.titleEn) || p.title;
 const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140; };
 const url = (f, ext = 'webp') => `${BASE}projects/${id}/${f}.${ext}`;
 const dim = (key) => { const s = SIZES[key]; return s ? `width="${s[0]}" height="${s[1]}"` : ''; };
@@ -29,14 +28,13 @@ function shot(m, eager) {
   const i = shots.push({ src: url(m.img), cap: m.cap }) - 1;
   return `<figure class="shot${m.fit ? ' whole' : ''}${m.fit === 'dark' ? ' dark' : ''}${m.frame ? ' ' + m.frame : ''}"><button type="button" data-shot="${i}" aria-label="${UI[lang].zoom}: ${tx(m.cap) || ''}">${m.frame ? '<i class="dots"></i>' : ''}<img src="${url(m.img)}" alt="${tx(m.cap) || ''}" ${dim(id + '/' + m.img)} ${eager ? '' : 'loading="lazy"'}></button>${cap(m)}</figure>`;
 }
-const watch = (m) => `<figure class="watch"><div class="case"><div class="face" data-live="${url('live/' + m.src, 'html')}">${m.video && !calm ? `<video src="${url(m.video, 'mp4')}" poster="${url(m.img)}" muted loop playsinline preload="none"></video>` : `<img src="${url(m.img)}" alt="" ${dim(id + '/' + m.img)}>`}<button type="button" class="btn go">${PLAY}${UI[lang].tryIt}</button></div></div>${cap(m)}</figure>`;
+const watch = (m) => `<figure class="watch"><div class="case"><div class="face" data-live="${url('live/' + m.src, 'html')}">${m.video && !calm ? `<video src="${url(m.video, 'mp4')}" poster="${url(m.img)}" muted loop playsinline preload="none"></video>` : `<img src="${url(m.img)}" alt="" ${dim(id + '/' + m.img)}>`}<button type="button" class="btn go">${PLAY}${UI[lang].tryIt}</button></div></div><figcaption>${tx(m.cap)}<b>${tx(m.tip)}</b></figcaption></figure>`;
 function media(m, eager) {
   if (m.pair) return `<div class="pair">${m.pair.map((q) => shot(q)).join('')}</div>`;
   if (m.grid) return `<div class="grid3">${m.grid.map((q) => shot(q)).join('')}</div>`;
   if (m.rail) return `<div class="film"><div class="strip" tabindex="0">${m.rail.map((q) => shot(q)).join('')}</div><div class="step"><button type="button" data-step="-1" aria-label="${UI[lang].prev}">${ARROW}</button><button type="button" data-step="1" aria-label="${UI[lang].next}">${ARROW}</button></div></div>`;
   if (m.phones) return `<div class="phones">${m.phones.map((q) => shot({ ...q, frame: 'phone' })).join('')}</div>`;
   if (m.live) return `<div class="watches">${m.live.map(watch).join('')}</div>`;
-  if (m.app) return `<figure class="app"><div class="face" data-live="${BASE}projects/${id}/${m.app}"><img src="${url(m.img)}" alt="" ${dim(id + '/' + m.img)}><button type="button" class="btn go">${PLAY}${UI[lang].startApp}</button></div>${cap(m)}</figure>`;
   if (m.video) return `<figure class="shot"><video src="${url(m.video, 'mp4')}" poster="${url(m.poster)}" muted playsinline controls preload="none" ${dim(id + '/' + m.poster)}></video>${cap(m)}</figure>`;
   if (m.img) return shot(m, eager);
   if (m.demo) return `<figure class="demo"><div data-demo="${m.demo}"></div>${cap(m)}</figure>`;
@@ -77,9 +75,9 @@ function render() {
 function renderProject() {
   const p = ALL.find((q) => q.id === id), c = CASES[id], t = UI[lang], en = lang === 'en', nx = ALL.find((q) => q.id === c.related) || ALL[(ALL.indexOf(p) + 1) % ALL.length];
   const pic = (q, full) => `<img src="${BASE}projects/${q.id}.webp" alt="" ${dim(q.id)} class="${full ? 'full' : ''}">`;
-  page.setAttribute('aria-label', name(p)); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
+  page.setAttribute('aria-label', p.title); page.style.setProperty('--c', p.bg); page.classList.toggle('on-dark', !light(p.bg));
   page.innerHTML = `${bar()}
-  <header class="head"><div class="in${c.hero.thumb && c.hero.full ? '' : ' split'}"><h2>${name(p)}</h2><div class="intro"><p class="lead">${tx(c.lead)}</p>
+  <header class="head"><div class="in${c.hero.thumb && c.hero.full ? '' : ' split'}"><h2>${p.title}</h2><div class="intro"><p class="lead">${tx(c.lead)}</p>
     <dl class="meta">${c.meta.map(([a, b]) => `<div><dt>${tx(a)}</dt><dd>${tx(b)}</dd></div>`).join('')}</dl>
     ${p.link || c.video ? `<div class="acts">${p.link ? `<a class="btn" href="${p.link}" target="_blank" rel="noopener">${t.open}</a>` : ''}${c.video ? `<a class="btn" href="${c.video}" target="_blank" rel="noopener">${t.video}</a>` : ''}</div>` : ''}</div>
     <div class="hero-media">${c.hero.thumb ? `<div class="thumb">${pic(p, c.hero.full)}</div>` : media(c.hero, true)}</div></div></header>
@@ -88,7 +86,7 @@ function renderProject() {
     ${c.parts.map(part).join('')}
     <ul class="tags">${p.tags.map((g) => `<li>${g}</li>`).join('')}</ul>
   </div>
-  <button class="nextup${light(nx.bg) ? '' : ' on-dark'}" type="button" data-next="${nx.id}" style="--c:${nx.bg}"><span class="in"><span><small>${t.nextProject}</small><b>${name(nx)}</b><em>${tx([nx.de[0], nx.en[0]])}</em></span><span class="npic">${pic(nx)}</span></span></button>`;
+  <button class="nextup${light(nx.bg) ? '' : ' on-dark'}" type="button" data-next="${nx.id}" style="--c:${nx.bg}"><span class="in"><span><small>${t.nextProject}</small><b>${nx.title}</b><em>${tx([nx.de[0], nx.en[0]])}</em></span><span class="npic">${pic(nx)}</span></span></button>`;
 }
 function clean() { undo.forEach((f) => f()); undo = []; }
 function wire() {
@@ -124,7 +122,11 @@ box.addEventListener('close', () => $(`[data-shot="${at}"]`, page)?.focus({ prev
 
 /* ---------- Öffnen, wechseln, schließen ---------- */
 // Die Adresse trägt die Projekt-ID (#od-complaints): So lässt sich jede Seite verlinken, und "Zurück" im Browser funktioniert.
-const known = () => { const h = location.hash.slice(1); return CASES[h] || h === PHOTOS_ID ? h : null; };
+// Hinter dem ersten / kann etwas für die Seite selbst stehen, zum Beispiel ein Einmal-Link
+const known = () => {
+  const h = location.hash.slice(1).split('/')[0];
+  return CASES[h] || h === PHOTOS_ID ? h : null;
+};
 let hooks = {}, from = null;
 export const isOpen = () => page.open;
 export function setLang(l) { lang = l; if (page.open) { const y = page.scrollTop; render(); page.scrollTop = y; } }

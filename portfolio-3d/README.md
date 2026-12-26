@@ -46,7 +46,7 @@ Die Reihenfolge der Gegenstände im Zimmer steht in `GROUPS` in `src/three/stage
 
 Die Post-it-Wand über dem Schreibtisch: `src/three/notes.js` (Liste `NOTES`: Motiv, Farbe, Platz, Drehung; Kritzeleien in `D`), kein Bake nötig. Der Lebenslauf im Hologramm: Liste `CV` in `src/content.js`.
 
-Titelbilder von Kryptographie-Projekt und Private Messenger Server: `python blender/covers.py <Ordner> cipher` und `messenger`. Die Hände der Figur entstehen beim Laden in `src/three/hand.js`.
+Titelbilder von Verschlusssache und Private Messenger Server: `python blender/covers.py <Ordner> cipher` und `messenger`. Die Hände der Figur entstehen beim Laden in `src/three/hand.js`.
 
 Der Name im Zimmer: `src/three/name.js`, Modell aus `blender/name.py wall`. Das O ist der Basketballkorb, darunter steht der Mülleimer, ein Klick auf einen von beiden startet einen Wurf mit Stepback (`src/three/shoot.js`), genauso die Taste W. Würfe lassen sich beliebig schnell hintereinander auslösen. Dribblings und andere Balltricks stehen in `src/three/tricks.js`. Schaut die Figur im Stehen in die Kamera, wirft sie bei jedem Klick. Schrift für das Skript: Gabarito in Stärke 850 als TTF. Danach `python blender/pack.py <Ordner>` und `npx @gltf-transform/cli quantize` für `name_wall.glb`. Den Stepback gibt es nur zu Beginn eines frischen Wurfs, nie zweimal von derselben Stelle (`fresh` in `actor.js`).
 
@@ -74,7 +74,8 @@ Von allein steht die Figur für einen No-Look-Wurf auf (`solo` in `src/three/idl
 - Jede Kachel öffnet eine eigene, bildschirmfüllende Seite (`src/project.js`, `src/project.css`). Die Adresse trägt die Projekt-ID, zum Beispiel `#od-complaints`, so lässt sich jede Seite direkt verlinken.
 - Alle Texte (Deutsch und Englisch) und die Reihenfolge der Bausteine stehen in `src/cases.js`. Oben in der Datei steht, welche Bausteine es gibt. Titel, Farbe, Schlagworte und Zahlen kommen aus `src/content.js`.
 - Bilder und Videos liegen in `public/projects/<id>/`. Bilder als WebP (höchstens etwa 1700 px breit), Videos als MP4 ohne Ton. `src/media.json` enthält die Bildgrößen, damit beim Laden nichts springt. Fehlt dort ein neues Bild, funktioniert es trotzdem.
-- `public/projects/magnetic-watchfaces/live/` ist der originale Code der zwei Ziffernblätter, `public/projects/kryptographie/app/` die gebaute App. Beide starten erst auf Klick.
+- `public/projects/magnetic-watchfaces/live/` ist der originale Code der zwei Ziffernblätter. Er startet erst auf Klick.
+- `src/vault.js` ist die App im Projekt Verschlusssache: Einmal-Nachrichten und Passwort-Generator, komplett im Browser. Der Tresor liegt im localStorage und enthält nur Geheimtext, der Schlüssel steht ausschließlich im Link.
 - Die kleinen Vorführungen (Deutschlandkarte, Pi-hole, Verschlüsselung, Grill Me, Rams-Zeichnungen, Pluto-Umlauf und Quiz, Bezahlknopf, Opioid-Karte) stehen in `src/demos.js`.
 
 ## Fotografie

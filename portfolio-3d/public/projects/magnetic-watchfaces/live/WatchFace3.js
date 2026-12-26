@@ -384,6 +384,11 @@ for (let i = particles.length - 1; i >= 0; i--) {
 
 
 }
+// matter.js unterdrückt nach einem Fingertipp den Mausklick, deshalb hier direkt schalten
+function touchStarted() {
+  mousePressed();
+}
+
 function mousePressed() {
   // Prüfe, ob der Klick im Magnet-Kreis war
   let d = dist(mouseX, mouseY, magnet.body.position.x, magnet.body.position.y);

@@ -14,7 +14,7 @@ export const UI = {
     skills: 'Skills', cv: 'Lebenslauf', selected: 'Ausgewählte', projectsTitle: 'Projekte',
     more: 'Mehr Projekte', less: 'Weniger zeigen', open: 'Projekt öffnen', shirtFrom: 'Aus meinem Shop-Projekt OD Complaints.', shirtDraft: 'Entwurf für mein Shop-Projekt OD Complaints.', toStudio: 'Zu den Shirts im Fotostudio', toLounge: 'Ins Wohnzimmer', toRoom: 'Zurück ins Zimmer', shopLink: 'Zum Shop: OD Complaints', shop: 'Zum Shop', putOn: 'Anziehen', about2: 'Mehr zum Projekt', drag: 'Zum Drehen ziehen', close: 'Schließen',
     outfit: 'Umziehen', mix: 'Zufällig mischen', slots: { top: 'Oberteil', head: 'Kopf', eyes: 'Brille', legs: 'Hose', feet: 'Schuhe' },
-    photos: 'Fotografie', back: 'Zurück', nextProject: 'Nächstes Projekt', prev: 'Zurückblättern', next: 'Weiterblättern', zoom: 'Bild vergrößern', tryIt: 'Live ausprobieren', startApp: 'App starten', video: 'Video auf YouTube', does: 'Tun', dont: 'Lassen',
+    photos: 'Fotografie', back: 'Zurück', nextProject: 'Nächstes Projekt', prev: 'Zurückblättern', next: 'Weiterblättern', zoom: 'Bild vergrößern', tryIt: 'Live ausprobieren', video: 'Video auf YouTube', does: 'Tun', dont: 'Lassen',
     contactTitle: ['Lass uns was', 'bauen!'], contactText: 'Die Kisten sind gepackt. Fehlt nur noch deine Idee.',
     top: 'Nach oben', imprint: 'Impressum', privacy: 'Datenschutz', scroll: 'Weiter scrollen', facts: 'Fakten', lang: 'EN', langLabel: 'Switch to English',
   },
@@ -24,7 +24,7 @@ export const UI = {
     skills: 'Skills', cv: 'My path', selected: 'Selected', projectsTitle: 'Projects',
     more: 'More projects', less: 'Show less', open: 'Visit project', shirtFrom: 'From my shop project OD Complaints.', shirtDraft: 'Draft for my shop project OD Complaints.', toStudio: 'To the shirts in the photo studio', toLounge: 'To the living room', toRoom: 'Back to the room', shopLink: 'Visit the shop: OD Complaints', shop: 'Visit the shop', putOn: 'Wear it', about2: 'About the project', drag: 'Drag to rotate', close: 'Close',
     outfit: 'Change outfit', mix: 'Mix it up', slots: { top: 'Top', head: 'Head', eyes: 'Glasses', legs: 'Pants', feet: 'Shoes' },
-    photos: 'Photography', back: 'Back', nextProject: 'Next project', prev: 'Previous', next: 'Next', zoom: 'Enlarge image', tryIt: 'Try it live', startApp: 'Start the app', video: 'Video on YouTube', does: 'Do', dont: 'Don’t',
+    photos: 'Photography', back: 'Back', nextProject: 'Next project', prev: 'Previous', next: 'Next', zoom: 'Enlarge image', tryIt: 'Try it live', video: 'Video on YouTube', does: 'Do', dont: 'Don’t',
     contactTitle: ['Let’s build', 'something!'], contactText: 'The boxes are packed. All that’s missing is your idea.',
     top: 'Back to top', imprint: 'Legal notice', privacy: 'Privacy', scroll: 'Scroll on', facts: 'Facts', lang: 'DE', langLabel: 'Auf Deutsch umschalten',
   },
@@ -95,7 +95,7 @@ export const PROJECTS = [
 
 export const MORE = [
   { id: 'component-library', title: 'Component Library', bg: '#fbf9f6', tags: ['React', 'UI'], de: ['Eigene Komponenten'], en: ['My own components'], facts: [] },
-  { id: 'kryptographie', title: 'Kryptographie-Projekt', titleEn: 'Cryptography project', bg: '#e6e0da', tags: ['React', 'TypeScript', 'Web Crypto API'], de: ['Geheimnisse, die im Browser bleiben'], en: ['Secrets that stay in the browser'], facts: [] },
+  { id: 'verschlusssache', title: 'Verschlusssache', bg: '#e6e0da', tags: ['Web Crypto API', 'AES-GCM', 'JavaScript'], de: ['Einmal-Nachrichten und Passwörter'], en: ['One-time messages and passwords'], facts: [] },
   { id: 'pi-hole-ad-block', title: 'Pi-Hole AD-Block', bg: '#1d1c1e', tags: ['Raspberry Pi', 'DNS'], de: ['Werbefilter fürs Heimnetz'], en: ['Ad filter for the home network'], facts: [] },
   { id: 'grill-me-skill', title: 'Grill Me Skill', bg: '#171717', tags: ['AI', 'Prompt Design'], de: ['Meine Fassung des bekannten Skills'], en: ['My take on the well-known skill'], facts: [] },
   { id: 'adipositas-agent', title: 'Adipositas Agent', bg: '#000000', tags: ['Health', 'AI Concept'], de: ['Konzept für einen Health-Agenten'], en: ['Concept for a health agent'], facts: [] },
