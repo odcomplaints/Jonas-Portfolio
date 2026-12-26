@@ -83,13 +83,13 @@ function note(host, { lang }) {
 /* Grill Me: nachgestelltes Interview, eine Frage nach der anderen */
 function grill(host, { lang, calm }) {
   const Q = lang === 'en' ? [
-    ['Who is your app for? My suggestion: students who cook for themselves for the first time.', ['Yes, exactly', 'Rather shared flats']], ['What should people manage within the first minute? My suggestion: find one recipe with what is in the fridge.', ['Sounds right', 'Plan the whole week']], ['And what do you deliberately leave out? My suggestion: user accounts. The first version doesn’t need them.', ['Good, leave them out', 'I do need them']],
+    ['What should people see first? My suggestion: one recipe, full screen.', ['Yes, one recipe', 'Rather a list']], ['How do they get to the next one? My suggestion: swipe.', ['Swipe', 'With a button']], ['One hand in the dough: how do they turn the page? My suggestion: tap anywhere.', ['Tap anywhere', 'By voice']],
   ] : [
-    ['Für wen ist deine App? Mein Vorschlag: für Studierende, die zum ersten Mal selbst kochen.', ['Ja, genau', 'Eher für WGs']], ['Was soll in der ersten Minute gelingen? Mein Vorschlag: ein Rezept finden, das zum Kühlschrank passt.', ['Passt', 'Die ganze Woche planen']], ['Und was lässt du bewusst weg? Mein Vorschlag: Nutzerkonten. Die erste Version braucht sie nicht.', ['Gut, weglassen', 'Die brauche ich']],
+    ['Was sieht man zuerst? Mein Vorschlag: ein Rezept, bildschirmfüllend.', ['Ja, ein Rezept', 'Eher eine Liste']], ['Wie kommt man zum nächsten? Mein Vorschlag: wischen.', ['Wischen', 'Mit einem Knopf']], ['Eine Hand im Teig: Wie blättert man weiter? Mein Vorschlag: irgendwo tippen.', ['Irgendwo tippen', 'Per Sprache']],
   ];
   const $ = make(host, 'grill', '<div class="log" role="log"></div><div class="ans"></div>'), log = $('.log'), ans = $('.ans'); let i = 0, timer = 0;
   const add = (who, text) => log.insertAdjacentHTML('beforeend', `<p class="${who}">${esc(text)}</p>`), begin = say(lang, 'Ich will eine Koch-App bauen. Grill me!', 'I want to build a cooking app. Grill me!');
-  const ask = () => { if (i < Q.length) { add('ai', Q[i][0]); ans.innerHTML = Q[i][1].map((a) => `<button type="button">${a}</button>`).join(''); } else { add('ai', say(lang, 'Dann steht der Plan: Zielgruppe, Einstieg und Umfang sind klar. Erst jetzt wird gebaut.', 'Then the plan is set: audience, first step and scope are clear. Only now do we build.')); ans.innerHTML = `<button type="button" class="re">${say(lang, 'Noch mal', 'Once more')}</button>`; } };
+  const ask = () => { if (i < Q.length) { add('ai', Q[i][0]); ans.innerHTML = Q[i][1].map((a) => `<button type="button">${a}</button>`).join(''); } else { add('ai', say(lang, 'Alles klar. Ich schreibe die Spezifikation, danach wird gebaut.', 'All clear. I’ll write the spec, then we build.')); ans.innerHTML = `<button type="button" class="re">${say(lang, 'Noch mal', 'Once more')}</button>`; } };
   const reset = () => { i = 0; log.innerHTML = ''; add('me', begin); ask(); };
   ans.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.matches('.re')) return reset(); add('me', b.textContent); i++; ans.innerHTML = ''; timer = setTimeout(ask, calm ? 0 : 550); };
   reset(); return () => clearTimeout(timer);

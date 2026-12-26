@@ -115,3 +115,4 @@
 @media(max-width:900px){.dm.states,.dm.terms,.dm.hold,.orbit .foot{grid-template-columns:minmax(0,1fr)}.states .read{min-height:0}.states ul{display:flex;flex-wrap:wrap;gap:8px 16px}.states table{columns:2}.terms .text{min-height:0}}
 @media(max-width:620px){.states table{columns:1}.bars{padding-left:0;margin-top:44px}.bars em{z-index:1;pointer-events:none}.cloud{gap:4px 18px}.sky button[data-n]{padding:8px}}
 @media(prefers-reduced-motion:reduce){#project *{animation:none!important;transition:none!important}}
+@media(max-width:620px){.thumb:has(.full){height:auto}#project .thumb img.full{width:100%;height:auto}}

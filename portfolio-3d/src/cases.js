@@ -286,22 +286,26 @@ export const CASES = {
   },
 
   'grill-me-skill': {
-    meta: [[['Vorbild', 'Based on'], ['„grill-me“ von Matt Pocock', '“grill-me” by Matt Pocock']], [TECH, 'Claude Code, Cursor, Browser-Chats'], [KIND, ['Eigene, kleinere Fassung', 'My own, smaller version']]],
-    lead: ['Den Grill-Me-Skill kennen viele, die mit KI programmieren. Das hier ist meine kleinere Fassung: gleiches Prinzip, aber auf meine Sprache, meine Arbeitsweise und meinen Geschmack zugeschnitten.', 'Many people who code with AI know the Grill Me skill. This is my smaller version: same principle, but tailored to my language, my way of working and my taste.'],
+    meta: [[KIND, ['Eine kleine MD-Datei', 'One small MD file']], [['Vorbild', 'Based on'], ['„grill-me“ von Matt Pocock', '“grill-me” by Matt Pocock']], [['Läuft in', 'Runs in'], ['Claude Code, Cursor, Browser-Chats', 'Claude Code, Cursor, browser chats']]],
+    lead: ['Kein großes Projekt, sondern eine kleine MD-Datei. Sie bringt eine KI dazu, mich erst gründlich auszufragen, bevor sie etwas baut, und zwar so, wie ich arbeite.', 'Not a big project, just one small MD file. It makes an AI question me thoroughly before it builds anything, in the way I like to work.'],
     hero: { thumb: true, full: true },
     parts: [
-      { h: ['Das Original', 'The original'], t: [
-        ['Der bekannte Skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">„grill-me“</a> stammt von Matt Pocock und ist frei verfügbar. Er dreht den Spieß um: Statt sofort eine Lösung auszuspucken, fragt die KI so lange nach, bis ein Plan wirklich durchdacht ist.', 'The well-known skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">“grill-me”</a> is by Matt Pocock and freely available. It turns the tables: instead of spitting out a solution right away, the AI keeps asking until a plan is truly thought through.'],
-        ['Die Idee ist also nicht von mir. Ich habe sie mir abgeschaut und so umgebaut, dass sie sich nach mir anhört.', 'So the idea is not mine. I borrowed it and rebuilt it until it sounded like me.'],
+      { h: ['Das Vorbild', 'The inspiration'], t: [
+        ['Die Idee kommt ganz klar vom Skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">„grill-me“</a> von Matt Pocock, die Credits dafür gehen an ihn. Ich habe daraus das Konzept abgeleitet und es auf meine eigenen Zwecke übertragen.', 'The idea clearly comes from the skill <a href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me" target="_blank" rel="noopener">“grill-me”</a> by Matt Pocock, and the credit for it goes to him. I took the concept and adapted it for my own purposes.'],
       ] },
-      { h: ['Was daran meins ist', 'What makes it mine'], t: [], m: [{ list: [
-        [['Meine Sprache', 'My language'], ['Die Fragen kommen so, wie ich selbst rede und denke. Ich muss nichts übersetzen, bevor ich antworte.', 'The questions come the way I talk and think. I don’t have to translate anything before I answer.']],
-        [['Meine Arbeitsweise', 'My way of working'], ['Kleiner als das Vorbild und auf das reduziert, was ich im Studium und in meinen Projekten wirklich brauche.', 'Smaller than its model and reduced to what I really need at university and in my projects.']],
-        [['Mein Geschmack', 'My taste'], ['Die Vorschläge gehen in meine Richtung. Am Ende soll das Ergebnis meine Handschrift tragen und nicht die der KI.', 'The suggestions go in my direction. In the end the result should carry my handwriting, not the AI’s.']],
+      { h: ['Das Konzept', 'The concept'], t: [
+        ['Dahinter stecken zwei Gedanken: intensive Rückfragen und Spec-Driven Development. Zuerst wird geklärt, was entstehen soll, dann wird es aufgeschrieben, und erst danach wird gebaut.', 'There are two thoughts behind it: intensive questioning and spec-driven development. First you settle what should be made, then you write it down, and only then do you build.'],
+      ], m: [{ list: [
+        [['1. Grillen', '1. Grill'], ['Die KI fragt nach, eine Frage nach der anderen, bis nichts Wichtiges mehr offen ist.', 'The AI asks one question after another until nothing important is left open.']],
+        [['2. Festhalten', '2. Write it down'], ['Aus den Antworten entsteht eine Spezifikation, also eine klare Beschreibung dessen, was gebaut wird.', 'The answers turn into a spec, a clear description of what will be built.']],
+        [['3. Bauen', '3. Build'], ['Erst jetzt entsteht Code oder Gestaltung, und zwar entlang dieser Beschreibung.', 'Only now does code or design take shape, following that description.']],
       ] }] },
-      { h: ['Wie es sich anfühlt', 'What it feels like'], t: [
-        ['Immer nur eine Frage auf einmal, und zu jeder Frage gleich ein eigener Antwortvorschlag. Man stimmt zu, widerspricht oder denkt weiter.', 'Only one question at a time, and every question comes with a suggested answer. You agree, disagree or keep thinking.'],
-      ], m: [{ demo: 'grill', cap: ['Nachgestelltes Beispiel, ohne echte KI', 'Re-enacted example without a real AI'] }] },
+      { h: ['Auf mich angepasst', 'Adapted to me'], t: [
+        ['Ich habe den bestehenden Skill mit meinen eigenen Vorlieben verheiratet. Zwei Dinge sind mir dabei wichtig.', 'I married the existing skill to my own preferences. Two things matter to me.'],
+      ], m: [{ list: [
+        [['Kurze Antworten', 'Short answers'], ['Ich lese lieber einen Satz als einen Absatz. Fragen und Vorschläge bleiben deshalb knapp.', 'I would rather read a sentence than a paragraph. So questions and suggestions stay brief.']],
+        [['UI und UX im Fokus', 'Focus on UI and UX'], ['Ich bin Designer. Bei Oberfläche, Abläufen und Details soll die KI besonders genau und besonders oft nachhaken.', 'I am a designer. When it comes to interface, flows and details, the AI should dig in especially precisely and especially often.']],
+      ] }, { demo: 'grill', cap: ['Nachgestelltes Beispiel, ohne echte KI', 'Re-enacted example without a real AI'] }] },
       { h: ['Wofür ich ihn nutze', 'What I use it for'], t: [
         ['In Claude Code und Cursor ist der Skill direkt installiert, in Browser-Chats liegt er als fester System-Prompt. So ist er überall griffbereit.', 'In Claude Code and Cursor the skill is installed directly, in browser chats it sits there as a fixed system prompt. That way it is always at hand.'],
       ], m: [{ list: [
@@ -309,9 +313,6 @@ export const CASES = {
         [['Programmierprojekte', 'Coding projects'], ['Entscheidungen klären, bevor Code entsteht.', 'Settling decisions before any code exists.']],
         [['Prüfungen', 'Exams'], ['Mich mit meinen eigenen Vorlesungsfolien abfragen lassen.', 'Being quizzed on my own lecture slides.']],
       ] }] },
-      { h: ['Warum', 'Why'], t: [
-        ['Ich will im Studium keine halbgaren KI-Ergebnisse blind kopieren. Die hartnäckigen Rückfragen zeigen mir meine Denkfehler früh, sparen Nacharbeit und bringen mich so tief in den Stoff, dass ich jedes Ergebnis später verteidigen kann.', 'I don’t want to blindly copy half-baked AI results at university. The persistent questions reveal my errors in thinking early, save rework and take me so deep into the material that I can defend every result later.'],
-      ] },
     ],
   },
 
