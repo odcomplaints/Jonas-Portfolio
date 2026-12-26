@@ -115,7 +115,7 @@ export function vault(host, { lang, calm }) {
     go.onclick = async () => { const text = ta.value, pass = $('.pw').value, mine = ++run; go.disabled = true; go.textContent = t.busy; const box = await seal(text, pass); if (!alive || mine !== run) return; sound.play('done', 0.6); state.text = null; sealed(text, pass, box); };
   }
   async function sealed(text, pass, box) {
-    const mine = ++run, url = `${location.href.split('#')[0]}#${ID}/${box.id}.${box.key}`; ol.innerHTML = '';
+    const mine = ++run, url = `${location.href.split('#')[0].replace(/arcade\.html.*$/, '')}#${ID}/${box.id}.${box.key}`; ol.innerHTML = '';
     work.innerHTML = `<div class="big"><b>${t.link}</b><p class="link" tabindex="0">…/#${ID}/${box.id}.<em>${box.key}</em></p><small>${t.hint}</small></div><p class="cipher" aria-hidden="true"></p><div class="acts2"><button type="button" class="main">${t.open}</button><button type="button" class="ghost cp">${t.copy}</button><button type="button" class="ghost new">${t.again}</button></div><small>${t.where}</small>`;
     $('.main').onclick = () => receive(box.id, box.key); $('.cp').onclick = (e) => copy(e.currentTarget, url); $('.new').onclick = write;
     morph($('.cipher'), text, box.data.slice(0, 180) + (box.data.length > 180 ? '…' : ''));

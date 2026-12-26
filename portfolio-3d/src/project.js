@@ -130,8 +130,8 @@ const known = () => {
 let hooks = {}, from = null;
 export const isOpen = () => page.open;
 export function setLang(l) { lang = l; if (page.open) { const y = page.scrollTop; render(); page.scrollTop = y; } }
-export function goto(next, rect) { from = rect || null; if (known() === next) open(next); else location.hash = next; }
-function leave() { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } shut(); }
+export function goto(next, rect) { from = rect || null; if (known() === next) open(next); else if (hooks.go) hooks.go(next); else location.hash = next; }
+function leave() { if (hooks.leave) return hooks.leave(); try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } shut(); }
 function shut() { if (!page.open) return; if (box.open) box.close(); page.close(); }
 function open(next) {
   const swap = page.open; if (box.open) box.close(); id = next; render();

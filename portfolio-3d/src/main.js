@@ -16,6 +16,7 @@ import { camo, wear, wearing } from './three/figure.js';
 import { CLOSET } from './outfits.js';
 import { sound } from './sound.js';
 import * as project from './project.js';
+import { createCabinet } from './cabinet.js';
 import { PHOTOS_ID } from './photos.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -73,6 +74,9 @@ dlg.addEventListener('close', () => { lenis?.start(); sound.play('close'); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) project.goto(b.dataset.id, $('.pic', b).getBoundingClientRect()); });
 const openProject = (id) => project.goto(id);
+let cabinet = null;
+/** Liegt gerade eine Projektseite über der Startseite oder ist jemand am Automaten? */
+const covered = () => project.isOpen() || !!cabinet?.on || stages.hero?.z > 0;
 /** Fotoseite, geht von der angeklickten Stelle aus auf. */
 const openPhotos = (x, y) => project.goto(PHOTOS_ID, { left: x, right: x, top: y, bottom: y });
 $('#photos').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); openPhotos((r.left + r.right) / 2, (r.top + r.bottom) / 2); };
@@ -112,7 +116,7 @@ dlg.addEventListener('click', (e) => {
 
 $$('[data-legal]').forEach((b) => (b.onclick = () => show(`<div class="dtx"><h3>${UI[lang][b.dataset.legal]}</h3>${b.dataset.legal === 'imprint'
   ? `<p>Jonas Geiger<br>Unterer Weiler 5, Wustenriet<br>73527 Schwäbisch Gmünd</p><p>${CONTACT.mail}</p>`
-  : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Einstellungen für Sprache, Ton und Outfit werden lokal in deinem Browser gespeichert.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your settings for language, sound and outfit are stored locally in your browser.'}</p>`}</div>`)));
+  : `<p>${lang === 'de' ? 'Diese Seite setzt keine Cookies und nutzt keine Analyse-Dienste. Schriften, Bilder und 3D-Modelle liegen auf demselben Server. Nur deine Einstellungen für Sprache, Ton und Outfit und die verschlüsselten Nachrichten aus dem Projekt Verschlusssache werden lokal in deinem Browser gespeichert, die Nachrichten höchstens 24 Stunden.' : 'This site sets no cookies and uses no analytics. Fonts, images and 3D models are served from the same server. Only your settings for language, sound and outfit and the encrypted messages from the project Verschlusssache are stored locally in your browser, the messages for 24 hours at most.'}</p>`}</div>`)));
 $('#toggle').onclick = () => {
   const m = $('#more'), open = m.hidden; m.hidden = !open; $('#toggle').textContent = open ? UI[lang].less : UI[lang].more; $('#toggle').setAttribute('aria-expanded', open);
   if (open && !calm) gsap.from(m.children, { y: 50, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'all' });
@@ -150,7 +154,7 @@ const VOICE2 = { rail: 'grab', rack: 'grab', box0: 'thud', box1: 'thud', box2: '
 const VOICE3 = { couch: 'land2', table: 'paper', board: 'step', plant: 'paper', rug: 'step' };
 const at = (k, e) => { const r = $(`#${k}-stage`).getBoundingClientRect(); return stages[k]?.at(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); };
 // Beide Kameras lösen erst aus, dann geht die Fotoseite auf
-const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || project.isOpen() || openPhotos(x, y), calm ? 0 : 420);
+const snap = ({ clientX: x, clientY: y }) => setTimeout(() => dlg.open || covered() || openPhotos(x, y), calm ? 0 : 420);
 // Auf dem Handy sind die Pfeile und kleinen Dinge nur wenige Pixel groß, dort zählt auch ein Tipp knapp daneben
 const coarse = matchMedia('(pointer:coarse)').matches, NEAR = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * 16, Math.sin(i * Math.PI / 4) * 16]);
 $('#hero-stage').onclick = (e) => {
@@ -169,8 +173,8 @@ $('#hero-stage').onclick = (e) => {
   if (h.startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('pop'); return; }
   stages.hero.hit(GROUPS.indexOf(h)); sound.play(VOICE[h] || 'pop');
   if (h === 'camera') snap(e);
-  // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann das Projekt öffnen
-  if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || openProject('pi-hole-ad-block'), calm ? 0 : 420);
+  // Im Automaten steckt der Raspberry Pi mit Pi-hole: kurz wackeln lassen, dann heranfahren und das Projekt auf seinem Bildschirm zeigen
+  if (h === 'arcade' || h === 'pi') setTimeout(() => dlg.open || covered() || cabinet?.open(), calm ? 0 : 300);
 };
 /** Sprungwurf, ein frischer Wurf beginnt mit Stepback, egal was die Figur gerade tut. Nur ohne Animationen wackelt bloß das Netz. */
 function toss(held, own) {
@@ -199,7 +203,7 @@ function walk(to) {
 }
 /* In den Nachbarräumen führt jedes Scrollen zurück an den Schreibtisch. Nach unten zum Hologramm geht es erst von dort. */
 let spun = 0, left = 0, grip = null;
-const beside = () => !leaving && !dlg.open && !project.isOpen() && (!!inside || (left > 0 && stages.hero.k > 0.01));
+const beside = () => !leaving && !dlg.open && !covered() && (!!inside || (left > 0 && stages.hero.k > 0.01));
 const goHome = () => { if (!inside) return; left = performance.now(); walk(null); };
 const hush = (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
 addEventListener('wheel', (e) => {
@@ -216,9 +220,9 @@ $('.to-studio').onclick = () => walk('studio'); $('.to-lounge').onclick = () => 
 // W wirft. Gedrückt halten geht auch, dann folgt Ball auf Ball, aber kein weiterer Stepback
 addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'w' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
-  if (!stages.hero?.name || stages.hero.k > 0 || pos > 0.01 || dlg.open || project.isOpen() || (e.repeat && stages.actor?.waiting() > 3)) return; toss(e.repeat);
+  if (!stages.hero?.name || stages.hero.k > 0 || pos > 0.01 || dlg.open || covered() || (e.repeat && stages.actor?.waiting() > 3)) return; toss(e.repeat);
 });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !project.isOpen()) walk(null); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.open && !covered()) walk(null); });
 $('#contact-stage').onclick = (e) => { const h = at('contact', e); if (h === null || h === undefined) return; if (h === 'figure') { stages.contact.dance(12 * BEAT); sound.play('hey'); } else { stages.contact.hit(h); sound.play(h < 5 ? 'thud' : 'paper'); } };
 if (matchMedia('(hover:hover)').matches) for (const k of ['hero', 'contact']) { let n = 0, over = null; $(`#${k}-stage`).addEventListener('pointermove', (e) => { if (n++ % 4 || !stages[k]) return; const h = at(k, e) ?? null; $(`#${k}-stage`).style.cursor = h === null && !(k === 'hero' && stages.hero.k === 0 && stages.actor?.facing()) ? '' : 'pointer'; if (k === 'hero' && stages.hero.studio) { const S = stages.hero.studio, i = String(h).startsWith('shirt') ? +h.slice(5) : -1; if (i >= 0 && i !== S.over) { S.push(i, 0.4); sound.play('paper', 0.6, 0.12); } S.over = i; S.go.over = h === 'arrow'; S.home.over = h === 'home'; const L = stages.hero.lounge; if (L) { L.go.over = h === 'go'; L.home.over = h === 'home'; } } if (h !== over && String(h).startsWith('letter')) { stages.hero.name.hit(+h.slice(6)); sound.play('hover'); } over = h; }, { passive: true }); }
 $('#links').addEventListener('pointerover', () => stages.contact?.wave(1.6));
@@ -227,7 +231,7 @@ let last = 0;
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add((t) => {
   const dt = Math.min(0.05, t - last); last = t; lenis?.raf(t * 1000);
-  if (document.hidden || project.isOpen()) return; // Die Projektseite verdeckt alles, die Bühnen pausieren
+  if (document.hidden || project.isOpen() || stages.hero?.still()) return; // Die Projektseite verdeckt alles, die Bühnen pausieren
   if (stages.actor && stages.hero) { const x = stages.hero.grown('chair'); stages.actor.pop = Math.max(0, x); }
   for (const k in stages) { if (k === 'holo' ? pos < 0.01 : k === 'actor' && pos >= 1) continue; stages[k]?.render(t, dt); }
   shirtStage?.render(t, dt);
@@ -245,7 +249,7 @@ let pos = 0, scan = 0, speed = 0, lastY = scrollY;
 let still = 0, pause = 5, bag = ['solo'], lastAct = '';
 const nextAct = () => { if (!bag.length) { bag = ['solo', 'bar', 'arcade', 'solo', 'push'].sort(() => Math.random() - 0.5); if (bag[0] === lastAct) bag.push(bag.shift()); } const i = Math.max(0, bag.findIndex((n) => n !== lastAct)); return bag.splice(i, 1)[0]; };
 if (!calm) setInterval(() => {
-  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || project.isOpen() || a.resting() || a.pop < 0.99) { still = 0; return; }
+  const a = stages.actor; if (!a || document.hidden || pos > 0.01 || stages.hero.k > 0 || dlg.open || covered() || a.resting() || a.pop < 0.99) { still = 0; return; }
   still += 0.5; if (still < pause) return;
   const n = nextAct(); a.onCue = (c, v) => sound.play(c, v); a.onSolo = () => stages.hero.k === 0 && toss(false, true); if (a.start(n)) { lastAct = n; still = 0; pause = 6 + Math.random() * 5; } else bag.unshift(n);
 }, 500);
@@ -330,6 +334,11 @@ if (stages.hero) { const h = stages.hero; h.onPop = () => sound.play('pop', 0.7)
 if (!calm && !root.classList.contains('name3d')) gsap.from('h1 i', { yPercent: 70, opacity: 0, rotation: 8, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)', delay: 0.15 });
 direct(); movePill();
 project.start(lang, { open: () => { lenis?.stop(); root.classList.add('reading'); }, close: () => { root.classList.remove('reading'); lenis?.start(); } });
+cabinet = createCabinet('pi-hole-ad-block', {
+  hero: () => stages.hero, lang: () => lang, setLang: (l) => l !== lang && $('.lang').click(), fallback: () => openProject('pi-hole-ad-block'),
+  open() { const h = stages.hero; if (h.grown('can') < 1) h.skip(); lenis?.stop(); scrollTo(0, 0); gsap.killTweensOf(h, 'k'); h.k = 0; inside = null; doors(); root.classList.add('cabinet'); },
+  close() { root.classList.remove('cabinet'); lenis?.start(); },
+});
 setTimeout(async () => {
   try { const S = await stages.hero?.openStudio(); if (S) { S.onPop = () => sound.play('pop', 0.6); doors(); } } catch (e) { console.warn('Fotostudio nicht verfügbar', e); }
   try { const L = await stages.hero?.openLounge(calm); if (L) { L.onBeat = (i) => sound.play(i % 4 === 3 ? 'sub2' : 'sub', 1, 0.02); L.onPop = () => sound.play('pop', 0.6); L.onDart = () => sound.play('dart'); L.onClub = (on) => { sound.play('switch'); if (on) sound.play('whoosh', 0.6); }; L.ball.onBounce = (v) => sound.play('bounce', v, 0.06); doors(); } } catch (e) { console.warn('Wohnzimmer nicht verfügbar', e); }

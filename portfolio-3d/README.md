@@ -72,6 +72,7 @@ Von allein steht die Figur für einen No-Look-Wurf auf (`solo` in `src/three/idl
 ## Projektseiten
 
 - Jede Kachel öffnet eine eigene, bildschirmfüllende Seite (`src/project.js`, `src/project.css`). Die Adresse trägt die Projekt-ID, zum Beispiel `#od-complaints`, so lässt sich jede Seite direkt verlinken.
+- Ein Klick auf den Arcade-Automaten (Adresse `#automat`) zeigt dieselbe Seite auf seinem Bildschirm: Die Kamera fährt heran (`flex` und `st.tube()` in `src/three/hero.js`), `src/cabinet.js` legt `arcade.html` mit `src/arcade.js` als Rahmen genau über den Bildschirm. Über die Kacheln geöffnet bleibt alles bildschirmfüllend.
 - Alle Texte (Deutsch und Englisch) und die Reihenfolge der Bausteine stehen in `src/cases.js`. Oben in der Datei steht, welche Bausteine es gibt. Titel, Farbe, Schlagworte und Zahlen kommen aus `src/content.js`.
 - Bilder und Videos liegen in `public/projects/<id>/`. Bilder als WebP (höchstens etwa 1700 px breit), Videos als MP4 ohne Ton. `src/media.json` enthält die Bildgrößen, damit beim Laden nichts springt. Fehlt dort ein neues Bild, funktioniert es trotzdem.
 - `public/projects/magnetic-watchfaces/live/` ist der originale Code der zwei Ziffernblätter. Er startet erst auf Klick.

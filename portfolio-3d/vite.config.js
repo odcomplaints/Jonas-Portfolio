@@ -6,5 +6,5 @@ const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, SITE = host ? `https://$
 export default defineConfig({
   base: './',
   plugins: [{ name: 'site', transformIndexHtml: (html) => html.replaceAll('%SITE%', SITE) }],
-  build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { output: { manualChunks: { three: ['three'] } } } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index.html', 'arcade.html'], output: { manualChunks: { three: ['three'] } } } },
 });
